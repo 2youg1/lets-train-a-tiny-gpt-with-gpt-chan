@@ -1,0 +1,111 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* One em is the width of the original image, including the desk margins. */
+.preserve-name[data-ink='ticket-backs'] {
+  opacity: 1;
+}
+.preserve-name > .returned-fares {
+  transform: translate(-50%, -50%);
+  letter-spacing: 0;
+  width: 0.633em;
+  height: 0.435em;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #223256;
+}
+.returned-fares .fare {
+  display: flex;
+  position: relative;
+  justify-content: center;
+  flex-direction: column;
+  width: 0.633em;
+  height: 0.209em;
+  white-space: nowrap;
+  line-height: 1;
+}
+.returned-fares .old-fare {
+  padding-left: 0.061em;
+  text-align: left;
+}
+.returned-fares .fare code {
+  display: block;
+  font:
+    500 0.0228em/1.49 ui-monospace,
+    'Liberation Mono',
+    'Ume',
+    var(--serif);
+  letter-spacing: 0;
+}
+.returned-fares .fare small {
+  color: #4d4a5d;
+  font: 600 0.0182em/1.4 var(--serif);
+  letter-spacing: 0.19em;
+  margin-bottom: 0.48em;
+  text-align: center;
+}
+.returned-fares .old-fare small {
+  margin-right: 3.3em;
+}
+.returned-fares .fare strong {
+  font:
+    400 0.035em/1.53 'Ume',
+    var(--serif);
+  letter-spacing: 0.08em;
+}
+.returned-fares svg {
+  width: 0.079em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  position: absolute;
+}
+.returned-fares .fare-rain {
+  top: 0.068em;
+  right: 0.052em;
+  transform: rotate(-9deg);
+}
+.returned-fares .fare-arrow {
+  top: -0.04em;
+  left: 0.039em;
+  transform: rotate(-7deg);
+}
+
+/* On short landscape displays place the same two illustrations side by side.
+   The original full composition is always available in H and in the album. */
+@media (min-aspect-ratio: 11/10) and (max-height: 560px) {
+  #stage.playing[data-full='false'] .shot-layer[data-art='firstedition'] .photo {
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+  }
+  #stage.playing[data-full='false'] .shot-layer[data-art='firstedition'] .preserve-name {
+    mix-blend-mode: normal;
+    font-size: min(72vw, 160dvh, calc(var(--reading-top, 61dvh) * 2.62)) !important;
+  }
+  #stage.playing[data-full='false'] .returned-fares {
+    left: 50%;
+    top: calc((var(--reading-top, 61dvh) + 12dvh) * 0.5);
+    flex-direction: row;
+    width: 1.303em;
+    height: 0.209em;
+    filter: drop-shadow(0 0.018em 0.024em #1d0b0c9a);
+  }
+  #stage.playing[data-full='false'] .returned-fares .fare {
+    background-image: var(--still);
+    background-position: 50% -0.06em;
+    background-size: 1em auto;
+    border-radius: 0.018em;
+    transform: rotate(-1.3deg);
+  }
+  #stage.playing[data-full='false'] .returned-fares .new-fare {
+    background-position: 50% -0.283em;
+    transform: rotate(1.4deg);
+  }
+  #stage.playing[data-full='false'] .returned-fares .fare-arrow {
+    top: 0.034em;
+    left: 0.003em;
+    transform: rotate(-91deg);
+  }
+}

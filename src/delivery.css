@@ -1,0 +1,81 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.preserve-name:is([data-ink='addresses'], [data-ink='packages']) > span {
+  width: 1em;
+  transform: translate(-50%, -50%);
+  letter-spacing: 0;
+}
+.preserve-name:is([data-ink='addresses'], [data-ink='packages']) svg {
+  display: block;
+  width: 100%;
+}
+.playing[data-full='false']:has(.delivery) .preserve-name:is([data-ink='addresses'], [data-ink='packages']) {
+  display: none;
+}
+.delivery .sea-sheet {
+  width: 20.35em;
+  font-size: min(4.84cqw, 6.87cqh, 38px);
+  white-space: nowrap;
+  gap: 0.38em;
+  padding: 0.52em 0.72em;
+}
+.delivery .mail-list {
+  font-size: min(4.84cqw, 5.4cqh, 32px);
+}
+.delivery .dish-face {
+  width: 100%;
+}
+.delivery .mail-plan {
+  background:
+    linear-gradient(124deg, #f0bd88cf, #f8d5ad99),
+    repeating-linear-gradient(59deg, #b57648, #eec088 3px, #d48d54 4px);
+}
+.delivery .paper-choices {
+  display: flex;
+  gap: 0.37em;
+}
+.delivery .paper-choices button {
+  font-size: 0.94em;
+  padding: 0.33em 0.4em;
+  min-width: 3em;
+}
+.delivery .paper-choices button:disabled {
+  background: #f3dcb8;
+  color: #6a4a2c;
+  opacity: 0.53;
+}
+.delivery output {
+  font-size: 0.89em;
+  line-height: 1.3;
+}
+@media (min-aspect-ratio: 11/10) {
+  #stage.playing[data-line='8.153'][data-full='false'] .shot-layer[data-inset] {
+    --panel-h: min(76dvh, calc((var(--reading-top, 62dvh) - max(52px, 10dvh)) * 1.27));
+  }
+  #stage.playing[data-line='8.162'][data-full='false'] .shot-layer[data-inset] {
+    --panel-h: min(75dvh, calc(var(--panel-top, 45dvh) * 1.27));
+  }
+}
+@media (max-aspect-ratio: 11/10) {
+  #stage.playing[data-line='8.162'][data-full='false']:has(.decision) .shot-layer .photo {
+    --short-page: min(83vw, calc(var(--panel-top, 43dvh) * 1.18));
+    height: var(--short-page);
+    top: max(0px, calc((var(--panel-top, 43dvh) - var(--short-page)) * 0.5 + 9px));
+  }
+}
+@media (min-aspect-ratio: 11/10) and (min-height: 536px) {
+  #stage.playing[data-line='8.162'][data-full='false']:has(.decision) .shot-layer[data-inset] {
+    --panel-h: min(36vw, calc(var(--reading-top, 62dvh) * 1.1));
+  }
+  #stage.playing[data-line='8.162'][data-full='false']:has(.decision) .shot-layer[data-inset] .photo {
+    margin-inline: auto 2vw;
+    top: max(0px, calc((var(--reading-top, 62dvh) - var(--panel-h)) * 0.5));
+  }
+}
+.preserve-name[data-ink='weekday'] > span {
+  width: 1em;
+  transform: translate(-50%, -50%) rotate(-2deg);
+}
+.preserve-name[data-ink='weekday'] svg {
+  width: 100%;
+  display: block;
+}

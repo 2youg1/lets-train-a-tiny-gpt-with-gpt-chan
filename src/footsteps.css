@@ -1,0 +1,110 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.trail-notes {
+  width: 19.8em;
+  gap: 0.2em;
+  padding: 0.42em 0.62em;
+  font-size: min(4.92cqw, 6.92cqh, 37px);
+  white-space: nowrap;
+}
+.trail-notes .paper-choices {
+  display: flex;
+  gap: 0.35em;
+}
+.trail-notes .paper-choices button {
+  padding: 0.12em 0.44em;
+  font-size: 0.79em;
+}
+.trail-notes small {
+  color: #6b4b4b;
+  font: 0.634em/1.45 var(--serif);
+}
+.trail-sketch {
+  position: relative;
+  width: 17em;
+  min-height: 3.31em;
+  display: grid;
+  place-items: center;
+  margin-top: -0.1em;
+}
+.trail-sketch > svg {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  fill: none;
+  stroke: #62515963;
+  stroke-width: 2;
+}
+.path-buttons {
+  display: flex;
+  position: relative;
+  gap: 0.9em;
+}
+.path-buttons button {
+  display: flex;
+  flex-direction: column;
+  width: 3em;
+  align-items: center;
+  padding: 0.15em;
+  background: #fef5dbb0;
+  border: 1px solid transparent;
+  border-radius: 0.2em;
+}
+.path-buttons button[data-read='false'] {
+  color: #755f51;
+  background: #f7e3b273;
+}
+.path-buttons button[aria-pressed='true'] {
+  background: #843b2d;
+  color: #fff4dd;
+}
+.path-buttons button svg {
+  width: 1.03em;
+  height: 1.44em;
+  fill: currentColor;
+  margin: 0.08em auto 0.18em;
+  transform: rotate(-42deg);
+}
+.path-buttons button svg[data-side='right'] {
+  transform: scaleX(-1) rotate(-42deg);
+}
+.path-buttons span {
+  font:
+    500 0.77em/1.2 system-ui,
+    sans-serif;
+}
+.two-ledgers {
+  display: flex;
+  justify-content: center;
+  gap: 0.3em;
+}
+.two-ledgers span {
+  display: grid;
+  min-width: 5.3em;
+  font: 0.77em/1.45 var(--serif);
+  background: #fff6dd99;
+}
+.two-ledgers b {
+  color: #264361;
+  font:
+    500 1.06em/1.4 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.trail-notes output {
+  color: #7e281a;
+  font-family: var(--serif);
+}
+@media (max-aspect-ratio: 11/10) {
+  .trail-notes {
+    gap: 0.43em;
+    padding-block: 0.74em;
+  }
+  .trail-notes .paper-choices button {
+    min-height: 2.26em;
+    padding: 0.21em 0.52em;
+  }
+  .trail-notes small {
+    font-size: 0.69em;
+  }
+}

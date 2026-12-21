@@ -1,0 +1,48 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.preserve-name[data-ink='whale-path'] > span {
+  width: 1em;
+  letter-spacing: 0;
+  transform: translate(-50%, -50%);
+}
+.preserve-name[data-ink='whale-path'] svg,
+.fd-route svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  font: 550 16px/1.05 var(--serif);
+}
+.fd-route [data-stop] {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.fd-route [data-stop]:hover ellipse:first-child {
+  stroke-width: 10;
+  stroke: #9b583c;
+}
+.fd-route {
+  width: min(100%, 560px);
+  justify-self: center;
+  color: #382434;
+  padding: 1.35% 2.2%;
+  background: linear-gradient(162deg, #fff6dd, #f7e6c7 80%, #efcc9e);
+  border-radius: 3px;
+  box-shadow: 0 2px 0 #b58855;
+}
+
+/* On a short phone, centre the sheet in the space above BOTH choices.
+   The photograph keeps its full composition in the album and with H. */
+@media (max-aspect-ratio: 11/10) {
+  #stage.playing[data-full='false'][data-line='2.273']:has(.decision)
+    .shot-layer[data-art='mapofsleep'][data-portrait='true']
+    .photo {
+    height: calc(var(--panel-top, 45dvh) * 0.97);
+    top: 0;
+    object-position: 50% 46%;
+  }
+  #stage.playing[data-full='false'][data-line='2.273']:has(.decision)
+    .shot-layer[data-art='mapofsleep']:not([data-portrait])
+    .photo {
+    height: min(61vw, var(--panel-top, 45dvh));
+    top: 0;
+  }
+}

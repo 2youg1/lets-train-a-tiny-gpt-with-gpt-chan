@@ -1,0 +1,58 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.preserve-name[data-ink='sea-heads'] > span {
+ width:1em;
+ transform:translate(-50%,-50%);
+ letter-spacing:0;
+}
+.preserve-name[data-ink='sea-heads'] svg, .fd-props svg {
+ display:block;
+ width:100%;
+ height:auto;
+ font-family:var(--serif);
+ font-weight:650;
+}
+.fd-props {
+ background: radial-gradient(ellipse at 40% 40%,#fff3cf,#f1cf94);
+ border: 2px solid #b88452;
+ border-radius:4px;
+ width: min(100%,520px);
+ justify-self:center;
+ box-shadow: inset 0 1px 12px #6c351737;
+}
+.fd-half {
+ color:var(--st-gold);
+ display:grid;
+ text-align:center;
+ background:#aadeec0e;
+ border-radius:4px;
+ padding:.68em;
+ gap:.39em;
+}
+.fd-half .st-select {text-align:left}
+.fd-sums {display:grid;grid-template-columns:1fr 1fr;gap:.45em;align-items:baseline;text-align:center}
+.fd-sums strong{color:var(--st-cool)}
+.fd-sums span{color:var(--st-soft)}
+.fd-sums b{color:var(--st-gold)}
+.fd-sums span, .fd-sums b {font-size:.93em}
+.st-lab[data-id='headmix'] .st-select button {min-height:39px}
+@container st-lab (max-width:425px) {
+  .st-lab[data-id='headmix'] .st-select button {padding:.5em .62em}
+  .fd-sums {font-size:.94em}
+}
+.preserve-name[data-ink='sea-tickets'] > span {
+ width:1em;
+ transform:translate(-50%,-50%) rotate(3deg);
+ letter-spacing:0;
+}
+.preserve-name[data-ink='sea-tickets'] svg {
+ width:100%;height:auto;display:block;font-family:var(--serif);font-weight:650;opacity:.89;
+}
+@media (prefers-reduced-motion:no-preference) {
+  #stage.playing:not(.static) .sky-pencil { animation:sky-pencil .19s linear var(--beat) backwards }
+  @keyframes sky-pencil {from {opacity:0}}
+}
+.fd-mixing, .fd-mixing > div {display:grid;gap:.85em;grid-template-columns:minmax(0,1fr)}
+@container st-lab (min-width:740px) {
+  .fd-mixing {grid-template-columns: 47% 1fr;gap:1.25em;align-items:center}
+  .fd-mixing .st-select {grid-template-columns:1fr;gap:.41em}
+}

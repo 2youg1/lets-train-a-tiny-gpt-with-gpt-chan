@@ -1,0 +1,496 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.folio {
+  --sea: #abe5f5;
+  --light: #ffe0a6;
+  --ink: #202b45;
+  --dim: #c1d1e6;
+  --edge-soft: #9db8da42;
+  line-height: 1.55;
+  text-align: left;
+  color: var(--dim);
+  font-size: clamp(14px, 1.08vw, 16px);
+  font-variant-numeric: tabular-nums;
+}
+.folio :is(p, h3, h4) {
+  margin: 0;
+}
+.folio h3 {
+  color: var(--paper);
+  font: 600 1.38em/1.52 var(--serif);
+}
+.folio h3 small {
+  font: 500 0.66em/1.35 var(--serif);
+  color: var(--gold);
+  white-space: nowrap;
+}
+.folio header,
+.plot-header,
+.folio-summary,
+.leaf-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.68em;
+  justify-content: space-between;
+}
+.folio header {
+  flex-wrap: wrap;
+}
+.folio header p,
+.folio-plot p {
+  font-size: 0.94em;
+}
+.folio nav {
+  display: flex;
+  gap: 0.5em 1.2em;
+  flex-wrap: wrap;
+}
+.folio a {
+  color: var(--sea);
+  text-decoration: underline;
+  text-underline-offset: 0.29em;
+  line-height: 2.1;
+}
+.folio a:hover {
+  color: var(--light);
+}
+.folio button {
+  padding: 0.39em 0.83em;
+  border: 1px solid var(--edge-soft);
+  border-radius: 0.32em;
+  font: inherit;
+  min-height: 34px;
+  line-height: 1.47;
+}
+.folio button:not(:disabled):is(:hover, [aria-pressed='true']) {
+  color: var(--light);
+  border-color: #f3dba480;
+  background: #fdd98512;
+}
+.folio button:disabled {
+  opacity: 0.43;
+  cursor: default;
+}
+.folio :is(button, select, input):focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.folio nav.folio-shortcuts {
+  margin: 1em 0;
+  gap: 0.6em;
+}
+.folio-spread,
+.folio-notes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1em;
+}
+.folio-spread {
+  gap: 2px;
+  box-shadow: 0 3px 10px #020c272e;
+}
+.folio [data-leaf='0'] {
+  --tint: var(--sea);
+  --pen: #1e566e;
+}
+.folio [data-leaf='1'] {
+  --tint: var(--light);
+  --pen: #8f402e;
+}
+.folio-spread article {
+  color: var(--ink);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.26em 0.91em;
+  align-items: center;
+  padding: 0.88em 1.55em 1.24em;
+  border-radius: 5px 0 0 6px;
+  background:
+    linear-gradient(90deg, #fff0 90%, #946a4726),
+    repeating-linear-gradient(0deg, #80694710 0 1px, transparent 1px 1.63em),
+    linear-gradient(125deg, #f2e3ca, #faefdb);
+  box-shadow: inset 0 -3px 1px #ab9079b0;
+}
+.folio-spread article + article {
+  border-radius: 0 5px 6px 0;
+  background:
+    linear-gradient(90deg, #946a4730, transparent 10%),
+    repeating-linear-gradient(0deg, #80694710 0 1px, transparent 1px 1.63em),
+    linear-gradient(25deg, #f6e7cc, #fdf4e3);
+}
+.folio .leaf-controls {
+  grid-column: 1/-1;
+  min-width: 0;
+}
+.folio .leaf-controls button {
+  width: 2.08em;
+  min-width: 2.08em;
+  min-height: 2.08em;
+  line-height: 1;
+  padding: 0;
+  border: 1px solid var(--pen);
+  color: var(--pen);
+  font: 600 1.13em/1 var(--serif);
+  transform: rotate(-5deg);
+}
+.folio .leaf-controls button:is(:hover, [aria-pressed='true']) {
+  color: #fff8df;
+  border-color: var(--pen);
+  background: var(--pen);
+}
+.folio select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.5em 0.1em;
+  background: transparent;
+  cursor: pointer;
+  color: #26304a;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid #74624e69;
+  font: inherit;
+  text-overflow: ellipsis;
+}
+.folio option {
+  background: #fff3de;
+  color: #202e41;
+}
+.folio .leaf-controls :focus-visible {
+  outline-color: var(--pen);
+}
+.folio article time {
+  font-size: 0.89em;
+  letter-spacing: 0.02em;
+}
+.folio article strong {
+  font: 700 1.91em/1.25 var(--serif);
+  color: var(--pen);
+  grid-column: 2;
+  grid-row: 2;
+}
+.folio article strong small {
+  font-size: 0.49em;
+}
+.folio article span {
+  font-size: 0.94em;
+  text-align: right;
+  grid-row: 3;
+  grid-column: 2;
+}
+.folio article h4 {
+  font: 600 1.07em/1.45 var(--serif);
+  grid-row: 3;
+  grid-column: 1;
+}
+.folio-summary {
+  margin: 1em 0 0.33em;
+}
+.folio-summary strong {
+  color: var(--light);
+  font-weight: 550;
+  letter-spacing: 0.04em;
+}
+.folio-summary small {
+  font-size: 0.95em;
+  display: inline-block;
+  padding-left: 1em;
+}
+.folio-summary button {
+  flex-shrink: 0;
+}
+.folio-caption {
+  min-height: 1.65em;
+}
+.folio-plot {
+  margin: 1.16em 0;
+  padding: 0.65em 1.12em 0.83em;
+  border-radius: 6px;
+  border: 1px solid var(--edge-soft);
+  background: radial-gradient(ellipse at bottom, #1f3954a6, transparent 77%), #07152b95;
+}
+.plot-header div {
+  display: flex;
+  gap: 0.4em;
+}
+.plot-grid {
+  position: relative;
+  height: clamp(165px, 22dvh, 250px);
+  margin: 1.8em 1.25em 3em 2.72em;
+  color: var(--sea);
+}
+.plot-grid svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.plot-grid polyline {
+  stroke: currentColor;
+  stroke-width: 1.5;
+  fill: none;
+}
+.plot-point,
+.plot-place {
+  position: absolute;
+  display: block;
+  transform: translate(-50%, -50%);
+}
+.plot-point {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.plot-point[data-repeat='true'] {
+  background: #15294a;
+  border: 1.5px solid currentColor;
+  width: 9px;
+  height: 9px;
+}
+.plot-place {
+  width: 0.85em;
+  height: 0.85em;
+  line-height: 1;
+  color: var(--tint);
+  background: #142644;
+  outline: 2px solid currentColor;
+  border-radius: 50%;
+  font-weight: 600;
+  display: flex;
+  justify-content: center;
+}
+.plot-place[data-active='true'] {
+  background: var(--tint);
+  box-shadow: 0 0 0.85em var(--tint);
+}
+.plot-place span {
+  position: absolute;
+  bottom: calc(100% + 0.41em);
+  text-shadow: 0 1px 4px #000;
+  background: #11243ad9;
+  padding: 0.11em;
+  border-radius: 2px;
+}
+.plot-place[data-leaf='0'] span {
+  bottom: auto;
+  top: calc(100% + 0.41em);
+}
+.plot-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid #c8dbf126;
+}
+.plot-line span {
+  position: absolute;
+  right: calc(100% + 1em);
+  top: 0;
+  transform: translateY(-50%);
+  font-size: 0.9em;
+  color: var(--dim);
+}
+.plot-grid input[type='range'] {
+  opacity: 0.001;
+  position: absolute;
+  inset: 0 -0.65em;
+  width: calc(100% + 1.3em);
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  font-size: inherit;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.plot-grid:has(input:focus-visible) {
+  outline: 2px solid var(--light);
+  outline-offset: 0.7em;
+}
+.plot-months {
+  position: absolute;
+  inset: calc(100% + 0.89em) 0 auto;
+  font-size: 0.88em;
+  color: var(--dim);
+}
+.plot-months span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.plot-months span:first-child {
+  left: 0;
+  transform: translateX(-20%);
+}
+.plot-months span:last-child {
+  right: 0;
+  transform: translateX(20%);
+}
+.folio-plot p {
+  margin-top: 0.45em;
+}
+.folio aside {
+  padding: 0.3em 0.75em 0.4em 1.07em;
+  border-left: 2px solid var(--tint);
+  display: flex;
+  flex-direction: column;
+  gap: 0.7em;
+  align-items: flex-start;
+}
+.folio aside h4 {
+  color: var(--tint);
+  font: 600 1.16em/1.4 var(--serif);
+}
+.folio aside button {
+  margin-top: auto;
+  color: var(--paper);
+  text-align: left;
+}
+@media (max-width: 880px) {
+  .folio-spread article {
+    padding: 0.85em 1em 1.13em;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2em;
+    justify-content: flex-start;
+  }
+  .folio .leaf-controls {
+    width: 100%;
+    gap: 0.44em;
+  }
+  .folio article h4 {
+    text-align: center;
+    font-size: 0.98em;
+  }
+  .folio article span {
+    text-align: center;
+  }
+  .folio article time {
+    margin-top: 0.25em;
+  }
+  .folio article strong {
+    font-size: 1.65em;
+  }
+  .folio-summary small {
+    display: block;
+    padding: 0;
+  }
+}
+@media (max-width: 600px) {
+  .folio {
+    font-size: 14px;
+  }
+  .folio-notes {
+    grid-template-columns: 1fr;
+  }
+  .folio nav.folio-shortcuts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.35em;
+  }
+  .folio button {
+    padding: 0.4em 0.45em;
+    font-size: 13px;
+    min-height: 36px;
+  }
+  .folio header {
+    gap: 0.27em;
+  }
+  .folio-spread article {
+    padding: 0.64em 0.56em 0.83em;
+  }
+  .folio .leaf-controls {
+    gap: 0.2em;
+  }
+  .folio .leaf-controls button {
+    font-size: 0.94em;
+  }
+  .folio .leaf-controls select {
+    font-size: 13px;
+  }
+  .folio article strong {
+    font-size: 1.52em;
+  }
+  .folio article span {
+    font-size: 0.9em;
+    letter-spacing: -0.015em;
+  }
+  .folio-summary {
+    gap: 0.18em;
+  }
+  .folio-summary strong {
+    letter-spacing: 0;
+  }
+  .folio-plot {
+    padding: 0.61em 0.65em;
+  }
+  .plot-grid {
+    margin: 1.86em 0.96em 3.09em 2.33em;
+  }
+  .plot-header {
+    gap: 0.25em;
+    font-size: 13px;
+  }
+  .plot-months {
+    font-size: 11px;
+  }
+  .folio-caption,
+  .folio-plot p {
+    font-size: 13px;
+  }
+}
+@media (max-width: 390px) {
+  .plot-months span:nth-child(3) {
+    display: none;
+  }
+}
+.plot-grid {
+  margin-bottom: 4.25em;
+}
+.plot-months {
+  top: calc(100% + 2.48em);
+}
+.plot-place[data-active='true'] {
+  z-index: 1;
+  pointer-events: none;
+}
+.plot-value {
+  text-align: center;
+  color: var(--tint);
+  display: flex;
+  gap: 0.8em;
+  align-items: baseline;
+  justify-content: center;
+}
+.plot-value strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .plot-value {
+    flex-direction: column;
+    gap: 0;
+    align-items: center;
+    line-height: 1.4;
+  }
+  .folio .leaf-controls {
+    position: relative;
+  }
+  .folio .leaf-controls::after {
+    content: attr(data-label);
+    position: absolute;
+    left: calc(50% + 0.4em);
+    transform: translateX(-50%);
+    width: max-content;
+    font-size: 13px;
+    pointer-events: none;
+  }
+  .folio .leaf-controls select {
+    color: transparent;
+    appearance: none;
+    background:
+      linear-gradient(45deg, transparent 50%, var(--ink) 50%) right 6px center / 5px 5px no-repeat,
+      linear-gradient(-45deg, transparent 50%, var(--ink) 50%) right 1px center / 5px 5px no-repeat;
+  }
+}

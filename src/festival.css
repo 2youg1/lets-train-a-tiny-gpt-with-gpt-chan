@@ -1,0 +1,197 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.preserve-name[data-ink='date'] {
+  mix-blend-mode: screen;
+  color: #f4faff;
+  font-family: var(--sans, system-ui, sans-serif);
+}
+.preserve-name[data-ink='date'] > span {
+  transform: translate(-50%, -50%);
+  letter-spacing: normal;
+}
+.week-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.22em;
+  color: #c8e4ff;
+}
+.week-strip span {
+  position: relative;
+  width: 1.86em;
+  height: 1.86em;
+  line-height: 1.86em;
+  text-align: center;
+}
+.week-strip span:nth-child(6) {
+  color: #ffe4b0;
+}
+.week-strip span:nth-child(6)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 0.05em solid #ffdb9385;
+  border-radius: 100%;
+  transform: rotate(-11deg) scale(1.05, 0.96);
+}
+.appointment {
+  display: grid;
+  text-align: left;
+  line-height: 1.45;
+  gap: 0.11em;
+  width: 13.65em;
+}
+.appointment small {
+  font-size: 0.72em;
+  font-weight: 500;
+  color: #a8cbef;
+}
+.appointment small:last-child {
+  text-align: right;
+  color: #ffe2a7;
+  min-height: 1.1em;
+}
+.appointment[data-action='删除'] small:last-child {
+  color: #ffbba5;
+}
+.appointment strong {
+  font-family: var(--serif);
+  font-size: 1.22em;
+  letter-spacing: 0.13em;
+}
+.appointment mark {
+  background: transparent;
+  color: inherit;
+}
+.appointment[data-action='修改'] mark {
+  background: #5388dcaa;
+  box-shadow: 0 0 0 1px #a3dfff96;
+}
+.appointment[data-action='已保存'] mark {
+  color: #ffe0a0;
+}
+.preserve-name[data-ink='invitation'] > span {
+  transform: translate(-50%, -50%) rotate(-0.8deg);
+  color: #252752;
+}
+@media (min-aspect-ratio: 11/10) {
+  #stage[data-line='4.4'] .shot-layer[data-art='reminder'],
+  #stage[data-line='4.15'] .shot-layer[data-art='invitation'] {
+    --panel-h: min(79dvh, calc((var(--reading-top, 64dvh) - max(55px, 9dvh)) / 0.704));
+  }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='reflection'] {
+    --scene-height: 87vw;
+  }
+  #stage.playing[data-full='false'] .shot-layer[data-art='yukata'][data-portrait] .photo {
+    top: clamp(38px, 6dvh, 74px);
+    height: min(72dvh, 153vw);
+    object-position: 50% 6%;
+  }
+}
+.decision .snap {
+  flex: none;
+  width: clamp(61px, 7.4vw, 118px);
+  aspect-ratio: 16/9;
+  border: 2px solid #fffaf0;
+  transform: rotate(-1.7deg);
+  background: #e7ddd2;
+}
+.decision button:nth-child(2) .snap {
+  transform: rotate(1deg);
+}
+.decision button:nth-child(3) .snap {
+  transform: rotate(-0.6deg);
+}
+#stage[data-line='4.69'] .decision button {
+  justify-content: flex-start;
+  padding: 0.35em 0.72em;
+  text-align: left;
+  gap: 0.67em;
+  letter-spacing: 0.035em;
+  text-wrap: balance;
+}
+@media (max-aspect-ratio: 11/10) {
+  #stage[data-line='4.69'] .decision {
+    width: min(93vw, 540px);
+  }
+  .decision .snap {
+    width: clamp(68px, 22vw, 125px);
+  }
+}
+@media (max-height: 480px) and (min-aspect-ratio: 11/10) {
+  #stage[data-line='4.69'] .decision button {
+    padding: 0.22em 0.46em;
+    font-size: clamp(12px, 2.1vw, 15px);
+  }
+}
+.preserve-name[data-ink='handbill'] > span {
+  white-space: pre;
+  line-height: 1.5;
+  transform: translate(-50%, -50%);
+  color: #432629;
+  letter-spacing: 0.045em;
+}
+.preserve-name[data-ink='handbill'] > span::first-line {
+  font-size: 1.34em;
+  line-height: 1.58;
+  color: #972e21;
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='lantern'] {
+    --scene-height: 114vw;
+  }
+  #stage[data-line='4.69'][data-full='false'] .shot-layer[data-exposure] {
+    --scene-height: 113vw;
+  }
+  #stage.playing[data-full='false'] .shot-layer[data-version='trusted'] {
+    --scene-height: 86vw;
+  }
+}
+#stage.playing .shot-layer[data-version='trusted'] .photo {
+  object-position: 50% 51% !important;
+}
+@media (max-aspect-ratio: 3/5) {
+  #stage.playing[data-full='false']
+    .shot-layer:is([data-art='hearwind'], [data-art='veil'], [data-art='stopshort'], [data-art='lantern'][data-exposure])
+    .photo {
+    height: min(58dvh, 124vw);
+    top: max(37px, calc(34dvh - 62vw));
+    mask-image: linear-gradient(transparent, black 5%, black 83%, transparent);
+  }
+}
+@media (max-aspect-ratio: 3/5) {
+  #stage.playing[data-line='4.69'][data-full='false']:has(.decision) .shot-layer .photo {
+    top: max(39px, 6.1dvh);
+    height: min(47dvh, 104vw);
+    mask-image: linear-gradient(transparent, black 5%, black 83%, transparent);
+  }
+}
+
+/* Xiaoman ran out of room after naming the first addressee. */
+.preserve-name[data-ink='two-readers'] > span {
+  color:#2f3755;
+  transform:translate(-50%,-50%) rotate(-5.1deg);
+  letter-spacing:.26em;
+  padding-left:.26em;
+  line-height:1.14;
+}
+.preserve-name[data-ink='two-readers'] small {
+  display:block;
+  font-size:.76em;
+  margin:.43em 0 0 .95em;
+  transform:rotate(2.4deg);
+  letter-spacing:.066em;
+}
+.preserve-name[data-ink='two-readers'] small span {display:inline-block}
+
+.preserve-name[data-ink='blue-reply'] > span {
+  width:1em;
+  transform:translate(-50%,-50%) rotate(-.23deg);
+  letter-spacing:0;
+}
+.preserve-name[data-ink='blue-reply'] svg {
+  width:100%;
+  font-family:Ume,var(--serif);
+  height:auto;
+  display:block;
+}

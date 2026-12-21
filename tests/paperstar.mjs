@@ -1,0 +1,113 @@
+// SPDX-License-Identifier: MPL-2.0
+import assert from 'node:assert/strict'
+import { sceneTools } from './sceneTools.mjs'
+const { restore, at, next, check, errors, close } = await sceneTools(
+  process.env.STAR_PORT || 4811,
+  process.env.STAR_URL,
+  process.env.STAR_SHOTS,
+)
+const open = (i, extra) => restore({ c: 6, i, lap: 1, ...extra })
+const ink = '.preserve-name > span'
+const art = (p, id) => p.locator('.shot-layer[data-art=' + id + ']').waitFor()
+const flow = async (p, a, b) => {
+  for (let i = a; i <= b; i++) await next(p, i, 6)
+}
+const contains = (p, s) => p.locator(ink).filter({ hasText: s }).waitFor()
+try {
+  const x = await open(28)
+  const old = await x.locator('.from-memory').innerHTML()
+  await x.close()
+  const y = await open(60)
+  await art(y, 'tappedline')
+  assert.equal(await y.locator('.from-memory').innerHTML(), old)
+  await check(y, 'tapped', ink, true)
+  await y.close()
+  const z = await open(71)
+  await check(z, 'items', ink)
+  await flow(z, 72, 73)
+  await z.locator(ink + '.both').waitFor()
+  await check(z, 'both', ink, true)
+  await z.close()
+  const q = await open(89)
+  await q.locator(ink + '.circled').waitFor()
+  await check(q, 'circle', ink)
+  await q.close()
+  const f = await open(97)
+  await next(f, 98, 6)
+  await contains(f, '最终_新')
+  assert.equal((await f.locator(ink).textContent()).split('\n').length, 3)
+  await next(f, 99, 6)
+  await contains(f, '千万别删')
+  assert.equal((await f.locator(ink).textContent()).split('\n').length, 5)
+  await check(f, 'names', ink, true)
+  await flow(f, 100, 108)
+  await art(f, 'markaday')
+  assert.equal(await f.locator('img[src*=cakenote]').count(), 0)
+  await flow(f, 109, 113)
+  await contains(f, '雨夜')
+  await check(f, 'night', ink)
+  await flow(f, 114, 117)
+  await art(f, 'threebefore')
+  const slips = ['雨停了就回家。', '明天记得带伞。', '一起去看雨吧。']
+  for (let i = 118; i <= 120; i++) {
+    await next(f, i, 6)
+    await contains(f, slips[i - 118])
+    assert.deepEqual((await f.locator(ink).textContent()).trim(), slips.slice(0, i - 117).join(''))
+  }
+  await check(f, 'three', ink, true)
+  await flow(f, 121, 122)
+  await contains(f, '我想和你一起走。')
+  await f.locator(ink + ' svg[data-stage=head]').waitFor()
+  assert.equal(await f.locator(ink + ' .whisker').count(), 0)
+  await check(f, 'head', ink)
+  await flow(f, 123, 129)
+  await f.locator(ink + ' svg[data-stage=six]').waitFor()
+  assert.equal(await f.locator(ink + ' .whisker').count(), 6)
+  await next(f, 130, 6)
+  await f.locator(ink + ' .round-consent').waitFor()
+  await check(f, 'drawing', ink, true)
+  await flow(f, 131, 134)
+  await contains(f, 'elif')
+  await check(f, 'filed', ink, true)
+  await f.close()
+  const cake = await open(108, { lap: 2, echo: true })
+  await cake.locator('img[src*=cakenote]').waitFor()
+  await cake.close()
+  const p = await open(140)
+  const sum = () => p.locator('.first-receipt output').textContent()
+  const row = async (k) =>
+    p
+      .locator('.sum-slip button')
+      .nth(k - 1)
+      .click()
+  await check(p, 'start', '.first-receipt')
+  assert.match(await sum(), /15 ≈ \+0.05584/)
+  await row(1)
+  assert.match(await sum(), /10 ≈ \+0.04393/)
+  await flow(p, 141, 142)
+  assert.match(await sum(), /32 ≈ \+0.00478/)
+  await row(3)
+  assert.match(await sum(), /22 ≈ \+0.00839/)
+  await next(p, 143, 6)
+  assert.match(await sum(), /旧账/)
+  await check(p, 'before', '.first-receipt', true)
+  await p.getByRole('button', { name: '清掉上一步的梯度' }).click()
+  assert.match(await sum(), /32 ≈ −0.01768/)
+  await check(p, 'after', '.first-receipt', true)
+  await flow(p, 144, 146)
+  await p.locator('.first-receipt').waitFor({ state: 'detached' })
+  await flow(p, 147, 148)
+  const cycle = '.insert[data-prop=cycle] .paper-note'
+  await check(p, 'threeSteps', cycle)
+  await flow(p, 149, 150)
+  await p.locator('.decision button').last().waitFor()
+  assert.equal(await p.locator(cycle + ' p').count(), 3)
+  await check(p, 'whichPart', cycle, true)
+  await p.close()
+  assert.deepEqual(errors, [])
+  console.log(
+    'The lesson outline, saved files, birthday echo, 24th letter, two gradient receipts and the three steps all passed.',
+  )
+} finally {
+  await close()
+}

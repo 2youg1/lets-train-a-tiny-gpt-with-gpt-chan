@@ -1,0 +1,106 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.preserve-name {
+  position: absolute;
+  pointer-events: none;
+  display: grid;
+  place-content: center;
+  color: #452419;
+  font:
+    400 20px/1.12 'Ume',
+    var(--serif);
+  text-align: center;
+  white-space: nowrap;
+  opacity: 0.92;
+  mix-blend-mode: multiply;
+}
+.preserve-name > span {
+  position: absolute;
+  left: var(--ink-x);
+  top: var(--ink-y);
+  transform: translate(-50%, -50%) rotate(-2deg);
+  letter-spacing: 0.04em;
+}
+.preserve-name b {
+  font-size: 1.32em;
+  font-weight: 400;
+}
+.preserve-name[data-ink='sketch'] > span {
+  transform: translate(-50%, -50%) rotate(-0.68deg);
+}
+.preserve-name[data-ink='sketch'] svg {
+  width: 1em;
+  height: auto;
+  display: block;
+  fill: none;
+  stroke: #353658;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.preserve-name[data-ink='sketch'] svg text {
+  fill: #272742;
+  text-anchor: middle;
+  letter-spacing: 0;
+  stroke: none;
+  font:
+    400 30px Ume,
+    var(--serif);
+}
+.preserve-name[data-ink='sketch'] svg .box-title {
+  font-size: 26px;
+}
+.preserve-name[data-ink='sketch'] svg .warning {
+  font-size: 22px;
+}
+.preserve-name[data-ink='sketch'] svg .fine {
+  font-size: 25px;
+}
+.preserve-name[data-ink='sketch'] svg .pot-title {
+  font-size: 34px;
+}
+.preserve-name[data-ink='sketch'] svg .small-red,
+.preserve-name[data-ink='sketch'] svg .warning {
+  fill: #9d3221;
+}
+.preserve-name[data-ink='sketch'] svg .underline {
+  stroke: #9d3221;
+}
+.preserve-name[data-ink='sketch'] svg .drawing-now {
+  stroke: #9d3221;
+  stroke-width: 4;
+}
+.preserve-name[data-ink='sketch'] svg .drawing-now text {
+  fill: #8d2b21;
+}
+.preserve-name[data-ink='sketch'] > .from-memory {
+  display: grid;
+  grid-template-rows: 1.18em 1.18em 1.23em 5.84em 1.16em 1.12em;
+  width: 18em;
+  text-align: left;
+  color: #303651;
+  transform: translate(-50%, -50%) rotate(0.55deg);
+}
+.preserve-name[data-ink='sketch'] .from-memory svg {
+  height: 6.8em;
+  width: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+.preserve-name[data-angle='rest'] > .from-memory {
+  transform: translate(-50%, -50%) rotate(-11.5deg) skewX(16deg) scaleY(0.76);
+}
+.from-memory .long-line::after {
+  content: '';
+  position: absolute;
+  left: 4.2em;
+  width: 10em;
+  bottom: -0.09em;
+  border-bottom: 0.06em solid;
+  transform: rotate(-1deg);
+}
+.preserve-name .from-memory b {
+  display: inline-block;
+  margin-left: 1.13em;
+  font-size: 1.07em;
+  color: #72302e;
+}

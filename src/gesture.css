@@ -1,0 +1,85 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.hand-action {
+  --raise: 0px;
+  pointer-events: auto;
+  touch-action: none;
+  position: absolute;
+  bottom: calc(100% + clamp(8px, 2.1dvh, 35px));
+  color: #ffebc2;
+  text-shadow: 0 1px 6px #02142e;
+  font: 600 clamp(16px, 1.31vw, 26px)/1.4 var(--serif);
+  letter-spacing: 0.19em;
+  padding: 0 12px;
+  animation: appear 0.7s ease-in;
+}
+.lift {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: max(45px, 2.65em);
+  min-width: 11.5em;
+  padding: 0.16em 2.2em 0.16em 1.82em;
+  background: linear-gradient(90deg, transparent, #051935d9 19%, #081b38e6 56%, #071939c9 81%, transparent);
+  gap: 0.55em;
+  transform: translateY(calc(-1 * var(--raise)));
+  transition: transform 0.24s ease-out;
+}
+.lift::before,
+.lift::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 1px;
+  top: 0;
+  background: linear-gradient(90deg, transparent 3%, #ffe9b09c 39%, #ffe9b09c 61%, transparent 97%);
+}
+.lift::after {
+  bottom: 0;
+  top: auto;
+}
+.lift svg {
+  width: 1.92em;
+  height: 1.92em;
+  filter: drop-shadow(0 0 5px #ffbe5dbb);
+}
+.hand-action .rise {
+  animation: invitation 2.2s infinite ease-in-out;
+}
+.hand-action:hover,
+.hand-action:focus-visible {
+  color: white;
+}
+.hand-action:active .lift {
+  transition: none;
+  color: #fff;
+}
+@keyframes invitation {
+  50% {
+    opacity: 0.48;
+    transform: translateY(-4px);
+  }
+}
+@media (max-height: 520px) {
+  .hand-action {
+    font-size: 14px;
+    bottom: calc(100% + 4px);
+  }
+  .lift {
+    min-height: 40px;
+  }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 7/5) {
+  .hand-action {
+    right: 3vw;
+  }
+  .hand-action:not([data-lift='true']) {
+    left: 3vw;
+    right: auto;
+  }
+}
+
+/* Leave the centre of the tray clear. Fit the picture to the new panel. */
+#stage[data-shot='drawerfloor'] .hand-action {
+  position: relative;
+  inset: auto;
+}

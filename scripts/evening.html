@@ -1,0 +1,559 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <link rel="icon" href="data:," />
+    <title>七点见 · 来和GPT酱训练小GPT吧！</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      /*page*/
+      html {
+        --serif: 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif CN', serif;
+        background: #091227;
+        color: #f3f7ff;
+        font:
+          16px/1.8 'Songti SC',
+          'Noto Serif CJK SC',
+          'Source Han Serif CN',
+          serif;
+      }
+      body {
+        margin: 0;
+        height: 100vh;
+        height: 100dvh;
+        display: grid;
+        grid-template-rows: auto 1fr;
+        overflow: hidden;
+      }
+      button {
+        font: inherit;
+        background: transparent;
+        color: inherit;
+        border: none;
+        cursor: pointer;
+        touch-action: manipulation;
+        padding: 0.25em 0.7em;
+        letter-spacing: 0.08em;
+      }
+      button:hover,
+      button:focus-visible {
+        color: #ffe092;
+        outline-color: #eedda1;
+      }
+      button[disabled] {
+        opacity: 0.33;
+        pointer-events: none;
+      }
+      header,
+      nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      header {
+        padding: max(6px, env(safe-area-inset-top)) 4vw 7px;
+        border-bottom: 1px solid #6481a33d;
+        z-index: 1;
+        font-size: clamp(13px, 1.1vw, 19px);
+        letter-spacing: 0.2em;
+        color: #c1d5ec;
+      }
+      header button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6em;
+      }
+      #sound:before {
+        content: '♪';
+        color: #9dafcc;
+      }
+      #sound[aria-pressed='true']:before {
+        color: #fedc97;
+        text-shadow: 0 0 0.4em #f4d47b;
+      }
+      #book {
+        min-height: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(20rem, 1fr);
+        margin: auto;
+        align-self: center;
+        width: min(100%, 2300px);
+        height: 100%;
+        max-height: 1200px;
+      }
+      #face {
+        position: relative;
+        container-type: size;
+        isolation: isolate;
+        overflow: hidden;
+        background: linear-gradient(145deg, #1b3051, #121a32);
+        min-height: 0;
+        padding: 0;
+      }
+      #face::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: var(--photo) center / cover;
+        filter: blur(20px) brightness(0.48);
+        opacity: 0.82;
+        z-index: -1;
+      }
+      picture {
+        position: absolute;
+        display: block;
+        inset: 0;
+        margin: auto;
+        max-height: 100%;
+        overflow: hidden;
+      }
+      #face[aria-pressed='false'] picture {
+        max-width: 184cqh;
+      }
+      #face[aria-pressed='false']
+        :is(
+          #shot-joined,
+          #shot-closer,
+          #shot-sketch,
+          #shot-waterline,
+          #shot-keys,
+          #shot-pocket,
+          #shot-ripple,
+          #shot-firstdraft,
+          #shot-reserved
+        ) {
+        max-height: 89cqw;
+        box-shadow: 0 0 3em #09132888;
+      }
+      #face[aria-pressed='false'] #shot-joined {
+        max-height: 65cqw;
+      }
+      #face[aria-pressed='false'] #shot-reserved {
+        max-height: 79cqw;
+      }
+      #face[aria-pressed='false'] :is(#shot-together, #shot-halfnote) {
+        max-height: 136cqw;
+      }
+      @media (min-aspect-ratio: 3/5) {
+        #face[aria-pressed='false'] :is(#shot-together, #shot-halfnote) {
+          max-height: 80cqw;
+        }
+      }
+      @media (max-aspect-ratio: 3/5) {
+        #face[aria-pressed='false'] #shot-atseven img {
+          object-position: 50% 19% !important;
+        }
+      }
+      picture img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      #face[aria-pressed='true'] picture img {
+        object-fit: contain;
+        object-position: center !important;
+      }
+      #face small {
+        position: absolute;
+        left: 20px;
+        bottom: 15px;
+        opacity: 0.89;
+        border: 1px solid #dbeaf14d;
+        background: #06132fa1;
+        color: #f4faff;
+        font: 12px/1.8 sans-serif;
+        padding: 0.2em 1em;
+        border-radius: 1.2em;
+      }
+      #copy {
+        display: grid;
+        grid-template-rows: auto 1fr auto auto;
+        gap: 1.1em;
+        padding: clamp(1em, 4.1vw, 6em);
+        background: linear-gradient(158deg, #132950, #07122a 79%);
+        min-height: 0;
+      }
+      #speaker {
+        color: #ffdfa3;
+        letter-spacing: 0.23em;
+        font-size: clamp(17px, 1.35vw, 24px);
+      }
+      #speaker::before {
+        content: '✦';
+        margin-right: 1.5em;
+        font-size: 0.7em;
+      }
+      #turn {
+        text-align: left;
+        line-height: 1.92;
+        display: grid;
+        align-items: center;
+        min-height: 0;
+        overflow: auto;
+        padding: 0.15em 0;
+        font-size: clamp(20px, 1.72vw, 34px);
+        color: #f4f8ff;
+        letter-spacing: 0.054em;
+        white-space: pre-wrap;
+      }
+      #turn:hover {
+        color: #fff;
+      }
+      #turn:focus-visible {
+        outline: none;
+        text-decoration: underline;
+        text-decoration-style: dotted;
+        text-decoration-color: #abd9ff77;
+        text-underline-offset: 0.38em;
+      }
+      #turn span {
+        display: block;
+        max-width: 100%;
+        text-wrap: pretty;
+        line-break: strict;
+      }
+      progress {
+        height: 2px;
+        width: 100%;
+        border: none;
+        appearance: none;
+        background: #39527a;
+        accent-color: #ffe0a0;
+      }
+      progress::-webkit-progress-bar {
+        background: #39527a;
+      }
+      progress::-webkit-progress-value {
+        background: #ffe0a0;
+      }
+      #counter {
+        font:
+          14px/1.7 Georgia,
+          serif;
+        letter-spacing: 0.09em;
+        color: #bdcce2;
+      }
+      nav button {
+        padding: 0.6em 0.25em;
+        color: #c6d8ee;
+        font-size: clamp(14px, 1.16vw, 21px);
+      }
+      #next {
+        color: #ffe0a7;
+      }
+      #front {
+        position: relative;
+        isolation: isolate;
+        height: 100%;
+        min-height: 0;
+        overflow: auto;
+        margin: auto;
+        width: 100%;
+        text-align: center;
+        background:
+          radial-gradient(ellipse at 16% 10%, #27426988, transparent 70%),
+          radial-gradient(ellipse at 93% 84%, #56384e88, transparent 62%);
+        display: flex;
+        align-items: center;
+      }
+      #front::before {
+        content: '';
+        inset: 0;
+        position: absolute;
+        background:
+          linear-gradient(180deg, #06163136, #08153194 89%),
+          radial-gradient(ellipse at 50%, #08102bdd 2%, #09153084 57%, #37436712),
+          var(--cover) center/cover;
+        z-index: -1;
+      }
+      article {
+        margin: auto;
+        padding: 1.5em 5vw;
+        max-width: 60rem;
+        text-shadow: 0 2px 10px #030d20;
+      }
+      .episode:before,
+      .episode:after {
+        content: '';
+        display: inline-block;
+        width: clamp(20px, 5vw, 90px);
+        height: 1px;
+        margin: 0.25em 1em;
+        background: linear-gradient(90deg, transparent, #f3d59c);
+      }
+      .episode:after {
+        transform: rotate(180deg);
+      }
+      #start {
+        background-color: #10234291;
+        box-shadow: 0 0.5rem 2rem #060e1e52;
+        transition: background 0.28s;
+      }
+      #start:is(:hover, :focus-visible) {
+        background-color: #66543991;
+      }
+      h1 {
+        line-height: 1.4;
+        font-size: clamp(3em, 7vw, 7.6em);
+        letter-spacing: 0.19em;
+        padding-left: 0.19em;
+        margin: 0.3em 0;
+        color: #fff6e4;
+        font-weight: 500;
+      }
+      p {
+        margin: 0 0 1.8em;
+        color: #c4daee;
+        letter-spacing: 0.08em;
+      }
+      #start {
+        display: block;
+        margin: 1em auto 2em;
+        border-block: 1px solid #e8c98b93;
+        padding: 0.6em 2.6em;
+        font-size: 1.15em;
+        color: #ffe1a5;
+      }
+      .episode {
+        color: #edd09d;
+        letter-spacing: 0.19em;
+        font:
+          italic clamp(14px, 1.4vw, 20px) Georgia,
+          serif;
+      }
+      footer {
+        font:
+          12px/1.9 system-ui,
+          sans-serif;
+        color: #c1d0e7;
+      }
+      @media (max-aspect-ratio: 13/10) {
+        #book {
+          grid-template-columns: 100%;
+          grid-template-rows: minmax(0, 1fr) clamp(230px, 32dvh, 410px);
+        }
+        #copy {
+          gap: 0.5em;
+          padding: 1.15em 6vw max(0.7em, env(safe-area-inset-bottom));
+        }
+        #turn {
+          font-size: clamp(17px, 4.45vw, 24px);
+          line-height: 1.67;
+          letter-spacing: 0.03em;
+        }
+        #face small {
+          left: 11px;
+          bottom: 9px;
+        }
+      }
+      @media (max-height: 680px) and (max-aspect-ratio: 13/10) {
+        #book {
+          grid-template-rows: minmax(0, 1fr) 225px;
+        }
+        #copy {
+          padding: 0.52em 4.5vw max(0.45em, env(safe-area-inset-bottom));
+          gap: 0.35em;
+        }
+        #turn {
+          font-size: 16px;
+          line-height: 1.63;
+        }
+        nav button {
+          padding: 0.35em 0.15em;
+        }
+      }
+      @media (max-height: 520px) and (min-aspect-ratio: 13/10) {
+        #book {
+          grid-template-columns: 57% 43%;
+        }
+        #copy {
+          padding: 0.9em 1.2em;
+          gap: 0.5em;
+        }
+        #turn {
+          font-size: 16px;
+          line-height: 1.5;
+          letter-spacing: 0;
+        }
+        nav button {
+          padding: 0.1em 0.2em;
+        }
+        header {
+          font-size: 12px;
+        }
+        article {
+          padding: 0.55em 2.2em;
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          column-gap: 1.6rem;
+          align-items: center;
+        }
+        .episode {
+          grid-area: 1/1;
+        }
+        h1 {
+          grid-area: 2/1;
+          font-size: 2.4em;
+        }
+        article p:first-of-type {
+          grid-area: 3/1;
+          font-size: 13px;
+        }
+        article p:nth-of-type(2) {
+          grid-area: 1/2/3/3;
+          font-size: 14px;
+        }
+        article p {
+          margin: 0;
+        }
+        article #start {
+          grid-area: 3/2;
+          padding: 0.25em 1em;
+          margin: 0 auto 0.3em;
+          font-size: 1em;
+        }
+        footer {
+          grid-area: 4/1/5/3;
+          margin-top: 0.9em;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        @keyframes appear {
+          from {
+            opacity: 0.2;
+          }
+          to {
+            opacity: 1;
+          }
+        }
+        picture:not([hidden]) {
+          animation: appear 0.32s ease-out;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span>来和GPT酱训练小GPT吧！</span><button id="sound" aria-pressed="false">配乐</button>
+    </header>
+    <section id="front">
+      <article>
+        <div class="episode">After the rain</div>
+        <h1>七点见</h1>
+        <p>真结局节选　·　含剧透</p>
+        <p>最后一堂课已经结束。<br />她带我去推窗边那扇门。</p>
+        <button id="start">翻开这一页</button>
+        <footer>白龙形象来自 ZipZipPipe，保留原许可<br />选曲《训练结束以后》　·　剧本与程序 MPL-2.0</footer>
+      </article>
+    </section>
+    <main id="book" hidden>
+      <button id="face" aria-pressed="false" aria-label="切换原画比例">
+        <!--stills-->
+        <small>看全图</small>
+      </button>
+      <section id="copy">
+        <strong id="speaker"></strong>
+        <button id="turn" aria-label="继续阅读"><span aria-live="polite"></span></button>
+        <progress id="meter" aria-label="阅读进度"></progress>
+        <nav>
+          <button id="prev">‹ 上一句</button><span id="counter"></span><button id="next">下一句 ›</button>
+        </nav>
+      </section>
+    </main>
+    <audio preload="none" id="track" loop src="__AUDIO__"></audio>
+    <!--ink-->
+    <script>
+      const lines = __LINES__
+      const el = (id) => document.getElementById(id)
+      const track = el('track'),
+        face = el('face'),
+        turn = el('turn')
+      let index = -1,
+        full = false
+      function backdrop(node, key, property) {
+        const img = el('shot-' + key).querySelector('img')
+        node.style.setProperty(property, 'url("' + (img.currentSrc || img.src) + '")')
+      }
+      backdrop(el('front'), 'terrace', '--cover')
+      function refresh() {
+        if (index >= 0) backdrop(face, lines[index][0], '--photo')
+      }
+      for (const img of face.querySelectorAll('img'))
+        img.addEventListener('load', () => {
+          if (!img.parentElement.hidden) refresh()
+        })
+      track.volume = 0.62
+      el('sound').onclick = () => {
+        if (track.paused) track.play().catch(() => (el('sound').textContent = '请再试一次'))
+        else track.pause()
+      }
+      for (const event of ['playing', 'pause'])
+        track.addEventListener(event, () => {
+          el('sound').setAttribute('aria-pressed', String(!track.paused))
+          el('sound').textContent = track.paused ? '配乐' : '暂停'
+        })
+      function fit() {
+        face.setAttribute('aria-pressed', String(full))
+        face.querySelector('small').textContent = full ? '铺满' : '看全图'
+      }
+      face.onclick = () => {
+        full = !full
+        fit()
+      }
+      function openLine(i) {
+        if (i >= lines.length || i < 0) {
+          el('book').hidden = true
+          el('front').hidden = false
+          track.pause()
+          track.currentTime = 0
+          index = -1
+          el('start').textContent = '再读一遍'
+          el('start').focus()
+          return
+        }
+        el('book').hidden = false
+        el('front').hidden = true
+        const [key, who, text] = lines[i]
+        const change = lines[index]?.[0] !== key
+        index = i
+        if (change) {
+          for (const photo of face.querySelectorAll('picture')) photo.hidden = photo.id !== 'shot-' + key
+          refresh()
+        }
+        el('speaker').textContent = who
+        turn.firstElementChild.textContent = text
+        turn.scrollTop = 0
+        el('meter').max = lines.length
+        el('meter').value = index + 1
+        el('counter').textContent = [index + 1, lines.length]
+          .map((x) => String(x).padStart(2, '0'))
+          .join(' / ')
+        el('next').textContent = i === lines.length - 1 ? '合上书' : '下一句 ›'
+        el('prev').textContent = i === 0 ? '‹ 扉页' : '‹ 上一句'
+      }
+      el('start').onclick = () => {
+        openLine(0)
+        turn.focus({ preventScroll: true, focusVisible: false })
+      }
+      el('next').onclick = turn.onclick = () => openLine(index + 1)
+      el('prev').onclick = () => openLine(index - 1)
+      document.addEventListener('keydown', (e) => {
+        if (e.ctrlKey || e.altKey || e.metaKey || e.isComposing || index < 0) return
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+        if (d) {
+          e.preventDefault()
+          if (!e.repeat) openLine(index + d)
+        }
+        if (e.key === 'Escape') openLine(-1)
+      })
+    </script>
+  </body>
+</html>

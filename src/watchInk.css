@@ -1,0 +1,19 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.preserve-name:is([data-ink='night-mail'], [data-ink='duty-two'], [data-ink='one-train']) > span {
+  width: 1em;
+  transform: translate(-50%, -50%);
+  letter-spacing: 0;
+}
+.preserve-name:is([data-ink='night-mail'], [data-ink='duty-two'], [data-ink='one-train']) svg {
+  display: block;
+  width: 100%;
+  font-family: var(--serif);
+  font-weight: 500;
+}
+#stage.playing[data-full='false']:has(.exam-paper[data-protocol='true'])
+  .preserve-name[data-ink='one-train'] {
+  display: none;
+}
+.preserve-name[data-ink='duty-two'] svg {
+  font-weight: 700;
+}

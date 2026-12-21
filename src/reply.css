@@ -1,0 +1,124 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.preserve-name:is([data-ink='delay'], [data-ink='firstfile']) {
+  color: #fff;
+  mix-blend-mode: normal;
+  opacity: 1;
+}
+.preserve-name:is([data-ink='delay'], [data-ink='firstfile']) > span {
+  width: 1em;
+  transform: translate(-50%, -50%);
+  letter-spacing: 0;
+}
+.preserve-name:is([data-ink='delay'], [data-ink='firstfile']) svg {
+  width: 100%;
+  display: block;
+  font-family: monospace;
+  font-weight: 600;
+  filter: drop-shadow(0 0 2px #8beae456);
+}
+#stage.playing[data-full='false']:has(.reply-paper)
+  .preserve-name:is([data-ink='delay'], [data-ink='firstfile']) {
+  display: none;
+}
+.reply-paper .scale-sheet .paper-choices button {
+  min-width: 3.35em;
+  padding: 0.29em 0.54em;
+}
+.reply-paper .scale-sheet output {
+  white-space: normal;
+  text-wrap: balance;
+}
+@media (max-aspect-ratio: 11/10) {
+  #stage.playing[data-full='false'] .shot-layer[data-art='replytime'] {
+    --scene-height: min(85vw, calc(var(--panel-top, 60dvh) * 1.06));
+  }
+}
+.preserve-name[data-ink='threeam'] {
+  mix-blend-mode: screen;
+  opacity: 1;
+}
+.preserve-name[data-ink='threeam'] > span {
+  width: 1em;
+  transform: translate(-50%, -50%);
+}
+.preserve-name[data-ink='threeam'] svg {
+  width: 100%;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 0 2.2px #ffd675c9) drop-shadow(0 0 11px #dd622e84);
+}
+@keyframes led-colon {
+  50% {
+    opacity: 0.22;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #stage.playing:not(.static) .third-colon {
+    animation: led-colon 2s steps(1) infinite;
+  }
+}
+
+/* Two cuts move closer as the fingers curl. Two puffs follow the lengths
+   and starts of the matching sounds. The effect never covers the text. */
+@keyframes hand-mist {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 3%) scale(0.46);
+  }
+  31% {
+    opacity: 0.69;
+  }
+  67% {
+    opacity: 0.26;
+  }
+  to {
+    opacity: 0;
+    transform: translate(-44%, -103%) scale(1.42);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #stage.playing:not(.static)[data-full='false'] .shot-layer:is([data-art='whitemist'],[data-art='warmagain'])::after {
+    position: absolute;
+    pointer-events: none;
+    content: '';
+    top: calc(var(--panel-h, 70dvh) * 0.53);
+    left: 50%;
+    width: min(60vw, 67dvh);
+    height: min(31vw, 26dvh);
+    background:
+      radial-gradient(ellipse closest-side at 34% 62%, #fbfcffbd, transparent 97%),
+      radial-gradient(ellipse closest-side at 61% 38%, #f5f9ffd6, transparent 94%),
+      radial-gradient(ellipse closest-side at 59% 62%, #fff5e2a3, transparent 94%);
+    mix-blend-mode: screen;
+    animation: hand-mist 1.42s 0.18s ease-out both;
+  }
+  #stage.playing:not(.static)[data-full='false'][data-line='12.217']
+    .shot-layer:is([data-art='whitemist'],[data-art='warmagain'])::after {
+    animation-delay: 0.07s;
+    animation-duration: 1.65s;
+  }
+}
+@media (max-aspect-ratio: 11/10) {
+  #stage.playing:not(.static)[data-full='false'] .shot-layer:is([data-art='whitemist'],[data-art='warmagain'])::after {
+    top: 36%;
+  }
+  #stage.playing[data-full='false'] .shot-layer[data-version='sunnysecret'] {
+    --scene-height: 110vw;
+  }
+  #stage.playing[data-full='false'] .shot-layer[data-art='bothcold'] {
+    --scene-height: min(97vw, calc(var(--panel-top, 60dvh) - 21px));
+  }
+  #stage.playing[data-full='false'] .shot-layer:is([data-art='whitemist'], [data-art='warmagain'], [data-art='bothcold']) .photo {
+    mask-image: linear-gradient(transparent, black 3%, black 97%, transparent);
+  }
+}
+@media (min-aspect-ratio: 11/10) {
+  #stage.playing[data-full='false']
+    .shot-layer:is([data-art='whitemist'], [data-art='warmagain'], [data-art='bothcold'])[data-inset]
+    .photo {
+    mask-image:
+      linear-gradient(90deg, transparent, black 5%, black 95%, transparent),
+      linear-gradient(black 97%, transparent);
+    mask-composite: intersect;
+  }
+}

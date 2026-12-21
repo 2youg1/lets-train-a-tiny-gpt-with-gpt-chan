@@ -1,0 +1,11 @@
+* text=auto eol=lf
+*.webp binary
+*.mp3 binary
+*.zip binary
+*.wasm binary
+public/python/runtime/** -text linguist-vendored
+public/title.svg linguist-generated
+
+# Review notes stay with the working copy.
+/docs/review export-ignore
+/docs/review/** export-ignore

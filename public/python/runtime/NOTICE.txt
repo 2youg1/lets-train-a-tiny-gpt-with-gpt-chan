@@ -1,0 +1,7 @@
+Pyodide 314.0.8 (https://github.com/pyodide/pyodide/tree/314.0.8)
+This directory contains unmodified files from npm package pyodide@314.0.8.
+Source code is available at the link above under the Mozilla Public License, v. 2.0.
+See MPL-2.0.txt. Pyodide includes CPython 3.14.2 and uses Emscripten 5.0.3.
+See CPython.txt and Emscripten.txt.
+https://github.com/python/cpython/tree/v3.14.2
+https://github.com/emscripten-core/emscripten/tree/5.0.3

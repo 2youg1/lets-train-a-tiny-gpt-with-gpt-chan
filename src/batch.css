@@ -1,0 +1,61 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.preserve-name:is([data-ink='drinks'], [data-ink='sharing'], [data-ink='compare']) > span {
+  width: 1em;
+  transform: translate(-50%, -50%);
+  letter-spacing: 0;
+}
+.preserve-name[data-ink='drinks'] {
+  opacity: 1;
+  mix-blend-mode: normal;
+}
+.playing[data-full='false']:has(.saucers) .preserve-name:is([data-ink='drinks'], [data-ink='sharing']) {
+  display: none;
+}
+.preserve-name:is([data-ink='drinks'], [data-ink='sharing'], [data-ink='compare']) svg,
+.dish-face,
+.dish-face svg {
+  display: block;
+  width: 100%;
+}
+.saucers .sea-sheet {
+  font-size: min(5.04cqw, 6.66cqh, 36px);
+  width: 19.4em;
+  gap: 0.36em;
+  white-space: nowrap;
+  padding: 0.46em 0.7em;
+}
+.saucers .place-dishes {
+  font-size: min(5.04cqw, 6.53cqh, 36px);
+  background: radial-gradient(#822419, #480707);
+  outline-color: #efbd64a8;
+  color: #fff5d8;
+}
+.saucers .paper-choices {
+  display: flex;
+  align-items: center;
+  gap: 0.43em;
+}
+.saucers .paper-choices button {
+  font-size: 0.93em;
+  padding: 0.33em 0.54em;
+  min-width: 2.2em;
+}
+.saucers .paper-choices button:disabled {
+  opacity: 0.45;
+}
+.saucers .place-dishes button {
+  color: #47100b;
+  background: #fff2ce;
+}
+.saucers .place-dishes button:hover {
+  background: #ffce97;
+}
+.saucers .place-dishes button:focus-visible {
+  outline-color: #ffd273;
+}
+.saucers .place-dishes output {
+  color: #fff6db;
+}
+.saucers .batch-hands {
+  font-size: min(5.04cqw, 6.52cqh, 36px);
+}

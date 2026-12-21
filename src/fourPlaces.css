@@ -1,0 +1,69 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.preserve-name[data-ink='layers-in-glass'] {
+  opacity: 1;
+  mix-blend-mode: normal;
+}
+.preserve-name[data-ink='layers-in-glass'] > span {
+  width: 1em;
+  letter-spacing: 0;
+  transform: translate(-50%, -50%);
+}
+#stage.playing[data-full='false']:has(.four-places) .preserve-name[data-ink='layers-in-glass'] {
+  display: none;
+}
+.kettle-lesson .sea-sheet.four-places {
+  background: linear-gradient(123deg, #182d4b, #0a2140 63%, #152843);
+  color: #e8f3ff;
+  font-size: min(4.59cqw, 6.45cqh, 37px);
+  width: 21em;
+  padding: 0.5em 0.74em;
+  font-family: var(--serif);
+  border-color: #4b82a8;
+  border-radius: 0.26em;
+  outline-color: #5085ae80;
+  gap: 0.33em;
+  line-height: 1.25;
+}
+.four-places .matrix-switch,
+.four-places label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 0.56em;
+  font-size: 0.82em;
+}
+.four-places label {
+  color: #b2d7ee;
+}
+.four-places input {
+  accent-color: #79e7ee;
+  min-width: 2em;
+  flex: 1;
+  height: 1.6em;
+}
+.four-places button {
+  color: #e3f4ff;
+  background: #2b4e76;
+  border: 1px solid #568cc6;
+  padding: 0.36em 0.48em;
+  flex: 1;
+  border-radius: 0.2em;
+}
+.four-places button[aria-pressed='true'] {
+  color: #072a39;
+  background: #94e5ec;
+  border-color: #b5fcff;
+}
+.four-places button:focus-visible {
+  outline-color: #ffe6b9;
+}
+.four-places .block-values,
+.four-places svg,
+.preserve-name[data-ink='layers-in-glass'] svg {
+  display: block;
+  width: 100%;
+  font-family: var(--serif);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}

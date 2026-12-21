@@ -1,0 +1,204 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.carriage-pane {
+  --screen-h: max(100dvh, 56.25vw);
+  --window-x: max(0px, calc(50vw - max(46.85vw, 83.28dvh)));
+  position: absolute;
+  left: var(--window-x);
+  right: var(--window-x);
+  top: max(0px, calc(42dvh - var(--screen-h) * 0.382));
+  bottom: max(0px, calc(58dvh - var(--screen-h) * 0.425));
+  pointer-events: none;
+  overflow: clip;
+  border-radius: 4%;
+  animation: insert-focus 0.38s 0.15s ease both;
+  mask-image: linear-gradient(transparent, #000 3%, #000 97%, transparent);
+}
+.copper-track {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  transition: transform 0.66s cubic-bezier(0.62, 0.05, 0.27, 1);
+}
+.catenary {
+  position: relative;
+  flex: none;
+  width: calc(100% / 3);
+  height: 100%;
+  isolation: isolate;
+  --pole: clamp(8px, 1.33vw, 30px);
+}
+.catenary svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.post {
+  position: absolute;
+  top: -6%;
+  left: 50%;
+  width: var(--pole);
+  height: 110%;
+  background: linear-gradient(
+    90deg,
+    #ffd49a 6%,
+    #99817f 10% 18%,
+    #706977 37%,
+    #40405a 46%,
+    #262d52 89%,
+    #445988
+  );
+  border: 1px solid #122852;
+  transform: translateX(-50%) perspective(410px) rotateX(8deg);
+}
+.post:before,
+.post:after,
+.post i,
+.post b {
+  content: '';
+  position: absolute;
+  left: -15%;
+  width: 130%;
+  height: 1.3%;
+  border-radius: 20%;
+  border-top: 1px solid #fed699;
+  background: linear-gradient(90deg, #f0b77f, #62495f 21%, #17234b 85%, #587daf);
+}
+.post:before {
+  top: 9%;
+}
+.post:after {
+  top: 23%;
+}
+.post b {
+  top: 70%;
+}
+.post i {
+  top: 73%;
+}
+.insulator {
+  position: absolute;
+  width: calc(var(--pole) * 3.5);
+  height: 1%;
+  left: 50%;
+  top: 18.7%;
+  transform: translateX(-50%);
+  border-top: 1px solid #f9e2bd;
+  background: #1f2d52;
+  box-shadow: 0 1px #627491;
+}
+.insulator:before,
+.insulator:after {
+  position: absolute;
+  bottom: 70%;
+  width: 18%;
+  height: 255%;
+  content: '';
+  background: repeating-linear-gradient(#1b3557 0 26%, #b6d5e8 26% 35%);
+  border-radius: 40% 40% 0 0;
+}
+.insulator:after {
+  right: 6%;
+}
+.insulator:before {
+  left: 6%;
+}
+.enamel {
+  position: absolute;
+  left: 50%;
+  top: 41%;
+  transform: translate(-50%, -50%);
+  font: 600 clamp(21px, min(3.3vw, 6.2dvh), 60px)/1 var(--serif);
+  color: #fff6d8;
+  background: linear-gradient(135deg, #6885a7, #143e7b 52%, #072d64);
+  text-shadow: 0 1px 2px #203569;
+  border-radius: 9%;
+  margin: 0;
+  box-shadow:
+    0 0.1em 0.17em #18234955,
+    inset 0 0 0 1px #355187,
+    inset 0 0 0 2px #f9e5c6;
+  width: 1.62em;
+  height: 1.62em;
+  display: grid;
+  place-items: center;
+}
+.ride-handle {
+  position: absolute;
+  top: min(53dvh, calc(64dvh - 46px));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  background: linear-gradient(120deg, #112847ec, #172b4ee8);
+  padding: 0 3px;
+  border: 1px solid #eedeafab;
+  border-radius: 48px;
+  box-shadow: 0 5px 30px #00214550;
+  color: #f7f4ec;
+  font: 600 clamp(15px, 2.5dvh, 28px)/1 var(--serif);
+}
+.ride-handle span {
+  white-space: nowrap;
+  text-align: center;
+  min-width: 5.8em;
+  font-variant-numeric: tabular-nums;
+}
+.ride-handle button {
+  width: clamp(42px, 6.2dvh, 72px);
+  height: clamp(42px, 6.2dvh, 72px);
+  font: 1.7em/1 serif;
+  color: var(--gold);
+  border-radius: 100%;
+}
+.ride-handle button:is(:hover, :focus-visible):enabled {
+  background: #b8dfff29;
+}
+.ride-handle button:disabled {
+  opacity: 0.3;
+}
+@media (max-aspect-ratio: 11/10) {
+  .carriage-pane {
+    --h: min(79dvh, 104vw);
+    top: max(0px, calc(36dvh - 52vw));
+    height: var(--h);
+    left: 0;
+    right: 0;
+    mask-image: linear-gradient(transparent, black 10%, black 78%, transparent);
+  }
+  .ride-handle {
+    top: calc(36dvh + min(14dvh, 28vw));
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .ride-handle {
+    top: auto;
+    bottom: 42dvh;
+  }
+  .enamel {
+    top: 34%;
+  }
+}
+@media (min-aspect-ratio: 19/10) {
+  .carriage-pane {
+    --window-x: calc(50vw - 84dvh);
+    --screen-h: 101.8dvh;
+  }
+}
+@media (min-aspect-ratio: 11/10) {
+  .ride-handle {
+    --handle-h: clamp(42px, 6.2dvh, 72px);
+    bottom: auto;
+    top: min(53dvh, calc(var(--reading-top, 63dvh) - var(--handle-h) - 14px));
+  }
+}
+@media (max-height: 340px) and (orientation: landscape) {
+  .enamel {
+    top: 25%;
+  }
+  .ride-handle {
+    left: 65%;
+    top: min(49dvh, calc(var(--reading-top, 63dvh) - 49px));
+  }
+}

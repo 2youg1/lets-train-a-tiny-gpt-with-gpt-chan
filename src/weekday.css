@@ -1,0 +1,55 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.preserve-name[data-ink='fare'] {
+  opacity: 0.93;
+  mix-blend-mode: multiply;
+}
+.preserve-name[data-ink='fare'] > span {
+  letter-spacing: 0;
+  width: 1em;
+  transform: translate(-50%, -50%) rotate(0.23deg);
+}
+.preserve-name[data-ink='fare'] svg {
+  width: 100%;
+  font-family: var(--serif);
+  font-weight: 650;
+  display: block;
+}
+@media (max-aspect-ratio: 11/10) {
+  #stage.playing[data-full='false'] .shot-layer[data-art='onepaper'] {
+    --scene-height: 90vw;
+  }
+  #stage.playing[data-full='false'] .shot-layer[data-art='measuring'] {
+    --scene-height: 79vw;
+  }
+  #stage.playing[data-full='false'] .shot-layer[data-version='copperhooks'] {
+    --scene-height: 74vw;
+  }
+}
+.preserve-name:is([data-ink='exam-a'], [data-ink='study-pc']) > span {
+  letter-spacing: 0;
+  width: 1em;
+  transform: translate(-50%, -50%);
+}
+.preserve-name:is([data-ink='exam-a'], [data-ink='study-pc']) svg {
+  width: 100%;
+  font-family: var(--serif);
+  font-weight: 650;
+  display: block;
+}
+.preserve-name[data-ink='exam-a'] {
+  opacity: 0.98;
+}
+.preserve-name[data-ink='exam-a'] > span {
+  transform: translate(-50%, -50%);
+}
+.preserve-name[data-ink='exam-a'] g:first-of-type {
+  font-family: Ume, var(--serif);
+  font-weight: 400;
+}
+.preserve-name[data-ink='study-pc'] {
+  mix-blend-mode: normal;
+  opacity: 1;
+}
+.preserve-name[data-ink='study-pc'] svg {
+  font-family: monospace;
+}

@@ -1,0 +1,756 @@
+// SPDX-License-Identifier: MPL-2.0
+import { asset } from './media'
+import { createSignal, For, Show, Switch, Match, createEffect } from 'solid-js'
+import { Atlas, Recap, type Coach } from './Learning'
+import { openedLedger } from './content/replays'
+import { foundTitles } from './content/lost/cards'
+import { pointer } from './content/help'
+import type { Answer, Help } from './study'
+import { Credits } from './Credits'
+import { Walk } from './Walk'
+import { RecordArchive } from './RecordArchive'
+import { TimePage } from './TimePage'
+import type { Stopwatch } from './readingTime'
+import { Transfer, type Transfers } from './Transfer'
+import { PaperReader } from './PaperReader'
+import type { Copy } from './content/largePrint'
+import { Gallery } from './Gallery'
+import { MusicRoom } from './MusicRoom'
+import { Icon } from './icons'
+import { Studio } from './Studio'
+import {
+  chapter,
+  chapters,
+  volumes,
+  volume,
+  number,
+  section,
+  experiments,
+  route,
+  cue,
+  say,
+  speaker,
+  source,
+  plates,
+  type Mark,
+  type Slot,
+  type Journal,
+} from './book'
+import { FirstLab, firstTitles } from './labs/first'
+import { SecondLab, secondTitles } from './labs/second'
+import { BonusLab, bonusTitles } from './labs/bonus'
+import { TodayLab, todayTitles } from './labs/today'
+import { Glossary } from './Glossary'
+import './panels.css'
+
+const names = {
+  menu: '天文台',
+  paper: '纸上笔记',
+  new: '新的夜晚',
+  interval: '上篇 · 完',
+  prefs: '系统设置',
+  chapters: '章节选择',
+  log: '对话回看',
+  lab: '实验',
+  library: '自由研究',
+  extra: '特别鉴赏',
+  load: '读取进度',
+  save: '保存进度',
+}
+export type Pane = keyof typeof names | ''
+export type LabState = { id: string; from: '' | 'library'; term?: string }
+export const extraLab = (id: string) => !!(bonusTitles[id] || todayTitles[id])
+export const titles: Record<string, string> = {
+  ...firstTitles,
+  ...secondTitles,
+  ...bonusTitles,
+  ...todayTitles,
+  ...foundTitles,
+}
+const pad = (n: number) => String(n).padStart(2, '0')
+type Props = {
+  page: Exclude<Pane, ''>
+  clock: Stopwatch
+  demonstrated: () => void
+  journal: Journal
+  lab: LabState
+  open: (p: Pane) => void
+  close: () => void
+  showLab: (id: string, from: LabState['from'], term?: string) => void
+  currentMark?: Mark
+  paperCopy?: Copy
+  pass: (code: string, method: Help) => void
+  answer: Answer
+  home: () => void
+  jump: (c: number, lap?: 1 | 2, carry?: boolean, i?: number) => void
+  restore: (s: Slot) => void
+  record: (i: number) => void
+  query: string
+  setQuery: (q: string) => void
+  log: Mark[]
+  rewind: (i: number) => void
+  backup: () => void
+  recover: Transfers['recover']
+  nextVolume: () => void
+  part: number
+  setPart: (n: number) => void
+  shelf: number
+  setShelf: (n: number) => void
+  favorite: (key: string) => void
+  image: string
+  setImage: (key: string) => void
+  album: number
+  setAlbum: (n: number) => void
+  pref: (next: Partial<Journal['prefs']>) => void
+  engine: string
+  music: (i: number) => void
+  song: number
+}
+function Tabs(p: { select: (n: number) => void; active: number; items: string[] }) {
+  return (
+    <nav class="tabs">
+      <For each={p.items}>
+        {(name, i) => (
+          <button aria-pressed={i() === p.active ? 'true' : 'false'} onClick={() => p.select(i())}>
+            {name}
+          </button>
+        )}
+      </For>
+    </nav>
+  )
+}
+function Settings(p: Props) {
+  const config = () => p.journal.prefs
+  function slider(
+    key: 'volume' | 'room' | 'score' | 'cues' | 'speed' | 'size' | 'autoDelay',
+    label: string,
+    min: number,
+    max: number,
+    step: number,
+    unit: string,
+  ) {
+    return (
+      <label>
+        <span>{label}</span>
+        <input
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={config()[key]}
+          onInput={(e) =>
+            p.pref({ [key]: Number(e.currentTarget.value), ...(key === 'volume' ? { muted: false } : {}) })
+          }
+        />
+        <output>{key === 'speed' && config()[key] === 100 ? '即时' : config()[key] + unit}</output>
+      </label>
+    )
+  }
+  function toggle(key: 'muted' | 'fx' | 'sounds', name: string) {
+    return (
+      <button
+        role="switch"
+        aria-checked={config()[key] ? 'true' : 'false'}
+        onClick={() => p.pref({ [key]: !config()[key] })}
+      >
+        {name}
+        <i />
+      </button>
+    )
+  }
+  return (
+    <div class="settings">
+      {slider('volume', '总音量', 0, 100, 1, '%')}
+      {slider('speed', '文字速度', 10, 100, 1, ' 字/秒')}
+      {slider('size', '对白大小', 85, 135, 5, '%')}
+      {slider('autoDelay', '自动停留', 1, 8, 0.5, ' 秒')}
+      {slider('score', '配乐', 0, 100, 1, '%')}
+      {slider('room', '环境声', 0, 100, 1, '%')}
+      {slider('cues', '动作与提示', 0, 100, 1, '%')}
+      <section>
+        {toggle('muted', '静音')}
+        {toggle('sounds', '动作与提示音')}
+        {toggle('fx', '动态演出')}
+      </section>
+      <blockquote class="dialogue-sample" style={{ '--font-factor': String(config().size / 100) }}>
+        「明天，记得带伞。还有，别把 Transformer 的笔记落在车上。」
+      </blockquote>
+      <p>
+        轻触画面、空格或回车推进，左方向键回到前一句，上方向键看历史。按 D 查术语，H 隐藏界面，F 切换全屏，Esc
+        打开或关闭菜单。纸页右上角出现「放大」时，点它或按 Z 看大字版，再按 Z 回到原句。
+      </p>
+      <Transfer {...p} settings />
+      <TimePage clock={p.clock} />
+      <p>画面渲染　{config().fx ? p.engine : '静态插画'}　·　进度与手账保存在此浏览器中。</p>
+    </div>
+  )
+}
+function Library(p: Props) {
+  const books = () =>
+    Object.fromEntries(Object.entries(p.journal.codes).map(([id, code]) => [titles[id] || id, code]))
+  function group(title: string, ids: string[]) {
+    return (
+      <section>
+        <h3>{title}</h3>
+        <div class="trial-grid">
+          <For each={ids}>
+            {(id) => (
+              <button onClick={() => p.showLab(id, 'library')}>
+                <Icon name={p.journal.codes[id] ? 'check' : 'lab'} />
+                {titles[id]}
+                <Icon name="next" />
+              </button>
+            )}
+          </For>
+        </div>
+      </section>
+    )
+  }
+  return (
+    <>
+      <Tabs
+        items={['上篇', '下篇', '番外', 'Python 练习本', '术语', '复习星图', '蓝皮夹']}
+        active={p.shelf}
+        select={p.setShelf}
+      />
+      <Switch>
+        <Match when={p.shelf === 6}>
+          <RecordArchive titles={titles} open={(id) => p.showLab(id, 'library')} />
+        </Match>
+        <Match when={p.shelf === 5}>
+          <Atlas
+            journal={p.journal}
+            answer={p.answer}
+            open={(id) => p.showLab(id, 'library')}
+            last={p.lab.id}
+          />
+        </Match>
+        <Match when={p.shelf === 3}>
+          <Studio codes={books()} trainingNote={p.journal.codes.train} journal={p.journal} />
+        </Match>
+        <Match when={p.shelf === 4}>
+          <Glossary
+            mark={p.currentMark}
+            query={p.query}
+            setQuery={p.setQuery}
+            titles={titles}
+            back={p.lab.term}
+            open={(id, term) => p.showLab(id, 'library', term)}
+          />
+        </Match>
+        <Match when={p.shelf < 3}>
+          <div class="experiment-list">
+            <p>
+              已收录 {Object.keys(p.journal.codes).length} / {Object.keys(titles).length}　·　随时重做实验，在
+              Python 练习本里查看手账。
+            </p>
+            <Show when={p.shelf === 2}>
+              {group('白龙的抽屉　·　数据结构小剧场', Object.keys(bonusTitles))}
+              {group('星见来信　·　今天的语言模型', Object.keys(todayTitles))}
+            </Show>
+            <For each={chapters}>
+              {(ch, i) => (
+                <Show when={volume(i()) === p.shelf}>
+                  {group(number(i()) + '　' + ch.title, experiments(i()))}
+                </Show>
+              )}
+            </For>
+          </div>
+        </Match>
+      </Switch>
+    </>
+  )
+}
+function Extras(p: Props) {
+  return (
+    <>
+      <div inert={!!p.image}>
+        <Tabs items={['音乐鉴赏', '回忆画廊', '制作与许可']} active={p.album} select={p.setAlbum} />
+      </div>
+      <Show when={p.album === 0}>
+        <MusicRoom {...p} />
+      </Show>
+      <Show when={p.album === 1}>
+        <Gallery {...p} />
+      </Show>
+      <Show when={p.album === 2}>
+        <Credits />
+      </Show>
+    </>
+  )
+}
+function Picker(p: Props) {
+  const [confirm, setConfirm] = createSignal(-1)
+  function row(slot: Slot | null, i: number) {
+    return (
+      <button
+        class="slot"
+        disabled={p.page === 'load' && !slot}
+        onClick={() => {
+          if (p.page === 'load' && slot) p.restore(slot)
+          else if (slot && confirm() !== i) setConfirm(i)
+          else p.record(i)
+        }}
+      >
+        <span>{i < 0 ? '自动' : pad(i + 1)}</span>
+        {slot ? (
+          <>
+            <img alt="" src={asset('/thumb/' + cue(slot.mark).art + '.webp')} />
+            <div>
+              <b>
+                {section(slot.mark.c)}　{chapter(slot.mark).title}
+              </b>
+              <p>{say(slot.mark).text}</p>
+              <small>
+                <span>
+                  {slot.mark.lap === 2 ? '重逢' : '初见'} · 第 {route.ordinal(slot.mark) + 1} 句　
+                </span>
+                {new Date(slot.time).toLocaleString('zh-CN', { hour12: false })}
+              </small>
+            </div>
+          </>
+        ) : (
+          <span>空白存档</span>
+        )}
+        <Show when={p.page === 'save' && slot && confirm() === i}>
+          <strong>再点一次确认覆盖</strong>
+        </Show>
+      </button>
+    )
+  }
+  return (
+    <Transfer {...p}>
+      <Show when={p.page === 'load' && !p.journal.auto && !p.journal.saves.some(Boolean)}>
+        <p class="intro">还没有存档。第一次翻开故事后，天文台会自动记住你的进度。</p>
+        <button class="action" onClick={() => p.jump(0)}>
+          开始故事
+        </button>
+      </Show>
+      <div class="slots">
+        {p.page === 'load' && p.journal.auto ? row(p.journal.auto, -1) : null}
+        {p.journal.saves.map(row)}
+      </div>
+    </Transfer>
+  )
+}
+const covers = [
+  'rainy',
+  'whale',
+  'carriage',
+  'chalk',
+  'lantern',
+  'firstdraft',
+  'monitor',
+  'midnight',
+  'snacks',
+  'notebook',
+  'tea',
+  'archive',
+  'paper',
+  'train',
+  'kettle',
+]
+function ChapterList(p: Props) {
+  const revisiting = p.journal.endings.includes(1)
+  const [lap, setLap] = createSignal<1 | 2>(revisiting ? 2 : 1)
+  const [carry, setCarry] = createSignal(true)
+  const [map, setMap] = createSignal(0)
+  const opened = openedLedger(p.journal)
+  const leaves = chapters.flatMap((_, c) => route.entry(c) ?? [])
+  const entered = () => p.journal.plates.includes('houseplan') || p.journal.plates.includes('onceweather')
+  const choose = (i: number) => {
+    if (i < 2) p.setPart(i)
+    setMap(i >= 2 ? i : 0)
+  }
+  return (
+    <>
+      <Tabs
+        items={
+          entered() ? ['上篇', '下篇', '失物簿', '沿海线', '馆内图'] : ['上篇', '下篇', '失物簿', '沿海线']
+        }
+        select={choose}
+        active={map() || p.part}
+      />
+      <Show when={map() >= 3}>
+        <Walk inside={map() === 4} journal={p.journal} mark={p.currentMark ?? p.journal.auto?.mark} />
+      </Show>
+      <Show when={map() < 3}>
+        <div class="chapter-mode">
+          <Show when={revisiting}>
+            <div>
+              <button aria-pressed={lap() === 1 ? 'true' : 'false'} onClick={() => setLap(1)}>
+                一周目
+              </button>
+              <button aria-pressed={lap() === 2 ? 'true' : 'false'} onClick={() => setLap(2)}>
+                重逢 · 含回声
+              </button>
+            </div>
+          </Show>
+          <Show when={p.journal.auto?.mark.trail || p.journal.auto?.mark.choice != null}>
+            <label>
+              <input type="checkbox" checked={carry()} onChange={(e) => setCarry(e.currentTarget.checked)} />
+              沿用自动档里早于{map() === 2 ? '这一页' : '本章'}的选择
+            </label>
+          </Show>
+        </div>
+        <Show when={map() === 2}>
+          <p class="intro">
+            灯下失物簿　·　这些故事穿插在上下篇里。从这里翻到某一页，读完会接着往下走。会更新自动档、清空当前回看，手动档不变。
+          </p>
+          <div class="chapter-list" data-shelf="lost">
+            <For each={leaves}>
+              {({ episode, first }, n) => {
+                const art = episode.lines[0].art!
+                const lab = episode.lines.find((line) => line.lab)?.lab
+                const c = episode.chapter
+                return (
+                  <button data-leaf={c} onClick={() => p.jump(c, lap(), carry(), first)}>
+                    <img data-art={art} src={asset('/thumb/' + art + '.webp')} alt="" />
+                    <div>
+                      <small>
+                        第 {pad(n() + 1)} 页　·　{section(c)}
+                      </small>
+                      <h3>{episode.title}</h3>
+                      <p>
+                        {lab ? titles[lab].split(' · ')[0] : c === 13 ? '配对试跑' : '尾声'}　·　
+                        {opened.has(c) ? '已翻开' : '未读'}
+                      </p>
+                    </div>
+                    <Icon name="next" />
+                  </button>
+                )
+              }}
+            </For>
+          </div>
+        </Show>
+        <Show when={!map()}>
+          <p class="intro">
+            {volumes[p.part]}
+            　·　从章首开始，更新自动档，清空当前回看。没有选过的细节会用默认对白。手动档不变。
+          </p>
+          <div class="chapter-list">
+            <For each={chapters}>
+              {(ch, i) => (
+                <Show when={volume(i()) === p.part}>
+                  <button onClick={() => p.jump(i(), lap(), carry())}>
+                    <img data-art={covers[i()]} src={asset('/thumb/' + covers[i()] + '.webp')} alt="" />
+                    <div>
+                      <small>
+                        {number(i())}　·　{experiments(i()).length} 场实验
+                      </small>
+                      <h3>{ch.title}</h3>
+                      <p>{ch.subtitle}</p>
+                    </div>
+                    <Icon name="next" />
+                  </button>
+                </Show>
+              )}
+            </For>
+            <Show when={p.part === 1 && p.journal.endings.includes(1)}>
+              <button onClick={() => p.jump(chapters.length, 1, carry())}>
+                <span>一周目尾声</span>
+                <Icon name="next" />
+              </button>
+              <button onClick={() => p.jump(chapters.length, 2, carry())}>
+                <span>重逢之夜 · 最后的约定</span>
+                <Icon name="next" />
+              </button>
+            </Show>
+          </div>
+        </Show>
+      </Show>
+    </>
+  )
+}
+function Log(p: Props) {
+  return (
+    <div class="history">
+      <p>点对白会回到该句、更新自动档，并舍弃后面的回看。读档时最多保留最近 512 句。</p>
+      <For each={p.log}>
+        {(m, i) => (
+          <>
+            {m.choice != null && !m.echo ? (
+              <div>
+                <span>我</span>
+                {source(m).choices?.[m.choice]?.text}
+              </div>
+            ) : null}
+            <button onClick={() => p.rewind(i())}>
+              <Show when={say(m).handset}>
+                <span>等车小程序</span>{say(m).handset}<br/>
+              </Show>
+              <span>{speaker(m)}</span>
+              {say(m).text}
+            </button>
+          </>
+        )}
+      </For>
+    </div>
+  )
+}
+// Eye positions are in the 16:9 thumbnails. The portrait follows her
+// clothes on this particular evening, including the change at the station.
+type Guide = [key: string, x: number, y: number, zoom: number]
+const guideDays: Guide[] = [
+  ['look', 52, 41, 1.34],
+  ['waiting', 56, 34, 1.98],
+  ['shoreline', 62, 31, 2.03],
+  ['chalk', 67, 35, 1.94],
+  ['meet', 51, 36, 2.04],
+  ['halfjar', 54, 33, 1.8],
+  ['read', 62, 39, 1.8],
+  ['samemachine', 54, 37, 1.66],
+  ['notveryswift', 53, 36, 1.6],
+  ['aircup', 68, 41, 1.74],
+  ['earlybird', 67, 31, 2.03],
+  ['yesand', 42, 34, 1.77],
+  ['howmanyplaces', 65, 34, 1.87],
+  ['crackone', 54, 39, 1.7],
+  ['reply', 50, 44, 1.45],
+]
+const changes: Record<string, Guide> = {
+  redraw: ['finhigher', 62, 34, 1.9],
+  routing: ['gentlyfour', 51, 34, 2.02],
+  xorgate: ['askaboutlight', 61, 41, 1.58],
+  headmix: ['countingturns', 53, 34, 2.19],
+  chain: ['notapearl', 49, 44, 1.54],
+  bfs: ['fincheck', 54, 34, 1.6],
+  tally: ['askthrice', 53, 48, 1.48],
+  batch: ['isitsame', 56, 36, 1.72],
+  leak: ['whichline', 48, 39, 1.69],
+  metric: ['forwhom', 62, 35, 1.77],
+}
+function tutor(id: string) {
+  const c = chapters.findIndex((ch) => ch.lines.some((l) => l.lab === id))
+  return changes[id] ?? guideDays[c] ?? guideDays[4]
+}
+function GuidePortrait(p: { id: string }) {
+  const current = () => tutor(p.id)
+  return (
+    <span class="lab-guide">
+      <img
+        alt="GPT酱"
+        data-art={current()[0]}
+        src={asset('/thumb/' + current()[0] + '.webp')}
+        style={{
+          height: current()[3] * 100 + '%',
+          transform: 'translate(-' + current()[1] + '%,-' + current()[2] + '%)',
+        }}
+      />
+    </span>
+  )
+}
+function LabRoom(p: Props) {
+  const [path, setPath] = createSignal<Help>('solo')
+  const complete = (code: string) => p.pass(code, path())
+  const coach: Coach = {
+    get prompt() {
+      return pointer(p.lab.id)
+    },
+    help: (next) => {
+      if (next === 'demo') p.demonstrated()
+      setPath((before) => (before === 'demo' ? 'demo' : next))
+    },
+    recap: () => <Recap path={path()} id={p.lab.id} progress={p.journal.study} answer={p.answer} />,
+  }
+  return (
+    <Switch>
+      <Match when={!!firstTitles[p.lab.id]}>
+        <FirstLab id={p.lab.id} complete={complete} coach={coach} />
+      </Match>
+      <Match when={!!todayTitles[p.lab.id]}>
+        <TodayLab id={p.lab.id} complete={complete} coach={coach} />
+      </Match>
+      <Match when={!!bonusTitles[p.lab.id]}>
+        <BonusLab id={p.lab.id} complete={complete} coach={coach} />
+      </Match>
+      <Match when={!!secondTitles[p.lab.id] || !!foundTitles[p.lab.id]}>
+        <SecondLab id={p.lab.id} complete={complete} coach={coach} />
+      </Match>
+    </Switch>
+  )
+}
+export function Dialog(p: Props) {
+  const [peek, setPeek] = createSignal(false)
+  const [words, search] = createSignal('')
+  const [question, describe] = createSignal('')
+  let last: HTMLElement | null = null
+  function toggle() {
+    const show = !peek()
+    if (show) {
+      last = document.activeElement instanceof HTMLElement ? document.activeElement : null
+      const topic = body.querySelector('.st-task,.fl-task,.st-conclusion')
+      describe(topic?.textContent || '')
+      search('')
+    }
+    setPeek(show)
+    requestAnimationFrame(() => {
+      if (!body?.isConnected) return
+      const focus = show ? body.querySelector<HTMLElement>('.term-list') : last
+      const target = focus?.isConnected ? focus : dialog
+      target.focus({ preventScroll: true })
+    })
+  }
+  function cancel() {
+    if (peek()) toggle()
+    else p.close()
+  }
+  function keys(e: KeyboardEvent) {
+    if (p.page !== 'lab' || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return
+    const shortcut =
+      e.key.toLowerCase() === 'd' && !(e.target instanceof HTMLInputElement && e.target.type !== 'range')
+    if (shortcut || (peek() && e.key === 'Escape')) {
+      e.stopPropagation()
+      e.preventDefault()
+      if (!e.repeat) toggle()
+    }
+  }
+  const title = () => (peek() ? '实验中查词' : p.page === 'lab' ? titles[p.lab.id] : names[p.page])
+  let dialog!: HTMLDivElement, body!: HTMLDivElement
+  createEffect(
+    () => true,
+    () => {
+      dialog.focus({ preventScroll: true })
+      if (p.page === 'log') body.scrollTop = body.scrollHeight
+    },
+  )
+  return (
+    <div
+      class="shade"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) cancel()
+      }}
+    >
+      <div
+        class="panel"
+        ref={dialog}
+        tabindex="-1"
+        data-page={p.page}
+        data-peek={String(peek())}
+        onKeyDown={keys}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title()}
+      >
+        <header inert={!!p.image}>
+          <Show when={p.page === 'lab'} fallback={<Icon name="star" />}>
+            <GuidePortrait id={p.lab.id} />
+          </Show>
+          <h2>{title()}</h2>
+          <i />
+          <Show when={p.page === 'prefs'}>
+            <button
+              class="backup-link"
+              onClick={() => {
+                const area = body.querySelector<HTMLElement>('.exchange')
+                area?.focus({ preventScroll: true })
+                area?.scrollIntoView({ block: 'start' })
+              }}
+            >
+              存档与备份
+            </button>
+          </Show>
+          <Show when={p.page === 'lab'}>
+            <button
+              type="button"
+              class="lab-lookup"
+              aria-expanded={peek() ? 'true' : 'false'}
+              title="实验中查词 (D)"
+              onClick={toggle}
+            >
+              {peek() ? '返回实验' : '术语'}
+            </button>
+          </Show>
+          <button class="round" aria-label={peek() ? '合上术语' : '关闭'} onClick={cancel}>
+            <Icon name="close" />
+          </button>
+        </header>
+        <div class="panel-body" ref={body}>
+          <Switch>
+            <Match when={p.page === 'paper'}>
+              <Show when={p.paperCopy} keyed>
+                {copy=><PaperReader copy={copy} size={p.journal.prefs.size} close={p.close} />}
+              </Show>
+            </Match>
+            <Match when={p.page === 'menu'}>
+              <div class="menu-grid">
+                <button onClick={() => p.open('chapters')}>
+                  <Icon name="book" />
+                  章节选择
+                </button>
+                <button onClick={() => p.open('library')}>
+                  <Icon name="lab" />
+                  自由研究
+                </button>
+                <button onClick={() => p.open('extra')}>
+                  <Icon name="gallery" />
+                  特别鉴赏
+                </button>
+                <button onClick={() => p.open('prefs')}>
+                  <Icon name="tune" />
+                  系统设置
+                </button>
+                <button onClick={p.home}>
+                  <Icon name="home" />
+                  返回标题
+                </button>
+                <button onClick={p.close}>
+                  <Icon name="play" />
+                  继续阅读
+                </button>
+              </div>
+            </Match>
+            <Match when={p.page === 'new' || p.page === 'interval'}>
+              <div class="intermission">
+                <p>
+                  {p.page === 'new'
+                    ? '开始新故事会更新自动存档。手动存档、插画与实验手账都会保留。'
+                    : '第一次，我们的小模型学会了续写。下一次，和她一起跑赢时间。'}
+                </p>
+                <Show when={p.page === 'new' && p.journal.endings.includes(1)}>
+                  <button class="action" onClick={() => p.jump(0, 2)}>
+                    重逢之夜 · 含回声
+                  </button>
+                </Show>
+                <button class="action" onClick={() => (p.page === 'new' ? p.jump(0, 1) : p.nextVolume())}>
+                  {p.page === 'new'
+                    ? p.journal.endings.includes(1)
+                      ? '一周目 · 从头读'
+                      : '从序章开始'
+                    : '进入下篇'}
+                </button>
+                <button class="action" onClick={p.close}>
+                  {p.page === 'new' ? '取消' : '留在这里'}
+                </button>
+              </div>
+            </Match>
+            <Match when={p.page === 'library'}>
+              <Library {...p} />
+            </Match>
+            <Match when={p.page === 'lab'}>
+              <LabRoom {...p} />
+              <Show when={peek()}>
+                <Glossary lab={p.lab.id} task={question()} query={words()} setQuery={search} />
+              </Show>
+            </Match>
+            <Match when={p.page === 'prefs'}>
+              <Settings {...p} />
+            </Match>
+            <Match when={p.page === 'chapters'}>
+              <ChapterList {...p} />
+            </Match>
+            <Match when={p.page === 'log'}>
+              <Log {...p} />
+            </Match>
+            <Match when={p.page === 'save' || p.page === 'load'}>
+              <Picker {...p} />
+            </Match>
+            <Match when={p.page === 'extra'}>
+              <Extras {...p} />
+            </Match>
+          </Switch>
+        </div>
+      </div>
+    </div>
+  )
+}

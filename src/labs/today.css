@@ -1,0 +1,27 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.today-line { color: #fff0d5; font-family: var(--serif, serif); line-height: 1.85; }
+.today-intro { color: var(--fl-dim); line-height: 1.75; }
+.today-mask { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; align-items: center; }
+.today-mask button { padding-inline: 2px; }
+.today-mask button small, .today-votes button small { display: block; color: inherit; opacity: .85; }
+.today-mask button[data-chosen="true"] { outline: 2px solid var(--fl-moon); outline-offset: 1px; }
+.today-replies, .today-records, .today-votes { display: grid; gap: 7px; }
+.today-replies button, .today-records button {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  text-align: left;
+}
+.today-records span { flex: 1; }
+.today-records small { white-space: nowrap; }
+.today-votes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.today-votes button { padding-inline: 3px; }
+@container first (max-width: 500px) {
+  .today-mask { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .today-mask > small { grid-column: 1 / -1; }
+  .today-votes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .today-replies button, .today-records button { padding: 7px; gap: 7px; }
+  .today-lab .fl-row button { padding-inline: 9px; }
+  .today-lab .fl-slider { grid-template-columns: 5em minmax(35px, 1fr) 4.5em; }
+  .today-intro, .today-line { font-size: 14px; }
+}

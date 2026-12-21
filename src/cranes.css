@@ -1,0 +1,163 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.preserve-name:is([data-ink='sill'], [data-ink='cranes']) {
+  mix-blend-mode: normal;
+  opacity: 1;
+}
+.preserve-name:is([data-ink='sill'], [data-ink='cranes']) > span {
+  width: 1em;
+  transform: translate(-50%, -50%);
+  letter-spacing: 0;
+}
+.preserve-name:is([data-ink='sill'], [data-ink='cranes']) svg {
+  width: 100%;
+  display: block;
+  font-family: var(--serif);
+  font-weight: 600;
+  overflow: visible;
+}
+.preserve-name:is([data-ink='sill'], [data-ink='cranes']) .bird-body {
+  filter: drop-shadow(1px 3px 3px #19082547);
+}
+.preserve-name[data-ink='sill'] .bird-reflection {
+  filter: blur(2px);
+}
+.playing:has(.cache-paper)[data-full='false'] .preserve-name[data-ink='cranes'] {
+  display: none;
+}
+.tipped[data-bird='1'] {
+  --rock: -43deg;
+  --when: 0.05s;
+}
+.tipped[data-bird='2'] {
+  --rock: -48deg;
+  --when: 0.59s;
+}
+.tipped[data-bird='3'] {
+  --rock: 32deg;
+  --when: 1.7s;
+}
+.tipped[data-bird='4'] {
+  --rock: 46deg;
+  --when: 1.91s;
+}
+.tipped .bird-sway {
+  transform: rotate(var(--rock));
+}
+.tipped .bird-reflection {
+  opacity: 0;
+}
+.tipped:is([data-bird='3'], [data-bird='4']) :is(.bird-shade, .bird-sway) {
+  opacity: 0;
+}
+@keyframes tip-little {
+  0% {
+    transform: rotate(0);
+  }
+  23% {
+    transform: rotate(3deg);
+  }
+  67% {
+    transform: rotate(-52deg);
+  }
+  82% {
+    transform: rotate(-40deg);
+  }
+  100% {
+    transform: rotate(var(--rock));
+  }
+}
+@keyframes last-two {
+  0% {
+    transform: rotate(0);
+    opacity: 1;
+  }
+  12% {
+    transform: rotate(-8deg);
+    opacity: 1;
+  }
+  39% {
+    transform: translate(10px, 12px) rotate(var(--rock));
+    opacity: 1;
+  }
+  52% {
+    transform: translate(35px, 70px) rotate(74deg);
+    opacity: 1;
+  }
+  75% {
+    transform: translate(82px, 220px) rotate(112deg);
+    opacity: 0.74;
+  }
+  100% {
+    transform: translate(110px, 390px) rotate(202deg);
+    opacity: 0;
+  }
+}
+@keyframes last-shadow {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #stage.playing:not(.static) .tipped .bird-sway {
+    animation: tip-little 0.68s ease-out var(--when) both;
+  }
+  #stage.playing:not(.static) .tipped:is([data-bird='3'], [data-bird='4']) .bird-sway {
+    animation: last-two 0.93s linear var(--when) both;
+  }
+  #stage.playing:not(.static) .tipped:is([data-bird='3'], [data-bird='4']) .bird-shade {
+    animation: last-shadow 0.22s ease-out calc(var(--when) + 0.41s) both;
+  }
+}
+@media (max-aspect-ratio: 11/10) {
+  #stage.playing[data-full='false'] .shot-layer:is([data-art='sill'], [data-art='fourfold']) {
+    --scene-height: min(74vw, calc(var(--panel-top, 60dvh) - 14px));
+  }
+  #stage.playing[data-full='false'] .shot-layer[data-art='handsonbirds'] {
+    --scene-height: min(94vw, calc(var(--panel-top, 60dvh) - 15px));
+  }
+  #stage.playing[data-full='false'] .shot-layer[data-art='handsonbirds'] .photo {
+    mask-image: linear-gradient(transparent, black 3%, black 92%, transparent);
+  }
+}
+@media (min-aspect-ratio: 11/10) {
+  #stage.playing[data-full='false'] .shot-layer[data-art='handsonbirds'][data-inset] .photo {
+    mask-image:
+      linear-gradient(90deg, transparent, black 6%, black 94%, transparent),
+      linear-gradient(black 94%, transparent);
+  }
+}
+.preserve-name:is([data-ink='origami'], [data-ink='fullnote']) > span {
+  width: 1em;
+  letter-spacing: 0;
+  transform: translate(-50%, -50%) rotate(-1deg);
+}
+.preserve-name[data-ink='origami'] > span {
+  transform: translate(-50%, -50%) rotate(-15.8deg);
+}
+.preserve-name:is([data-ink='origami'], [data-ink='fullnote']) svg {
+  width: 100%;
+  display: block;
+  overflow: visible;
+  font-family: Ume, var(--serif);
+}
+@media (max-aspect-ratio: 11/10) {
+  #stage.playing[data-full='false'] .shot-layer[data-art='paper'] {
+    --scene-height: min(74vw, calc(var(--panel-top, 60dvh) - 14px));
+  }
+  #stage.playing[data-full='false'] .shot-layer[data-art='waitedfor'] {
+    --scene-height: min(113vw, calc(var(--panel-top, 60dvh) - 12px));
+  }
+  #stage.playing[data-full='false'] .shot-layer[data-art='waitedfor'] .photo {
+    mask-image: linear-gradient(transparent, black 4%, black 95%, transparent);
+  }
+}
+@media (min-aspect-ratio: 11/10) {
+  #stage.playing[data-full='false'] .shot-layer[data-inset][data-art='waitedfor'] .photo {
+    mask-image:
+      linear-gradient(90deg, transparent, black 6%, black 94%, transparent),
+      linear-gradient(black 94%, transparent);
+  }
+}

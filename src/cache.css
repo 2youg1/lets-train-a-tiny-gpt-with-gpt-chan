@@ -1,0 +1,40 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.preserve-name:is([data-ink='copied'], [data-ink='budget']) > span {
+  width: 1em;
+  letter-spacing: 0;
+  transform: translate(-50%, -50%);
+}
+.preserve-name:is([data-ink='copied'], [data-ink='budget']) > span > svg {
+  display: block;
+  font-family: var(--serif);
+  font-weight: 600;
+  width: 100%;
+}
+.cache-char {
+  font-family: Ume, var(--serif);
+  font-weight: 400;
+}
+#stage.playing[data-full='false']:has(.cache-paper)
+  :is(.preserve-name[data-ink='copied'], .preserve-name[data-ink='budget'] .budget-draft) {
+  display: none;
+}
+.numbers.cache-paper .scale-sheet .paper-choices button {
+  min-width: 3.3em;
+  padding: 0.29em 0.42em;
+}
+.numbers.cache-paper .scale-sheet .paper-choices:has(button:nth-child(5)) button {
+  min-width: 2.7em;
+}
+.numbers.cache-paper .scale-sheet .paper-choices .recompute {
+  border-style: dashed;
+  color: #7c3529;
+}
+.numbers.cache-paper .scale-sheet .paper-choices button:disabled {
+  opacity: 0.5;
+  pointer-events: auto;
+  cursor: default;
+}
+.preserve-name[data-ink='budget'] {
+  mix-blend-mode: normal;
+  opacity: 1;
+}

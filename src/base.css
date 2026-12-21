@@ -1,0 +1,2445 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+@font-face {
+  font-family: Seaside;
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('@fontsource/noto-serif-sc/files/noto-serif-sc-chinese-simplified-600-normal.woff2')
+    format('woff2');
+}
+:root {
+  color-scheme: dark;
+  --gold: #fce1a7;
+  --cyan: #a3e5ff;
+  --mist: #b1c4df;
+  --rule: #c6e2ff38;
+  --paper: #f0f6ff;
+  --serif: 'Noto Serif CJK SC', 'Songti SC', 'STSong', Seaside, serif;
+  --en: Georgia, 'Times New Roman', serif;
+  font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  color: var(--paper);
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#game {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+  touch-action: manipulation;
+}
+button:disabled {
+  cursor: default;
+}
+button,
+a,
+input,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+input[type='range'] {
+  accent-color: var(--cyan);
+  cursor: pointer;
+}
+a {
+  color: var(--cyan);
+  text-underline-offset: 4px;
+}
+button svg {
+  pointer-events: none;
+  flex-shrink: 0;
+}
+.ico {
+  width: 1.22em;
+  height: 1.22em;
+  display: inline-block;
+  vertical-align: middle;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+figure {
+  margin: 0;
+}
+#stage {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  user-select: none;
+}
+#backdrop,
+.photo,
+.veil,
+.fx,
+.fx canvas,
+.title-ui {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#backdrop {
+  z-index: -3;
+  background: #091932;
+}
+.photo {
+  object-fit: cover;
+  object-position: 50% 34%;
+}
+.photo[data-art='title'] {
+  object-position: 62% 29%;
+}
+.photo[data-art='rain'] {
+  object-position: 39% 55%;
+}
+.photo[data-art='desk'],
+.photo[data-art='ticket'],
+.photo[data-art='train'] {
+  object-position: 38% 57%;
+}
+.fx {
+  z-index: -1;
+}
+.veil {
+  z-index: -2;
+  transition: opacity 0.65s;
+  opacity: 0;
+  background:
+    linear-gradient(90deg, #030f26aa, #0613297a 25%, #04132b48 44%, transparent 61%),
+    radial-gradient(ellipse 30% 39% at 26% 67%, #061636aa 11%, #06133000),
+    linear-gradient(0deg, #050e248c 0%, transparent 18%);
+}
+.home .veil {
+  opacity: 1;
+}
+.title-ui {
+  pointer-events: auto;
+  animation: appear 0.7s ease-out;
+}
+.main-title {
+  position: absolute;
+  left: 26%;
+  top: 48.5%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(46vw, 78dvh);
+  filter: drop-shadow(0 3px 14px #030e2f55);
+}
+h1 {
+  width: 100%;
+  line-height: 0;
+}
+.logo {
+  width: 100%;
+  filter: drop-shadow(0 2px 2px #091a3eab) drop-shadow(0 0 13px #2688d273);
+}
+.eng-title {
+  width: 91%;
+  font-family: var(--en);
+  text-shadow: 0 1px 4px #09112a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1em;
+  margin-top: -0.32em;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: clamp(11px, min(0.955vw, 1.61dvh), 20px);
+  font-weight: 400;
+  color: #f9efdc;
+}
+.eng-title i {
+  height: 1px;
+  position: relative;
+  width: 12%;
+  background: linear-gradient(90deg, transparent, #f1d495);
+}
+.eng-title i:last-child {
+  transform: scaleX(-1);
+}
+.eng-title i:after {
+  content: '';
+  width: 4px;
+  height: 4px;
+  position: absolute;
+  background: var(--gold);
+  transform: rotate(45deg);
+  right: 0;
+  top: -1.5px;
+}
+.routes {
+  margin-top: min(3.1vw, 5.6dvh);
+  width: max(70%, 252px);
+  text-shadow: 0 2px 6px #0b1434;
+}
+.routes button {
+  width: 100%;
+  height: clamp(34px, min(6.38dvh, 4.3vw), 86px);
+  display: flex;
+  align-items: center;
+  position: relative;
+  text-shadow: inherit;
+  gap: 5%;
+  padding-left: 8%;
+  text-align: left;
+  letter-spacing: 0.24em;
+  font-family: var(--serif);
+  font-size: clamp(18px, min(1.63vw, 2.86dvh), 38px);
+  transition:
+    color 0.3s,
+    transform 0.3s;
+}
+.routes button::before,
+.routes button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.routes button::before {
+  background: linear-gradient(90deg, transparent, #86c5fd29 20%, #66aeec45 48%, #76b4ee1f 80%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 20%, #000 83%, transparent);
+  border-block: 1px solid #ffe7bba8;
+}
+.routes button::after {
+  height: 1px;
+  top: auto;
+  background: linear-gradient(90deg, transparent, #c8deff55, transparent);
+  opacity: 0.68;
+}
+.routes b {
+  font-weight: 600;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+.routes span {
+  font-family: var(--en);
+  font-size: 0.52em;
+  letter-spacing: 0.2em;
+  color: #cee0f9;
+  align-self: center;
+  margin-top: 0.39em;
+}
+.routes svg {
+  color: var(--gold);
+  opacity: 0;
+  transition:
+    opacity 0.4s,
+    transform 0.45s;
+}
+.routes .flourish {
+  width: 17%;
+  margin-right: -1.5%;
+  transform: translateX(-12px);
+}
+.routes .ico {
+  width: 0.73em;
+  position: absolute;
+  right: 10%;
+  fill: currentColor;
+  stroke-width: 1;
+}
+.routes .highlight {
+  color: var(--gold);
+  text-shadow:
+    0 0 12px #ffeec07a,
+    0 2px 5px #050f2b;
+}
+.routes .highlight span {
+  color: #ffedc7;
+}
+.routes .highlight:before,
+.routes .highlight svg {
+  opacity: 1;
+  transform: none;
+}
+.routes .highlight:after {
+  opacity: 0;
+}
+.routes button:active {
+  transform: scale(0.97);
+}
+.colophon {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  position: absolute;
+  bottom: max(3.9%, env(safe-area-inset-bottom));
+  left: 3%;
+  font: clamp(11px, 0.87vw, 16px) var(--serif);
+  text-shadow: 0 1px 4px #081066;
+  letter-spacing: 0.19em;
+  color: #e2ecffce;
+}
+.colophon .ico {
+  color: var(--gold);
+  fill: var(--gold);
+}
+.colophon i {
+  height: 1px;
+  width: 2em;
+  background: #ffffffa1;
+}
+.colophon:hover {
+  color: white;
+}
+.tools {
+  position: absolute;
+  top: max(3.6%, env(safe-area-inset-top));
+  right: 3%;
+  display: flex;
+  gap: 11px;
+  align-items: center;
+}
+.round {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: clamp(38px, 3vw, 52px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #f6faff;
+  border: 1px solid #def0ff80;
+  box-shadow: 0 2px 14px #041d4722;
+  background: #0b1c398c;
+  backdrop-filter: blur(9px);
+  font-size: clamp(15px, 1.24vw, 21px);
+  transition:
+    color 0.25s,
+    border-color 0.25s,
+    background 0.25s;
+}
+.round:hover {
+  background: #12213fd9;
+  border-color: var(--gold);
+  color: var(--gold);
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes glow {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (max-aspect-ratio: 6/5) {
+  .photo[data-art='title'] {
+    object-position: 64% 30%;
+  }
+  .main-title {
+    left: 28%;
+    width: 54vw;
+  }
+  .veil {
+    background:
+      linear-gradient(90deg, #020e29be, #06122b60 42%, transparent 70%),
+      linear-gradient(0deg, #050e2411 0%, transparent 25%);
+  }
+  .eng-title {
+    font-size: 1.08vw;
+  }
+  .routes button {
+    height: min(6.9dvh, 6.5vw);
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  .photo[data-art='title'] {
+    object-position: 75% 10%;
+    height: 82%;
+  }
+  .veil {
+    background: linear-gradient(0deg, #030d22 2%, #0b1d3b 18%, #081634ae 45%, transparent 70%);
+  }
+  .main-title {
+    left: 50%;
+    width: min(92vw, 55dvh);
+    top: auto;
+    bottom: 8%;
+    transform: translateX(-50%);
+  }
+  .eng-title {
+    font-size: clamp(9px, 2.1vw, 14px);
+  }
+  .routes {
+    margin-top: 2.8dvh;
+    width: 83%;
+  }
+  .routes button {
+    height: 5.45dvh;
+    font-size: clamp(16px, 2.34dvh, 26px);
+    padding-left: 9%;
+  }
+  .colophon {
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 10px;
+  }
+  .tools {
+    top: max(16px, env(safe-area-inset-top));
+    right: 16px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .routes {
+    width: 85%;
+    margin-top: 2dvh;
+  }
+  .routes button {
+    font-size: clamp(13px, 3.75dvh, 18px);
+    height: 7dvh;
+  }
+  .eng-title {
+    font-size: 1.9dvh;
+  }
+  .main-title {
+    width: min(46vw, 75dvh);
+  }
+  .colophon {
+    display: none;
+  }
+  .round {
+    width: 34px;
+    font-size: 13px;
+  }
+}
+:root:has(.static) * {
+  transition: none !important;
+  animation: none !important;
+}
+/* The last portion of low-angle inserts recedes into the dialogue surround.
+   With the dialogue hidden the full frame is restored. */
+.playing[data-full='false'] .photo[style*='--lift'] {
+  height: calc(100% - var(--lift));
+  mask-image: linear-gradient(black 83%, transparent);
+}
+@media (max-aspect-ratio: 11/10) {
+  #stage.playing[data-full='false'] .photo {
+    height: 79%;
+    mask-image: linear-gradient(black 77%, transparent);
+  }
+}
+
+.shot-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #091932;
+  transition: opacity 0.75s;
+}
+.shot-layer::before {
+  content: '';
+  position: absolute;
+  inset: 48% -7% -10%;
+  background: var(--still) center 86% / cover;
+  filter: blur(24px) saturate(90%);
+  opacity: 0.54;
+}
+
+.shot-layer:is(
+  [data-art='tail'],
+  [data-art='pretend'],
+  [data-art='reserved'],
+  [data-art='iris'],
+  [data-art='victory'],
+  [data-art='threshold'],
+  [data-art='look']
+) {
+  transition-duration: 0.35s;
+}
+.shot-layer[data-art='ajar'] {
+  transition-duration: 0.16s;
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer:is([data-art='crescent'], [data-art='letterbox']) {
+    --scene-height: 96vw;
+  }
+  .shot-layer[data-art='reserved'] {
+    --scene-height: 107vw;
+    --haze: 0.72;
+  }
+  .shot-layer[data-art='shoreline'] {
+    --scene-height: 95vw;
+    --haze: 0.4;
+  }
+  .shot-layer[data-art='joined'] {
+    --scene-height: 78vw;
+    --haze: 0.32;
+  }
+  .shot-layer[data-art='towel'] {
+    --scene-height: 120vw;
+  }
+  .shot-layer:is([data-art='homeward'], [data-art='whale']) {
+    --scene-height: 116vw;
+  }
+  .shot-layer[data-art='noodles'] {
+    --scene-height: 95vw;
+  }
+  .shot-layer[data-art='supper'] {
+    --scene-height: 104vw;
+  }
+  .shot-layer[data-art='spacebar'] {
+    --scene-height: 102vw;
+  }
+  .shot-layer[data-art='pen'] {
+    --scene-height: 76vw;
+  }
+  .shot-layer[data-art='revealed'] {
+    --scene-height: 92vw;
+  }
+  .shot-layer[data-art='jam'] {
+    --scene-height: 84vw;
+  }
+  .shot-layer:is([data-art='quiz'], [data-art='evening']) {
+    --scene-height: 120vw;
+  }
+  .shot-layer:is([data-art='tickets'], [data-art='paperstar']) {
+    --scene-height: 84vw;
+  }
+  .shot-layer[data-art='weather'] {
+    --scene-height: 94vw;
+  }
+  .shot-layer:is([data-art='together'], [data-art='halfnote']) {
+    --scene-height: 85vw;
+  }
+  .shot-layer[data-art='measuring'] {
+    --scene-height: 101vw;
+  }
+  .shot-layer[data-art='homeplate'] {
+    --scene-height: 114vw;
+  }
+  .shot-layer[data-art='welcome'] {
+    --scene-height: 122vw;
+  }
+  .shot-layer[data-art='shutdown'] {
+    --scene-height: 87vw;
+    --haze: 0.38;
+  }
+  .shot-layer:is([data-art='bench'], [data-art='found'], [data-art='earphones']) {
+    --scene-height: 117vw;
+  }
+  .shot-layer:is([data-art='dozy'], [data-art='laughter'], [data-art='bluecoach']) {
+    --scene-height: 125vw;
+  }
+  .shot-layer[data-art='dawn'] {
+    --scene-height: 108vw;
+  }
+  .shot-layer[data-art='winter'] {
+    --scene-height: 126vw;
+  }
+  .shot-layer[data-art='midweek'] {
+    --scene-height: 85vw;
+    --haze: 0.4;
+  }
+  .shot-layer[data-art='hush'] {
+    --scene-height: 102vw;
+    --haze: 0.44;
+  }
+  .shot-layer:is([data-art='coming'], [data-art='twotickets'], [data-art='plainreserve']) {
+    --scene-height: 119vw;
+  }
+  .shot-layer[data-art='bring'] {
+    --scene-height: 108vw;
+    --haze: 0.49;
+  }
+  .shot-layer[data-art='peek'] {
+    --scene-height: 124vw;
+  }
+  .shot-layer[data-art='tiptoe'] {
+    --scene-height: 106vw;
+    --haze: 0.34;
+  }
+  .shot-layer[data-art='terrace'] {
+    --scene-height: 104vw;
+  }
+  .shot-layer:is([data-art='cheers'], [data-art='seafoam']) {
+    --scene-height: 112vw;
+  }
+  .shot-layer[data-art='memory'] {
+    --scene-height: 102vw;
+  }
+  .shot-layer[data-art='sketch'] {
+    --scene-height: 83vw;
+  }
+  .shot-layer:is([data-art='route'], [data-art='leaving']) {
+    --scene-height: 76vw;
+    --haze: 0.46;
+  }
+  .shot-layer[data-art='twosuns'] {
+    --scene-height: 106vw;
+  }
+  .shot-layer[data-art='hallcall'] {
+    --scene-height: 119vw;
+  }
+  .shot-layer[data-art='withdraw'] {
+    --scene-height: 96vw;
+  }
+  .shot-layer[data-art='dents'] {
+    --scene-height: 91vw;
+  }
+  .shot-layer[data-art='allpacked'] {
+    --scene-height: 129vw;
+  }
+  .shot-layer:is([data-art='flask'], [data-art='downhill']) {
+    --scene-height: 116vw;
+  }
+  .shot-layer[data-art='kitten'] {
+    --scene-height: 97vw;
+  }
+  .shot-layer[data-art='vacant'] {
+    --scene-height: 105vw;
+  }
+  .shot-layer[data-art='twopromises'] {
+    --scene-height: 92vw;
+  }
+  .shot-layer:is([data-art='nightbox'], [data-art='unopened']) {
+    --scene-height: 109vw;
+  }
+  .shot-layer[data-art='plumtea'] {
+    --scene-height: 89vw;
+  }
+  .shot-layer[data-art='quietroom'] {
+    --scene-height: 116vw;
+  }
+  .shot-layer[data-art='read'] {
+    --scene-height: 70vw;
+  }
+  #stage.playing[data-full='false'] .shot-layer[data-portrait='true'] {
+    --scene-height: 100%;
+  }
+  #stage.playing[data-full='false'] .photo {
+    height: min(79%, var(--scene-height, 100%));
+    top: max(0px, calc(36% - var(--scene-height, 100%) * 0.5));
+    mask-image: linear-gradient(transparent, black 8%, black 83%, transparent);
+  }
+  #stage.playing[data-full='false'] .shot-layer:not([data-art='title'])::before {
+    inset: -10%;
+    background-position: center;
+    opacity: var(--haze, 0.54);
+  }
+  #stage.playing[data-full='false'] .photo[data-art='monitor'] {
+    mask-image: linear-gradient(black 80%, transparent);
+  }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='beside'] {
+    --scene-height: 110vw;
+  }
+  .shot-layer[data-art='waiting'] {
+    --scene-height: 118vw;
+  }
+  .shot-layer[data-art='shelter'] {
+    --scene-height: 117vw;
+  }
+  .playing:has(.decision[data-kind='choice'])[data-full='false'] .shot-layer {
+    --scene-height: 103vw;
+  }
+  #stage.playing[data-full='false']:has(.decision[data-kind='choice']) .photo {
+    height: min(57%, var(--scene-height, 103vw));
+    top: max(0px, calc(25% - var(--scene-height, 103vw) * 0.5));
+  }
+  .playing:has(.decision[data-kind='choice']) .shot-layer::before {
+    filter: blur(32px) brightness(0.65);
+  }
+}
+/* Protect eye lines and gestures in the composed 16:9 frame on ultrawide
+   screens. Extend only its ambient light into the side margins. */
+@media (min-aspect-ratio: 19/10) {
+  #stage.playing[data-full='false'] .shot-layer:not([data-art='title'])::before {
+    inset: -10%;
+    background-position: center;
+    opacity: 0.42;
+  }
+  #stage.playing[data-full='false'] .photo {
+    width: 181dvh;
+    margin-inline: auto;
+    mask-image:
+      linear-gradient(90deg, transparent, black 5%, black 95%, transparent),
+      linear-gradient(black 86%, transparent);
+    mask-composite: intersect;
+  }
+  #stage.playing[data-full='false'] .shot-layer[data-art='promise'] .photo {
+    width: 160dvh;
+    height: 90dvh;
+  }
+}
+/* Tall actions occupy a little less width so head and handheld prop
+   are both inside the stage while the dialogue is visible. */
+@media (aspect-ratio > 11/10) {
+  #stage.playing[data-full='false']
+    .shot-layer:is([data-art='downhill'], [data-art='boxnine'], [data-art='twopromises'], [data-art='hideit'], [data-art='freight'], [data-art='lastdesk'])::before {
+    inset: -10%;
+    background-position: center;
+    opacity: 0.51;
+  }
+  #stage.playing[data-full='false']
+    .shot-layer:is([data-art='downhill'], [data-art='boxnine'], [data-art='twopromises'], [data-art='hideit'], [data-art='freight'], [data-art='lastdesk'])
+    .photo {
+    margin-inline: auto;
+    width: min(100%, 153dvh);
+    height: 86dvh;
+    mask-image:
+      linear-gradient(90deg, transparent, black 7%, black 93%, transparent),
+      linear-gradient(black 85%, transparent);
+    mask-composite: intersect;
+  }
+  #stage.playing[data-full='false'] .shot-layer:is([data-art='boxnine'], [data-art='twopromises'], [data-art='hideit'], [data-art='freight'], [data-art='lastdesk']) .photo {
+    width: min(100%, 135dvh);
+    height: 76dvh;
+  }
+}
+@media (min-aspect-ratio: 19/10) and (max-height: 560px) {
+  #stage.playing[data-full='false']
+    .shot-layer:is([data-art='dawn'], [data-art='iris'], [data-art='bring'])
+    .photo {
+    width: 144dvh;
+    height: 81dvh;
+  }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='hook'] {
+    --scene-height: 88vw;
+  }
+  .shot-layer[data-art='freight'] {
+    --scene-height: 124vw;
+  }
+  .shot-layer:is([data-art='unripe'], [data-art='aged']) {
+    --scene-height: 106vw;
+  }
+  .shot-layer[data-art='lastdesk'] {
+    --scene-height: 72vw;
+  }
+  .shot-layer[data-art='leftover'] {
+    --scene-height: 124vw;
+  }
+  .shot-layer[data-art='hideit'] {
+    --scene-height: 116vw;
+  }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='smudge'] { --scene-height: 113vw; }
+  .shot-layer[data-art='lectern'] { --scene-height: 112vw; }
+  .shot-layer[data-art='crown'] { --scene-height: 122vw; }
+  .shot-layer[data-art='locked'] { --scene-height: 81vw; }
+}
+@media (max-aspect-ratio:11/10){
+  .shot-layer[data-art='faircopy'] {--scene-height:80vw}
+  .shot-layer[data-art='ambernib'] {--scene-height:100vw}
+  .shot-layer[data-art='ringmark'] {--scene-height:87vw}
+  .shot-layer[data-art='numb'] {--scene-height:74vw}
+  .shot-layer[data-art='pledge'] {--scene-height:87vw}
+  .shot-layer[data-art='birthday'] {--scene-height:136vw}
+  .shot-layer[data-art='locked'] {--scene-height:83vw}
+  .shot-layer[data-art='astonished'] {--scene-height:135vw}
+  .shot-layer[data-art='sworn'],.shot-layer[data-art='trying'],.shot-layer[data-art='sealed'] {--scene-height:140vw}
+}
+/* Keep both the red mark and the dessert/teacup above the dialogue. */
+@media (min-aspect-ratio:11/10){
+  #stage.playing[data-full='false'] .shot-layer:is([data-version='daifuku'],[data-version='gaiwan'],[data-version='meter'],[data-version='warmtea'],[data-art='ringmark'])::before{
+    inset:-10%;
+    background-position:center;
+    opacity:.56;
+  }
+  #stage.playing[data-full='false'] .shot-layer:is([data-version='daifuku'],[data-version='gaiwan'],[data-version='meter'],[data-version='warmtea'],[data-art='ringmark']) .photo{
+    margin-inline:auto;
+    width:min(100%,134dvh);
+    height:75.4dvh;
+    mask-image:linear-gradient(90deg,transparent,black 6%,black 94%,transparent),linear-gradient(black 84%,transparent);
+    mask-composite:intersect;
+  }
+}
+@media (max-aspect-ratio:11/10){
+  #stage.playing[data-full='false'] .shot-layer[data-version]{--scene-height:90vw}
+  #stage.playing[data-full='false'] .shot-layer[data-version='daifuku'] .photo,
+  #stage.playing[data-full='false'] .shot-layer[data-version='gaiwan'] .photo{
+    object-position:70% 50% !important
+  }
+  #stage.playing[data-full='false'] .shot-layer[data-version='mended'] .photo{
+    object-position:66% 50% !important
+  }
+  #stage.playing[data-full='false'] .shot-layer[data-version='warmtea']{--scene-height:103vw}
+  #stage.playing[data-full='false'] .shot-layer[data-version='meter']{--scene-height:79vw}
+}
+
+/* The Saturday train. Preserve the clock, both hands and all three stations. */
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='bakery'] { --scene-height: 82vw }
+  .shot-layer[data-art='tourist'] { --scene-height: 108vw }
+  .shot-layer[data-art='hired'] { --scene-height: 120vw }
+  .shot-layer[data-art='doublehorn'] { --scene-height: 108vw }
+  .shot-layer[data-art='stops'] { --scene-height: 92vw }
+  .shot-layer[data-art='okay'] { --scene-height: 140vw }
+  .shot-layer[data-art='intunnel'] { --scene-height: 117vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='handset'] { --scene-height: 84vw }
+  .shot-layer[data-art='message'] { --scene-height: 120vw }
+  .shot-layer[data-art='seaview'] { --scene-height: 104vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='leaning'] { --scene-height: 107vw }
+  .shot-layer[data-art='deduct'] { --scene-height: 122vw }
+  .shot-layer[data-art='salt'] { --scene-height: 105vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='bells'] { --scene-height: 112vw }
+  .shot-layer[data-art='merchant'] { --scene-height: 105vw }
+  .shot-layer[data-art='ledger'] { --scene-height: 115vw }
+}
+@media (max-aspect-ratio:11/10){
+ .shot-layer[data-art='street'] { --scene-height: 89vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='peach'] { --scene-height: 99vw }
+  .shot-layer[data-art='decades'] { --scene-height: 121vw }
+  .shot-layer[data-art='caddy'] { --scene-height: 57vw }
+}
+
+/* The ink remains attached to the illustration when it is reduced to fit
+   the space above the actual dialogue. */
+@media (min-aspect-ratio: 11/10) {
+  .shot-layer[data-inset]:is([data-art='drawerfloor'],[data-art='twostacks'],[data-art='silhouettes'],[data-art='mapofsleep'],[data-art='backrow'],[data-art='moonstrings'],[data-art='countingturns'],[data-art='noshowseat'],[data-art='notyetup'],[data-art='willwait'],[data-art='payer'],[data-art='twinears'],[data-art='cuttingboard'],[data-art='earlycustomers'],[data-art='pieceby'],[data-art='needleaneye'],[data-art='leftbehind'],[data-art='flightstage'],[data-art='smallchange'],[data-art='heapsortmail'],[data-art='orbitslip'],[data-art='twentydraws'],[data-art='roughcut'],[data-art='paperfare']) {
+    --sheet-top: var(--panel-top, 55dvh);
+  }
+  .shot-layer[data-inset] {
+    --panel-h: min(var(--panel-max), calc(var(--sheet-top, var(--reading-top, 63dvh)) / var(--visible)));
+  }
+  #stage.playing[data-full='false'] .shot-layer[data-inset]::before{
+    inset:-10%;
+    background-position:center;
+    opacity:.52;
+  }
+  #stage.playing[data-full='false'] .shot-layer[data-inset] .photo {
+    margin-inline:auto;
+    width:min(100%,calc(var(--panel-h)*1.7778));
+    height:var(--panel-h);
+    mask-image:linear-gradient(90deg,transparent,black 6%,black 94%,transparent),linear-gradient(black 84%,transparent);
+    mask-composite:intersect;
+  }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='behind'] { --scene-height: 119vw }
+  .shot-layer[data-art='basket'] { --scene-height: 65vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='extra'] { --scene-height: 96vw }
+  .shot-layer[data-art='respect'] { --scene-height: 91vw }
+  .shot-layer[data-art='opening'] { --scene-height: 92vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='facsimile'] { --scene-height: 94vw }
+  .shot-layer[data-art='sixplums'] { --scene-height: 119vw }
+  .shot-layer[data-art='withdrawcup'] { --scene-height: 125vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='lid'] { --scene-height: 108vw }
+  .shot-layer[data-art='covered'] { --scene-height: 110vw }
+  .shot-layer[data-art='uncovered'] { --scene-height: 96vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='firstid'] { --scene-height: 93vw }
+  .shot-layer[data-art='imagined'] { --scene-height: 82vw }
+  .shot-layer[data-art='returncup'] { --scene-height: 133vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='twochairs'] { --scene-height: 93vw }
+  .shot-layer[data-art='setaside'] { --scene-height: 83vw }
+  .shot-layer[data-art='notepage'] { --scene-height: 92vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='installed'] { --scene-height: 95vw }
+  .shot-layer[data-art='signed'] { --scene-height: 93vw }
+  .shot-layer[data-art='dryink'] { --scene-height: 105vw }
+  .shot-layer[data-art='ninetysix'] { --scene-height: 133vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='gate'] { --scene-height: 96vw }
+  .shot-layer[data-art='laundry'] { --scene-height: 99vw }
+  .shot-layer[data-art='hooktwo'] { --scene-height: 112vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='moonbox'] { --scene-height: 76vw }
+  .shot-layer[data-art='headstart'] { --scene-height: 84vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='ninth'] { --scene-height: 86vw }
+  .shot-layer[data-art='ninetyonly'] { --scene-height: 96vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='forgotten'] { --scene-height: 113vw }
+  .shot-layer[data-art='answers'] { --scene-height: 144vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='slide'] { --scene-height: 124vw }
+  .shot-layer[data-art='powder'] { --scene-height: 111vw }
+  .shot-layer[data-art='draft'] { --scene-height: 76vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='windbreak'] { --scene-height: 96vw }
+  .shot-layer[data-art='moonrabbits'] { --scene-height: 73vw }
+  .shot-layer[data-art='fishline'] { --scene-height: 86vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='telescopes'] { --scene-height: 92vw }
+  .shot-layer[data-art='keeper'] { --scene-height: 90vw }
+  .shot-layer[data-art='knowing'] { --scene-height: 121vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='littlechange'] { --scene-height: 94vw }
+  .shot-layer[data-art='ridgeline'] { --scene-height: 98vw }
+  .shot-layer[data-art='fog'] { --scene-height: 122vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='bookshelf'] { --scene-height: 124vw }
+  .shot-layer[data-art='penlid'] { --scene-height: 89vw }
+  .shot-layer[data-art='register'] { --scene-height: 95vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='may'] { --scene-height: 86vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='yourturn'] { --scene-height: 101vw }
+  .shot-layer[data-art='slip'] { --scene-height: 83vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='facedown'] { --scene-height: 84vw }
+  .shot-layer[data-art='returned'] { --scene-height: 82vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='oneminute'] { --scene-height: 134vw }
+  .shot-layer[data-art='guard'] { --scene-height: 77vw }
+  .shot-layer[data-art='overbrew'] { --scene-height: 98vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='bitter'] { --scene-height: 138vw }
+  .shot-layer[data-art='retaste'] { --scene-height: 126vw }
+  .shot-layer[data-art='upstairs'] { --scene-height: 126vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='saturday'] { --scene-height: 134vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='reminder'] { --scene-height: 83vw }
+  .shot-layer[data-art='invitation'] { --scene-height: 90vw }
+  .shot-layer[data-art='agreed'] { --scene-height: 127vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='yukata'] { --scene-height: 139vw }
+  .shot-layer[data-art='rangefinder'] { --scene-height: 103vw }
+  .shot-layer[data-art='soda'] { --scene-height: 108vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='tassel'] { --scene-height: 97vw }
+  .shot-layer[data-art='nope'] { --scene-height: 111vw }
+  .shot-layer[data-art='received'] { --scene-height: 126vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='lowlight'] { --scene-height: 123vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='taken'] { --scene-height: 100vw }
+  .shot-layer[data-art='squeeze'] { --scene-height: 115vw }
+  .shot-layer[data-art='wingguard'] { --scene-height: 92vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='redtip'] { --scene-height: 88vw }
+  .shot-layer[data-art='goldenhour'] { --scene-height: 98vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='handbill'] { --scene-height: 93vw }
+  .shot-layer[data-art='overtime'] { --scene-height: 122vw }
+  .shot-layer[data-art='lastpair'] { --scene-height: 80vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='hearwind'] { --scene-height: 123vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='veil'] { --scene-height: 95vw }
+  .shot-layer[data-art='stopshort'] { --scene-height: 98vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='tradeplaces'] { --scene-height: 116vw }
+  .shot-layer[data-art='onlyme'] { --scene-height: 97vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='firststar'] { --scene-height: 82vw }
+  .shot-layer[data-art='askfirst'] { --scene-height: 111vw }
+  .shot-layer[data-art='penbeats'] { --scene-height: 84vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='myturn'] { --scene-height: 96vw }
+  .shot-layer[data-art='telltale'] { --scene-height: 128vw }
+  .shot-layer[data-art='dropone'] { --scene-height: 95vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='deluge'] { --scene-height: 101vw }
+  .shot-layer[data-art='swell'] { --scene-height: 130vw }
+  .shot-layer[data-art='jellies'] { --scene-height: 131vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='otherrail'] { --scene-height: 87vw }
+  .shot-layer[data-art='sorry'] { --scene-height: 123vw }
+  .shot-layer[data-art='soonest'] { --scene-height: 112vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='squid'] { --scene-height: 109vw }
+  .shot-layer[data-art='paperwall'] { --scene-height: 88vw }
+  .shot-layer[data-art='rainclock'] { --scene-height: 90vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='drypaper'] { --scene-height: 84vw }
+  .shot-layer[data-art='ginger'] { --scene-height: 82vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='writetop'] { --scene-height: 71vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='holdhands'] { --scene-height: 97vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='onehint'] { --scene-height: 94vw }
+  .shot-layer[data-art='searching'] { --scene-height: 123vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='twodigits'] { --scene-height: 124vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='fullcup'] { --scene-height: 56vw }
+  .shot-layer[data-art='wish'] { --scene-height: 116vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='paid'] { --scene-height: 105vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='uneasy'] { --scene-height: 94vw }
+  .shot-layer[data-art='lenscap'] { --scene-height: 83vw }
+  .shot-layer[data-art='sip'] { --scene-height: 82vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='twice'] { --scene-height: 120vw }
+  .shot-layer[data-art='hat'] { --scene-height: 85vw }
+  .shot-layer[data-art='silverline'] { --scene-height: 97vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='tunnel'] { --scene-height: 72vw }
+  .shot-layer[data-art='messenger'] { --scene-height: 117vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='hiding'] { --scene-height: 126vw }
+  .shot-layer[data-art='seventeen'] { --scene-height: 120vw }
+  .shot-layer[data-art='crowdcall'] { --scene-height: 92vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='listento'] { --scene-height: 116vw }
+  .shot-layer[data-art='soundless'] { --scene-height: 96vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='privatepost'] { --scene-height: 78vw }
+  .shot-layer[data-art='foldednote'] { --scene-height: 86vw }
+  .shot-layer[data-art='earlygate'] { --scene-height: 78vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='firstcall'] { --scene-height: 142vw }
+  .shot-layer[data-art='oneplum'] { --scene-height: 113vw }
+  .shot-layer[data-art='umbrellaful'] { --scene-height: 85vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='soysmall'] { --scene-height: 111vw }
+  .shot-layer[data-art='shepherd'] { --scene-height: 99vw }
+  .shot-layer[data-art='threeleaves'] { --scene-height: 101vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='fruitpress'] { --scene-height: 102vw }
+  .shot-layer[data-art='sugarlip'] { --scene-height: 121vw }
+  .shot-layer[data-art='kiln'] { --scene-height: 107vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='tangyuan'] { --scene-height: 95vw }
+  .shot-layer[data-art='lastink'] { --scene-height: 116vw }
+  .shot-layer[data-art='mistcurve'] { --scene-height: 103vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='coldtip'] { --scene-height: 115vw }
+  .shot-layer[data-art='aftermeal'] { --scene-height: 87vw }
+  .shot-layer[data-art='handful'] { --scene-height: 79vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-version='leafpair'] {--scene-height: 96vw}
+  .shot-layer[data-version='enamel'] {--scene-height: 90vw}
+  .shot-layer[data-version='footmark'] {--scene-height: 94vw}
+  .shot-layer[data-exposure='aftermeal'] {--scene-height: 87vw}
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='parasol'] { --scene-height: 108vw }
+  .shot-layer[data-art='agedrecipe'] { --scene-height: 93vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='halfjar'] { --scene-height: 69vw }
+  .shot-layer[data-art='lastnumber'] { --scene-height: 94vw }
+  .shot-layer[data-art='postscript'] { --scene-height: 63vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='halfsmile'] { --scene-height: 129vw }
+  .shot-layer[data-art='teapaper'] { --scene-height: 84vw }
+  .shot-layer[data-art='fairtea'] { --scene-height: 107vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='projectback'] { --scene-height: 121vw }
+  .shot-layer[data-art='addwater'] { --scene-height: 92vw }
+  .shot-layer[data-art='sunwood'] { --scene-height: 134vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='present'] { --scene-height: 88vw }
+  .shot-layer[data-art='honored'] { --scene-height: 121vw }
+  .shot-layer[data-art='butter'] { --scene-height: 83vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='hearname'] { --scene-height: 110vw }
+  .shot-layer[data-art='laughatlast'] { --scene-height: 121vw }
+  .shot-layer[data-art='booksafe'] { --scene-height: 80vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='backfare'] { --scene-height: 70vw }
+  .shot-layer[data-art='diskette'] { --scene-height: 92vw }
+  .shot-layer[data-art='slipbed'] { --scene-height: 81vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='shushnote'] { --scene-height: 102vw }
+  .shot-layer[data-art='oldtime'] { --scene-height: 81vw }
+  .shot-layer[data-art='summerhour'] { --scene-height: 74vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='sofabed'] { --scene-height: 94vw }
+  .shot-layer[data-art='niceattempt'] { --scene-height: 119vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='blush'] { --scene-height: 110vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='violetbox'] { --scene-height: 92vw }
+  .shot-layer[data-art='peekingglass'] { --scene-height: 96vw }
+  .shot-layer[data-art='hushletter'] { --scene-height: 82vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='tipoff'] { --scene-height: 96vw }
+  .shot-layer[data-art='waitinghands'] { --scene-height: 91vw }
+  .shot-layer[data-art='taptoe'] { --scene-height: 77vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='aboutto'] { --scene-height: 77vw }
+  .shot-layer[data-art='asksfirst'] { --scene-height: 104vw }
+  .shot-layer[data-art='tomyheart'] { --scene-height: 106vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='lightup'] { --scene-height: 77vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='silvertrack'] { --scene-height: 104vw }
+  .shot-layer[data-art='cupguest'] { --scene-height: 104vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='sleepatlast'] { --scene-height: 99vw }
+  .shot-layer[data-art='unsent'] { --scene-height: 79vw }
+  .shot-layer[data-art='mynotes'] { --scene-height: 77vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='tworolls'] { --scene-height: 75vw }
+  .shot-layer[data-art='undertree'] { --scene-height: 98vw }
+  .shot-layer[data-art='uninvited'] { --scene-height: 102vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='caughtyou'] { --scene-height: 101vw }
+  .shot-layer[data-art='breakroll'] { --scene-height: 98vw }
+  .shot-layer[data-art='paperwish'] { --scene-height: 91vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='whosaid'] { --scene-height: 107vw }
+  .shot-layer[data-art='wishspent'] { --scene-height: 108vw }
+  .shot-layer[data-art='cleardesk'] { --scene-height: 74vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='halfstep'] { --scene-height: 89vw }
+  .shot-layer[data-art='yourseat'] { --scene-height: 113vw }
+  .shot-layer[data-art='tappedline'] { --scene-height: 68vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='turnthisway'] { --scene-height: 68vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='turnback'] { --scene-height: 112vw }
+  .shot-layer[data-art='keepitems'] { --scene-height: 80vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='atthescreen'] { --scene-height: 101vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='markaday'] { --scene-height: 104vw }
+  .shot-layer[data-art='twodozen'] { --scene-height: 95vw }
+  .shot-layer[data-art='walkwith'] { --scene-height: 69vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='threebefore'] { --scene-height: 79vw }
+  .shot-layer[data-art='filedticket'] { --scene-height: 70vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='rimgold'] { --scene-height: 98vw }
+  .shot-layer[data-art='easythere'] { --scene-height: 100vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='nomoretime'] { --scene-height: 122vw }
+  .shot-layer[data-art='guardtemples'] { --scene-height: 123vw }
+  .shot-layer[data-art='nowhere'] { --scene-height: 118vw }
+  .shot-layer[data-art='whotaught'] { --scene-height: 125vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='newreceipt'] { --scene-height: 84vw }
+  .shot-layer[data-art='reporting'] { --scene-height: 113vw }
+  .shot-layer[data-art='strokeofeight'] { --scene-height: 108vw }
+}
+@media (max-aspect-ratio: 11/10) {
+ .shot-layer[data-art='signedfor'] { --scene-height:78vw; }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='ourlittleone'] { --scene-height: 84vw }
+  .shot-layer[data-art='fallenpen'] { --scene-height: 102vw }
+  .shot-layer[data-art='younameit'] { --scene-height: 116vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='waitingforwords'] { --scene-height: 117vw }
+  .shot-layer[data-art='whitecrease'] { --scene-height: 109vw }
+  .shot-layer[data-art='comeagain'] { --scene-height: 132vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='lamplitstrands'] { --scene-height: 121vw }
+  .shot-layer[data-art='starpocket'] { --scene-height: 110vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='whiteeasier'] { --scene-height: 109vw }
+  .shot-layer[data-art='almostspill'] { --scene-height: 123vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='usedup'] { --scene-height: 117vw }
+}
+#stage.playing[data-full='false'] .shot-layer[data-art='read'][data-portrait='true'] .photo {
+  object-position: left center;
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='twoeggs'] { --scene-height: 117vw }
+  .shot-layer[data-art='longbreath'] { --scene-height: 122vw }
+  .shot-layer[data-art='grocery'] { --scene-height: 76vw }
+  .shot-layer[data-art='halfmeasure'] { --scene-height: 109vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='atsip'] { --scene-height: 105vw }
+  .shot-layer[data-art='handscircling'] { --scene-height: 95vw }
+  .shot-layer[data-art='wingsready'] { --scene-height: 87vw }
+  .shot-layer[data-art='notnow'] { --scene-height: 85vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='windsheets'] { --scene-height: 89vw }
+  .shot-layer[data-art='recognize'] { --scene-height: 112vw }
+  .shot-layer[data-art='ringback'] { --scene-height: 91vw }
+  .shot-layer[data-art='turnedcup'] { --scene-height: 89vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='fromabove'] { --scene-height: 79vw }
+  .shot-layer[data-art='stillworks'] { --scene-height: 114vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='sky'] { --scene-height: 91vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='handstars'] { --scene-height: 93vw }
+  .shot-layer[data-art='starfile'] { --scene-height: 94vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='nodonce'] { --scene-height: 124vw }
+  .shot-layer[data-art='myturnfirst'] { --scene-height: 94vw }
+  .shot-layer[data-art='windonce'] { --scene-height: 94vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='doorstepagain'] { --scene-height: 83vw }
+  .shot-layer[data-art='onvelvet'] { --scene-height: 89vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='overcoat'] { --scene-height: 109vw }
+  .shot-layer[data-art='aired'] { --scene-height: 87vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='secondmoon'] { --scene-height: 103vw }
+  .shot-layer[data-art='rollers'] { --scene-height: 107vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='lockpick'] { --scene-height: 106vw }
+  .shot-layer[data-art='fiveagain'] { --scene-height: 118vw }
+  .shot-layer[data-art='underthecoat'] { --scene-height: 110vw }
+  .shot-layer[data-art='whitefibre'] { --scene-height: 96vw }
+  .shot-layer[data-art='doubtlook'] { --scene-height: 102vw }
+  .shot-layer[data-art='paleshadow'] { --scene-height: 110vw }
+  .shot-layer[data-art='smilingeyes'] { --scene-height: 117vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='tabbook'] { --scene-height: 77vw }
+  .shot-layer[data-art='insidefolder'] { --scene-height: 90vw }
+  .shot-layer[data-art='nottoday'] { --scene-height: 94vw }
+  .shot-layer[data-art='thirdec'] { --scene-height: 87vw }
+  .shot-layer[data-art='cupboardcake'] { --scene-height: 87vw }
+  .shot-layer[data-art='samemachine'] { --scene-height: 109vw }
+  .shot-layer[data-art='shellroad'] { --scene-height: 106vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='whotold'] { --scene-height: 122vw }
+  .shot-layer[data-art='confounder'] { --scene-height: 109vw }
+  .shot-layer[data-art='toomuch'] { --scene-height: 85vw }
+  .shot-layer[data-art='knowsten'] { --scene-height: 97vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='eightcores'] { --scene-height: 64vw }
+  .shot-layer[data-art='roasted'] { --scene-height: 110vw }
+  .shot-layer[data-art='queenside'] { --scene-height: 87vw }
+  .shot-layer[data-art='knuckles'] { --scene-height: 86vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='proofreader'] { --scene-height: 86vw }
+  .shot-layer[data-art='rainagain'] { --scene-height: 88vw }
+  .shot-layer[data-art='sparefive'] { --scene-height: 106vw }
+  .shot-layer[data-art='wishformorning'] { --scene-height: 64vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='quaysign'] { --scene-height: 64vw }
+  .shot-layer[data-art='baitshop'] { --scene-height: 69vw }
+  .shot-layer[data-art='onlyfortwo'] { --scene-height: 72vw }
+  .shot-layer[data-art='ninebeats'] { --scene-height: 101vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='heldsun'] { --scene-height: 68vw }
+  .shot-layer[data-art='twoseats'] { --scene-height: 85vw }
+  .shot-layer[data-art='borrowed'] { --scene-height: 115vw }
+  .shot-layer[data-art='faintpencil'] { --scene-height: 92vw }
+}
+@media (max-aspect-ratio:11/10) {
+  .shot-layer[data-art='notebook'] { --scene-height: 74vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='sidebyside'] { --scene-height: 104vw }
+  .shot-layer[data-art='notveryswift'] { --scene-height: 102vw }
+  .shot-layer[data-art='clockmist'] { --scene-height: 83vw }
+  .shot-layer[data-art='jacketback'] { --scene-height: 66vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='justoverthere'] { --scene-height: 106vw }
+  .shot-layer[data-art='liftedtip'] { --scene-height: 100vw }
+  .shot-layer[data-art='reachedfirst'] { --scene-height: 102vw }
+  .shot-layer[data-art='passingloop'] { --scene-height: 84vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='turningtome'] { --scene-height: 91vw }
+  .shot-layer[data-art='twopeaks'] { --scene-height: 62vw }
+  .shot-layer[data-art='tracing'] { --scene-height: 79vw }
+  .shot-layer[data-art='cookieportion'] { --scene-height: 99vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='bothyours'] { --scene-height: 68vw }
+  .shot-layer[data-art='oneeighth'] { --scene-height: 92vw }
+  .shot-layer[data-art='somedaysclosed'] { --scene-height: 103vw }
+  .shot-layer[data-art='windowcustomer'] { --scene-height: 82vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='paperjam'] { --scene-height: 104vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='almostyou'] { --scene-height: 98vw }
+  .shot-layer[data-art='gputray'] { --scene-height: 94vw }
+  .shot-layer[data-art='freeplace'] { --scene-height: 76vw }
+  .shot-layer[data-art='secondsip'] { --scene-height: 92vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='saucerpage'] { --scene-height: 80vw }
+  .shot-layer[data-art='sidepages'] { --scene-height: 74vw }
+  .shot-layer[data-art='savedminutes'] { --scene-height: 92vw }
+  .shot-layer[data-art='twoyolks'] { --scene-height: 81vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='wrapit'] { --scene-height: 108vw }
+  .shot-layer[data-art='isitsame'] { --scene-height: 96vw }
+  .shot-layer[data-art='thirdsheet'] { --scene-height: 73vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='dingoven'] { --scene-height: 83vw }
+  .shot-layer[data-art='floorboxes'] { --scene-height: 78vw }
+  .shot-layer[data-art='kraft'] { --scene-height: 78vw }
+  .shot-layer[data-art='pointoforder'] { --scene-height: 93vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='oneortwo'] { --scene-height: 92vw }
+  .shot-layer[data-art='firstwednesday'] { --scene-height: 102vw }
+  .shot-layer[data-art='sweetpotatoes'] { --scene-height: 85vw }
+  .shot-layer[data-art='lasteighth'] { --scene-height: 86vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='homelocal'] { --scene-height: 85vw }
+  .shot-layer[data-art='unasked'] { --scene-height: 75vw }
+  .shot-layer[data-art='mybusiness'] { --scene-height: 108vw }
+  .shot-layer[data-art='heardclearly'] { --scene-height: 86vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='thewords'] { --scene-height: 83vw }
+  .shot-layer[data-art='thirdstroke'] { --scene-height: 82vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='firstautumn'] { --scene-height: 90vw }
+  .shot-layer[data-art='bothhands'] { --scene-height: 77vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='notagain'] { --scene-height: 81vw }
+  .shot-layer[data-art='corridorrun'] { --scene-height: 89vw }
+  .shot-layer[data-art='shutstill'] { --scene-height: 89vw }
+  .shot-layer[data-art='saywho'] { --scene-height: 91vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='ourknot'] { --scene-height: 96vw }
+  .shot-layer[data-art='nineteennights'] { --scene-height: 75vw }
+  .shot-layer[data-art='focus'] { --scene-height: 101vw }
+  .shot-layer[data-art='winterquilt'] { --scene-height: 77vw }
+  .shot-layer[data-art='fractions'] { --scene-height: 82vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='onepernotch'] { --scene-height: 78vw }
+  .shot-layer[data-art='tinyplaces'] { --scene-height: 78vw }
+  .shot-layer[data-art='twopencils'] { --scene-height: 86vw }
+  .shot-layer[data-art='aircup'] { --scene-height: 99vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='cupflaw'] { --scene-height: 64vw }
+  .shot-layer[data-art='seathermometer'] { --scene-height: 88vw }
+  .shot-layer[data-art='crumpled'] { --scene-height: 84vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='wantwalk'] { --scene-height: 83vw }
+  .shot-layer[data-art='twoandsix'] { --scene-height: 76vw }
+  .shot-layer[data-art='debt'] { --scene-height: 95vw }
+  .shot-layer[data-art='lefthere'] { --scene-height: 82vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='smalltable'] { --scene-height: 72vw }
+  .shot-layer[data-art='twosenbei'] { --scene-height: 107vw }
+  .shot-layer[data-art='mentally'] { --scene-height: 95vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='giveit'] { --scene-height: 114vw }
+  .shot-layer[data-art='bestpair'] { --scene-height: 79vw }
+  .shot-layer[data-art='clearbag'] { --scene-height: 67vw }
+  .shot-layer[data-art='drinkuptoo'] { --scene-height: 115vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='inknearly'] { --scene-height: 105vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='weeklist'] { --scene-height: 101vw }
+  .shot-layer[data-art='earlybird'] { --scene-height: 116vw }
+  .shot-layer[data-art='octobervapor'] { --scene-height: 96vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='justfine'] { --scene-height: 121vw }
+  .shot-layer[data-art='threeshakes'] { --scene-height: 81vw }
+  .shot-layer[data-art='bolting'] { --scene-height: 113vw }
+  .shot-layer[data-art='pleat'] { --scene-height: 91vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='octoberleaf'] { --scene-height: 73vw }
+  .shot-layer[data-art='inyourhead'] { --scene-height: 107vw }
+  .shot-layer[data-art='foggytrail'] { --scene-height: 111vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='bookspine'] { --scene-height: 94vw }
+  .shot-layer[data-art='twoledgers'] { --scene-height: 77vw }
+  .shot-layer[data-art='crackone'] { --scene-height: 112vw }
+  .shot-layer[data-art='brokenshell'] { --scene-height: 96vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='hiddenhalf'] { --scene-height: 89vw }
+  .shot-layer[data-art='inyourhalf'] { --scene-height: 103vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='notasingle'] { --scene-height: 91vw }
+  .shot-layer[data-art='perfecthalves'] { --scene-height: 96vw }
+  .shot-layer[data-art='division'] { --scene-height: 72vw }
+  .shot-layer[data-art='pushback'] { --scene-height: 99vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='putdownlate'] { --scene-height: 106vw }
+  .shot-layer[data-art='bookswill'] { --scene-height: 117vw }
+  .shot-layer[data-art='stayshere'] { --scene-height: 89vw }
+  .shot-layer[data-art='shellsaway'] { --scene-height: 86vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='byfishingline'] { --scene-height: 75vw }
+  .shot-layer[data-art='oldbrass'] { --scene-height: 98vw }
+  .shot-layer[data-art='missedvisits'] { --scene-height: 115vw }
+  .shot-layer[data-art='iftheres'] { --scene-height: 114vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='clippedsquare'] { --scene-height: 92vw }
+  .shot-layer[data-art='endofcall'] { --scene-height: 94vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='atouchofsilver'] { --scene-height: 91vw }
+  .shot-layer[data-art='pickupplease'] { --scene-height: 103vw }
+  .shot-layer[data-art='littleweight'] { --scene-height: 94vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='twoseconds'] { --scene-height: 89vw }
+  .shot-layer[data-art='powerback'] { --scene-height: 89vw }
+  .shot-layer[data-art='whatanswered'] { --scene-height: 89vw }
+  .shot-layer[data-art='whoknocked'] { --scene-height: 89vw }
+  .shot-layer[data-art='shelaughs'] { --scene-height: 108vw }
+  .shot-layer[data-art='playagain'] { --scene-height: 109vw }
+  .shot-layer[data-art='secretbutton'] { --scene-height: 87vw }
+  .shot-layer[data-art='moveplease'] { --scene-height: 91vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='afteryou'] { --scene-height: 80vw }
+  .shot-layer[data-art='alwaysrain'] { --scene-height: 78vw }
+  .shot-layer[data-art='secondonly'] { --scene-height: 98vw }
+  .shot-layer[data-art='underglass'] { --scene-height: 72vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='onceweather'] { --scene-height: 92vw }
+  .shot-layer[data-art='badnews'] { --scene-height: 89vw }
+  .shot-layer[data-art='packlist'] { --scene-height: 77vw }
+  .shot-layer[data-art='andthebooks'] { --scene-height: 96vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='noeyes'] { --scene-height: 98vw }
+  .shot-layer[data-art='observations'] { --scene-height: 76vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='leftstars'] { --scene-height: 77vw }
+  .shot-layer[data-art='badmaster'] { --scene-height: 107vw }
+  .shot-layer[data-art='hundredmillion'] { --scene-height: 77vw }
+  .shot-layer[data-art='stationmaster'] { --scene-height: 107vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='chart'] { --scene-height: 78vw }
+  .shot-layer[data-art='desk'] { --scene-height: 79vw }
+  .shot-layer[data-art='tea'] { --scene-height: 84vw }
+  .shot-layer[data-art='race'] { --scene-height: 81vw }
+  .shot-layer[data-art='dontletgo'] { --scene-height: 93vw }
+  .shot-layer[data-art='ninthshelf'] { --scene-height: 96vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='firstresponse'] { --scene-height: 81vw }
+  .shot-layer[data-art='neverheldone'] { --scene-height: 110vw }
+  .shot-layer[data-art='readitout'] { --scene-height: 107vw }
+  .shot-layer[data-art='tothesummit'] { --scene-height: 94vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='treehook'] { --scene-height: 88vw }
+  .shot-layer[data-art='watchbell'] { --scene-height: 103vw }
+  .shot-layer[data-art='remembersthebay'] { --scene-height: 109vw }
+  .shot-layer[data-art='costlyname'] { --scene-height: 106vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='fouranswers'] { --scene-height: 109vw }
+  .shot-layer[data-art='mistakeone'] { --scene-height: 78vw }
+  .shot-layer[data-art='fogcleared'] { --scene-height: 114vw }
+  .shot-layer[data-art='askpermission'] { --scene-height: 96vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='seaofstars'] { --scene-height: 101vw }
+  .shot-layer[data-art='conditioner'] { --scene-height: 76vw }
+  .shot-layer[data-art='colleague'] { --scene-height: 105vw }
+  .shot-layer[data-art='patina'] { --scene-height: 85vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='weightofit'] { --scene-height: 103vw }
+  .shot-layer[data-art='yesand'] { --scene-height: 104vw }
+  .shot-layer[data-art='tinyhall'] { --scene-height: 95vw }
+  .shot-layer[data-art='justmybooks'] { --scene-height: 109vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='refilllight'] { --scene-height: 94vw }
+  .shot-layer[data-art='notdelivered'] { --scene-height: 123vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='latetrain'] { --scene-height: 91vw }
+  .shot-layer[data-art='slowwalker'] { --scene-height: 103vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='fourthlamp'] { --scene-height: 103vw }
+  .shot-layer[data-art='oncemore'] { --scene-height: 97vw }
+  .shot-layer[data-art='fallenleaf'] { --scene-height: 90vw }
+  .shot-layer[data-art='giveyourhand'] { --scene-height: 95vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='dontletmine'] { --scene-height: 105vw }
+  .shot-layer[data-art='trainshines'] { --scene-height: 104vw }
+  .shot-layer[data-art='trainleaves'] { --scene-height: 97vw }
+  .shot-layer[data-art='seventeenminutes'] { --scene-height: 105vw }
+  #stage .shot-layer[data-version='twounused'] { --scene-height: 88vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='camphortree'] { --scene-height: 89vw }
+  .shot-layer[data-art='tuitionfee'] { --scene-height: 107vw }
+  .shot-layer[data-art='returnsteps'] { --scene-height: 85vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='sevenaccident'] { --scene-height: 109vw }
+  .shot-layer[data-art='findapage'] { --scene-height: 104vw }
+  .shot-layer[data-art='plusbean'] { --scene-height: 111vw }
+  .shot-layer[data-art='oldkeys'] { --scene-height: 77vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='howmanyplaces'] { --scene-height: 107vw }
+  .shot-layer[data-art='hasntreplied'] { --scene-height: 101vw }
+  .shot-layer[data-art='switchclick'] { --scene-height: 76vw }
+  .shot-layer[data-art='latecalc'] { --scene-height: 71vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='fourfold'] { --scene-height: 74vw }
+  .shot-layer[data-art='handsonbirds'] { --scene-height: 95vw }
+  .shot-layer[data-art='sill'] { --scene-height: 76vw }
+  .shot-layer[data-art='yougraduated'] { --scene-height: 105vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='oneunder'] { --scene-height: 88vw }
+  .shot-layer[data-art='showittoyou'] { --scene-height: 109vw }
+  .shot-layer[data-art='foldlines'] { --scene-height: 85vw }
+  .shot-layer[data-art='totheshore'] { --scene-height: 106vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='returnduty'] { --scene-height: 95vw }
+  .shot-layer[data-art='oneextraday'] { --scene-height: 115vw }
+  .shot-layer[data-art='quickanswer'] { --scene-height: 113vw }
+  .shot-layer[data-art='waitedfor'] { --scene-height: 106vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='replytime'] { --scene-height: 86vw }
+  .shot-layer[data-art='speechgift'] { --scene-height: 101vw }
+  .shot-layer[data-art='whatdraft'] { --scene-height: 110vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='thirdhour'] { --scene-height: 93vw }
+  .shot-layer[data-art='drowsyarms'] { --scene-height: 113vw }
+  .shot-layer[data-art='onesmallchime'] { --scene-height: 117vw }
+  .shot-layer[data-art='ihaventtaught'] { --scene-height: 114vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='willcomeup'] { --scene-height: 114vw }
+  .shot-layer[data-art='straightback'] { --scene-height: 110vw }
+  .shot-layer[data-art='bothcold'] { --scene-height: 95vw }
+  .shot-layer[data-art='shadowofbirds'] { --scene-height: 114vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='whitemist'] { --scene-height: 71vw }
+  .shot-layer[data-art='firstcold'] { --scene-height: 105vw }
+  .shot-layer[data-art='stillcold'] { --scene-height: 105vw }
+  .shot-layer[data-art='sunthrough'] { --scene-height: 104vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='firstboat'] { --scene-height: 99vw }
+  .shot-layer[data-art='paleeyelash'] { --scene-height: 97vw }
+  .shot-layer[data-art='passinghome'] { --scene-height: 102vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='springonions'] { --scene-height: 104vw }
+  .shot-layer[data-art='stoprequest'] { --scene-height: 107vw }
+  .shot-layer[data-art='pastfour'] { --scene-height: 117vw }
+  .shot-layer[data-art='crumbornot'] { --scene-height: 90vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='smallbites'] { --scene-height: 112vw }
+  .shot-layer[data-art='emptyholes'] { --scene-height: 79vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='cabinet'] { --scene-height: 85vw }
+  .shot-layer[data-art='thewindhere'] { --scene-height: 101vw }
+  .shot-layer[data-art='potfroth'] { --scene-height: 103vw }
+  .shot-layer[data-art='toohigh'] { --scene-height: 90vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='holdingback'] { --scene-height: 94vw }
+  .shot-layer[data-art='oldcommuter'] { --scene-height: 93vw }
+  .shot-layer[data-art='onepaper'] { --scene-height: 93vw }
+  .shot-layer[data-art='doorbellrang'] { --scene-height: 106vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='whichline'] { --scene-height: 100vw }
+  .shot-layer[data-art='answerfirst'] { --scene-height: 93vw }
+  .shot-layer[data-art='othercity'] { --scene-height: 110vw }
+  .shot-layer[data-art='threedayslong'] { --scene-height: 108vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='tornmarks'] { --scene-height: 83vw }
+  .shot-layer[data-art='traininink'] { --scene-height: 82vw }
+  .shot-layer[data-art='takemethere'] { --scene-height: 110vw }
+  .shot-layer[data-art='laterlocal'] { --scene-height: 99vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='questionglass'] { --scene-height: 84vw }
+  .shot-layer[data-art='forwhom'] { --scene-height: 110vw }
+  .shot-layer[data-art='fingermist'] { --scene-height: 90vw }
+  .shot-layer[data-art='windowmist'] { --scene-height: 73vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='saltstop'] { --scene-height: 112vw }
+  .shot-layer[data-art='coathook'] { --scene-height: 113vw }
+  .shot-layer[data-art='barefloor'] { --scene-height: 75vw }
+  .shot-layer[data-art='justintime'] { --scene-height: 105vw }
+  .shot-layer[data-art='securely'] { --scene-height: 101vw }
+  .shot-layer[data-art='sevenriders'] { --scene-height: 120vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='packedbynight'] { --scene-height: 96vw }
+  .shot-layer[data-art='tooembarrassing'] { --scene-height: 98vw }
+  .shot-layer[data-art='incarryon'] { --scene-height: 93vw }
+  .shot-layer[data-art='indigoreport'] { --scene-height: 79vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='threeseconds'] { --scene-height: 102vw }
+  .shot-layer[data-art='cherrypicking'] { --scene-height: 107vw }
+  .shot-layer[data-art='equalchance'] { --scene-height: 104vw }
+  .shot-layer[data-art='hidethepraise'] { --scene-height: 93vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='twolists'] { --scene-height: 84vw }
+  .shot-layer[data-art='notatomorrow'] { --scene-height: 98vw }
+  .shot-layer[data-art='tenthinfog'] { --scene-height: 116vw }
+  .shot-layer[data-art='approved'] { --scene-height: 101vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='andtheninety'] { --scene-height: 89vw }
+  .shot-layer[data-art='allready'] { --scene-height: 96vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  #stage.playing[data-full='false'] .shot-layer[data-art='smile'] { --scene-height: 96vw }
+  .shot-layer[data-art='break'] { --scene-height: 96vw }
+  .shot-layer[data-art='nodelkey'] { --scene-height: 71vw }
+  .shot-layer[data-art='fornextwatch'] { --scene-height: 81vw }
+  .shot-layer[data-art='watchstation'] { --scene-height: 100vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='shifts'] { --scene-height: 83vw }
+  .shot-layer[data-art='whowill'] { --scene-height: 116vw }
+  .shot-layer[data-art='chairout'] { --scene-height: 101vw }
+  .shot-layer[data-art='polished'] { --scene-height: 127vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  #stage.playing[data-full='false'] .shot-layer[data-art='lab'] { --scene-height: 122vw }
+  .shot-layer[data-art='watchfile'] { --scene-height: 85vw }
+  .shot-layer[data-art='judgeonce'] { --scene-height: 117vw }
+  .shot-layer[data-art='questionone'] { --scene-height: 80vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='thefew'] { --scene-height: 70vw }
+  .shot-layer[data-art='nightbooth'] { --scene-height: 123vw }
+  .shot-layer[data-art='openedwide'] { --scene-height: 82vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='fivelong'] { --scene-height: 113vw }
+  .shot-layer[data-art='inthedip'] { --scene-height: 127vw }
+  .shot-layer[data-art='smallcall'] { --scene-height: 90vw }
+  .shot-layer[data-art='sixthtime'] { --scene-height: 115vw }
+  .shot-layer[data-art='readthelong'] { --scene-height: 117vw }
+  .shot-layer[data-art='dontcallhere'] { --scene-height: 118vw }
+  .shot-layer[data-art='calldirect'] { --scene-height: 110vw }
+  .shot-layer[data-art='justhere'] { --scene-height: 119vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  #stage.playing[data-full='false'] .shot-layer[data-version='firstwordshard'] { --scene-height: 80vw }
+  .shot-layer[data-art='lastsheet'] { --scene-height: 82vw }
+  .shot-layer[data-art='callagain'] { --scene-height: 121vw }
+  .shot-layer[data-art='besideme'] { --scene-height: 116vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='fourplaces'] { --scene-height: 94vw }
+}
+
+/* The crescent note is the question. Leave all seven symbols on screen.
+   The blue archive opens in the other direction, beside left-hand answers. */
+@media (min-aspect-ratio: 11/10) and (min-height: 536px) {
+  #stage.playing[data-full='false'][data-line='1.35'] .shot-layer[data-art='crescent']::before {
+    inset: -10%;
+    opacity: 0.55;
+  }
+  #stage.playing[data-full='false'][data-line='1.35'] .photo {
+    --sheet-width: min(75vw, 149dvh, calc(var(--reading-top, 62dvh) * 2.27));
+    margin-left: max(0px, calc(36vw - var(--sheet-width) / 2));
+    width: var(--sheet-width);
+    height: calc(var(--sheet-width) * .5625);
+    mask-image:
+      linear-gradient(90deg, transparent, black 7%, black 91%, transparent),
+      linear-gradient(black 77%, transparent);
+    mask-composite: intersect;
+  }
+  #stage.playing[data-full='false'][data-line='10.24'] .shot-layer[data-inset] .photo {
+    --sheet-width: min(74vw, calc(var(--panel-h) * 1.7778));
+    margin-right: max(0px, calc(36vw - var(--sheet-width) / 2));
+    width: var(--sheet-width);
+    height: calc(var(--sheet-width) * .5625);
+  }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='tape'] { --scene-height: 102vw }
+  #stage.playing[data-full='false'][data-line='15.63'] #backdrop .photo {
+    top: max(5dvh, calc(25% - 51.5vw));
+  }
+  #stage.playing[data-full='false'][data-line='10.24'] #backdrop .photo {
+    top: max(5dvh, calc(25% - 44vw));
+    height: min(42dvh, 88vw);
+  }
+}
+@media (min-aspect-ratio: 11/10) and (max-height: 535px) {
+  #stage.playing[data-full='false'][data-line='10.24'] .shot-layer[data-inset] .photo {
+    margin-right: min(10vw, 13dvh);
+  }
+  #stage.playing[data-full='false'][data-line='1.168'] .shot-layer[data-inset] .photo {
+    margin-right: min(3vw, 4dvh);
+  }
+}
+
+/* H shows the complete exposure with its ink. End cards keep their own layout. */
+#stage.playing[data-picture='true'] .shot-layer::before {
+  inset: -10%;
+  background-position: center;
+  opacity: 0.37;
+  filter: blur(32px);
+}
+#stage.playing[data-picture='true'] .photo {
+  object-fit: contain;
+  object-position: 50% 50% !important;
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='firstedition'] { --scene-height: 84vw }
+}
+/* The two arrangements on the table belong to the reader's bookmark. */
+@media (max-aspect-ratio:11/10) {
+  #stage.playing[data-full='false'] .shot-layer:is([data-version='wetpegs'],[data-version='downtheslope']) {
+    --scene-height:81vw;
+  }
+  #stage.playing[data-full='false'] .shot-layer[data-version='oneblock'] .photo {
+    height: min(53dvh, 90vw);
+    top: max(6dvh,calc(32dvh - 45vw));
+    mask-image: linear-gradient(transparent,black 8%,black 92%,transparent);
+  }
+  #stage.playing[data-full='false'] .shot-layer[data-version='oneblock'] .photo,
+  #stage.playing[data-full='false'] .shot-layer[data-version='unsaidmilk'] .photo {
+    object-position: 47% 75% !important;
+  }
+  .shot-layer[data-art='ticket'] { --scene-height: 104vw }
+  .shot-layer[data-art='snacks'] { --scene-height: 92vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='bottomstep'] { --scene-height: 113vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='foldedcoast'] { --scene-height: 56vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='houseplan'] { --scene-height: 56vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='seconddrawer'] { --scene-height: 84vw }
+  .shot-layer[data-art='notoneribbon'] { --scene-height: 116vw }
+  .shot-layer[data-art='wornregister'] { --scene-height: 69vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='snowbell'] { --scene-height: 74vw }
+  .shot-layer[data-art='mittentest'] { --scene-height: 109vw }
+  .shot-layer[data-art='unpaidkeeper'] { --scene-height: 96vw }
+  .shot-layer[data-art='silhouettes'] { --scene-height: 58vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='askthrice'] { --scene-height: 108vw }
+  .shot-layer[data-art='lastknot'] { --scene-height: 76vw }
+  .shot-layer[data-art='dontadvertise'] { --scene-height: 95vw }
+  .shot-layer[data-art='drawersopen'] { --scene-height: 80vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='onthelist'] { --scene-height: 114vw }
+  .shot-layer[data-art='thirdday'] { --scene-height: 86vw }
+  .shot-layer[data-art='askandwrite'] { --scene-height: 82vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='printstwo'] { --scene-height: 86vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='onecertain'] { --scene-height: 94vw }
+  .shot-layer[data-art='postalwhale'] { --scene-height: 80vw }
+  .shot-layer[data-art='windowlost'] { --scene-height: 71vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='riskydessert'] { --scene-height: 78vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='counterbell'] { --scene-height: 90vw }
+  .shot-layer[data-art='wrongwayround'] { --scene-height: 94vw }
+  .shot-layer[data-art='whalestamp'] { --scene-height: 72vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='mapofsleep'] { --scene-height: 60vw; --haze:.19 }
+  #stage.playing[data-full='false'] .shot-layer:is([data-art='mapofsleep'],[data-art='eclipsebox'],[data-art='numberwheel'],[data-art='twokept'],[data-art='twoseatsblue'],[data-art='fourhands'],[data-art='whowroteit'],[data-art='songwritertable'],[data-art='pocketbits'],[data-art='askthedragon'],[data-art='evenearlier'],[data-art='keeptheback'],[data-art='oneofthese'],[data-art='suncredit'],[data-art='bythesix'],[data-art='foldthepaper'],[data-art='littleproof'],[data-art='tastingpier'],[data-art='sleevesplease'],[data-art='heldthebox'],[data-art='parcelcloud'],[data-art='tinypromise'],[data-art='nowhearsthebell'],[data-art='stillnod'],[data-art='letinside'],[data-art='needleaneye'],[data-art='aquarterinch'],[data-art='pinkededges'],[data-art='tellitsweight'],[data-art='counttheloops'],[data-art='needlehush'],[data-art='snuffit'],[data-art='pointcard'],[data-art='boundround'],[data-art='fromthestalls'],[data-art='followtail'],[data-art='standlamp'],[data-art='foldagain'],[data-art='gentlyfour'],[data-art='stairpulley'],[data-art='chartstock'],[data-art='adrift'],[data-art='upperbell'],[data-art='betweenfloors'],[data-art='hitthestairs'],[data-art='altitudes'],[data-art='sleepscript'],[data-art='threetickets'],[data-art='finhigher'],[data-art='twentydraws'],[data-art='stillrunning'],[data-art='firstaudience'],[data-art='wholeplay'],[data-art='turnitround'],[data-art='shallsleep'],[data-art='intothestalls'],[data-art='readytoroll'],[data-art='onceuponher'],[data-art='roughcut'],[data-art='aftermypart'],[data-art='playcredits'],[data-art='whalewatches'],[data-art='firstnap'],[data-art='turnonce'],[data-art='afourthnight'],[data-art='aftersound'],[data-art='tinydirector'],[data-art='listenagain'],[data-art='foreword'],[data-art='threshold'],[data-art='madelittle'],[data-art='inonedrop'],[data-art='littlelamp'],[data-art='curtaindown'],[data-art='oldbench'],[data-art='ringonce'],[data-art='callonce'],[data-art='seatleft'],[data-art='touchofclay'],[data-art='joined'],[data-art='quietlens'],[data-art='betweenstars'],[data-art='unasked'],[data-art='keepthesefingers'],[data-art='tuitionfee'],[data-art='totheedge'],[data-art='tail'],[data-art='oneflick'],[data-art='ajar'],[data-art='comingin'],[data-art='sealplease'],[data-art='handoverseal'],[data-art='notcloseyet'],[data-art='lingerblue'],[data-art='tiptoe'],[data-art='bellcase'],[data-art='onehalf'],[data-art='goingbefore'],[data-art='beforesun'],[data-art='atseven'],[data-art='cominground'],[data-art='lowerabit'],[data-art='shop'],[data-art='loanthewing'],[data-art='meantosee'],[data-art='yesimhere'],[data-art='sayitonce'],[data-art='pourathread'],[data-art='coldfingertips'],[data-art='gatheredrain'],[data-art='alreadyseated'],[data-art='tinyplate'],[data-art='sleevecake'],[data-art='paperstar'],[data-art='silhouettes'],[data-art='threecopies'],[data-art='blankclaim'],[data-art='printstwo'],[data-art='stillblank'],[data-art='redtip'],[data-art='reflection'],[data-art='tworeaders'],[data-art='liftwhale'],[data-art='thankyouhere'],[data-art='eartosea'],[data-art='goldenhour'],[data-art='underthesaucer'],[data-art='readitproperly'],[data-art='brokenline'],[data-art='leftbythekettle'],[data-art='familiarhand'],[data-art='twostacks'],[data-art='present'],[data-art='hearname'],[data-art='honored'],[data-art='laughatlast'],[data-art='twopencils'],[data-art='aircup'],[data-art='seathermometer'],[data-art='forgetstheframe'],[data-art='cupflaw'],[data-art='justhalfthedesk'],[data-art='speedtable'],[data-art='teasafe'],[data-art='drawerfloor'],[data-art='oursbelow'],[data-art='bothcold'],[data-art='whitemist'],[data-art='warmagain'],[data-art='luggage'],[data-art='harbor'],[data-art='twokept'],[data-art='frontsign'],[data-art='pricetags'],[data-art='bytedrawer'],[data-art='halveit'],[data-art='summerchime'],[data-art='catchthebreeze'],[data-art='hearfootsteps'],[data-art='takewing'])[data-portrait] .photo {
+    height: min(78%, 177vw);
+    object-position: 50% 43%;
+  }
+  #stage.playing[data-full='false'] .shot-layer[data-art='hearfootsteps'][data-portrait='true'] .photo {
+    height: min(78%, calc(var(--reading-top, 64dvh) * 1.16));
+    object-position: 50% 11%;
+  }
+  #stage.playing[data-full='false'] .shot-layer[data-art='nextseven'][data-portrait] .photo {
+    height: min(77%, calc(var(--reading-top, 64dvh) * 1.16));
+    object-position: 50% 83%;
+    mask-image: linear-gradient(black 85%,transparent);
+  }
+  .shot-layer[data-art='fincheck'] { --scene-height: 97vw }
+  .shot-layer[data-art='turnaroundtime'] { --scene-height: 106vw }
+  .shot-layer[data-art='bluetimeroom'] { --scene-height: 83vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='redinwind'] { --scene-height: 79vw }
+  .shot-layer[data-art='nextseven'] { --scene-height: 84vw }
+  .shot-layer[data-art='standplease'] { --scene-height: 119vw }
+  .shot-layer[data-art='twoticketsplease'] { --scene-height: 95vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='lamplizard'] { --scene-height: 64vw }
+  .shot-layer[data-art='hidingwings'] { --scene-height: 75vw }
+  .shot-layer[data-art='theaterslides'] { --scene-height: 76vw }
+  .shot-layer[data-art='frontseats'] { --scene-height: 100vw }
+  .shot-layer[data-art='eclipsebox'] { --scene-height: 68vw }
+  .shot-layer[data-art='moonstrings'] { --scene-height: 93vw }
+  .shot-layer[data-art='backrow'] { --scene-height: 133vw }
+  .shot-layer[data-art='swallowsign'] { --scene-height: 84vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='cutthemoon'] { --scene-height: 107vw }
+  .shot-layer[data-art='notapearl'] { --scene-height: 120vw }
+  .shot-layer[data-art='moontwice'] { --scene-height: 94vw }
+  .shot-layer[data-art='finebread'] { --scene-height: 109vw }
+  .shot-layer[data-art='secondfrontrow'] { --scene-height: 88vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='trappedthread'] { --scene-height: 102vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='bunnyears'] { --scene-height: 108vw }
+  .shot-layer[data-art='cannotgetwet'] { --scene-height: 105vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='payagain'] { --scene-height: 91vw }
+  .shot-layer[data-art='underthesaucer'] { --scene-height: 86vw }
+  .shot-layer[data-art='readitproperly'] { --scene-height: 101vw }
+  .shot-layer[data-art='betweenwhales'] { --scene-height: 83vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='itsapresent'] { --scene-height: 85vw }
+  .shot-layer[data-art='edgescut'] { --scene-height: 79vw }
+  .shot-layer[data-art='foundachip'] { --scene-height: 89vw }
+  .shot-layer[data-art='numberwheel'] { --scene-height: 61vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='windrehearsal'] { --scene-height: 71vw }
+  .shot-layer[data-art='backwardsea'] { --scene-height: 105vw }
+  .shot-layer[data-art='walkingtower'] { --scene-height: 98vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='countingturns'] { --scene-height: 92vw }
+  .shot-layer[data-art='rollingyear'] { --scene-height: 85vw }
+  .shot-layer[data-art='noshowseat'] { --scene-height: 99vw }
+  .shot-layer[data-art='twoseatsblue'] { --scene-height: 64vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='lastrowquiet'] { --scene-height: 78vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='curtainplease'] { --scene-height: 103vw }
+  .shot-layer[data-art='twinlever'] { --scene-height: 76vw }
+  .shot-layer[data-art='notyetup'] { --scene-height: 93vw }
+  .shot-layer[data-art='bothuplevers'] { --scene-height: 78vw }
+  .shot-layer[data-art='lefton'] { --scene-height: 77vw }
+  .shot-layer[data-art='righton'] { --scene-height: 77vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='stationstage'] { --scene-height: 88vw }
+  .shot-layer[data-art='twoknobs'] { --scene-height: 81vw }
+  .shot-layer[data-art='willwait'] { --scene-height: 104vw }
+  .shot-layer[data-art='brightboat'] { --scene-height: 83vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='firstwordout'] { --scene-height: 97vw }
+  .shot-layer[data-art='tearoomterms'] { --scene-height: 87vw }
+  .shot-layer[data-art='fourhands'] { --scene-height: 68vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='turnmyear'] { --scene-height: 78vw }
+  .shot-layer[data-art='flotation'] { --scene-height: 78vw }
+  .shot-layer[data-art='askaboutlight'] { --scene-height: 108vw }
+  .shot-layer[data-art='mutedbottle'] { --scene-height: 84vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='pasttheedge'] { --scene-height: 109vw }
+  .shot-layer[data-art='cornreturn'] { --scene-height: 104vw }
+}
+
+/* Lights out. The theatre stays available in the clean view. */
+#stage.playing:is([data-line='5.449'],[data-line='5.450'],[data-line='5.451'])[data-full='false'] .shot-layer {
+ filter: brightness(.12) saturate(.62);
+}
+@media (prefers-reduced-motion:no-preference) {
+ #stage.playing:not(.static)[data-line='5.449'][data-full='false'] .shot-layer[data-art='twinlever'] {
+  animation: dark-curtain 1.02s ease-out;
+ }
+ #stage.playing:not(.static)[data-line='5.452'][data-full='false'] .shot-layer[data-art='turnmyear'] {
+  animation: see-again .74s ease-out;
+ }
+ @keyframes dark-curtain {from {filter:none}}
+ @keyframes see-again {from {filter:brightness(.12) saturate(.62)}}
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='payer'] { --scene-height: 91vw }
+  .shot-layer[data-art='tillthebrim'] { --scene-height: 88vw }
+  .shot-layer[data-art='summerchime'] { --scene-height: 72vw }
+  .shot-layer[data-art='songwritertable'] { --scene-height: 68vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='takewing'] { --scene-height: 83vw }
+  .shot-layer[data-art='cupisland'] { --scene-height: 94vw }
+  .shot-layer[data-art='pairedwaves'] { --scene-height: 75vw }
+  .shot-layer[data-art='sleepercar'] { --scene-height: 93vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='unspoilt'] { --scene-height: 97vw }
+  .shot-layer[data-art='treasurenight'] { --scene-height: 85vw }
+  .shot-layer[data-art='scorelesson'] { --scene-height: 104vw }
+  .shot-layer[data-art='twinears'] { --scene-height: 82vw }
+  .shot-layer[data-art='catchthebreeze'] { --scene-height: 75vw }
+  .shot-layer[data-art='whowroteit'] { --scene-height: 69vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='pencilblock'] { --scene-height: 91vw }
+  .shot-layer[data-art='cupsleeps'] { --scene-height: 75vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='inkcredits'] { --scene-height: 88vw }
+  .shot-layer[data-art='hearfootsteps'] { --scene-height: 75vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='onelabel'] { --scene-height: 112vw }
+  .shot-layer[data-art='pocketbits'] { --scene-height: 75vw }
+  .shot-layer[data-art='cuttingboard'] { --scene-height: 95vw }
+  .shot-layer[data-art='frontsign'] { --scene-height: 69vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='safetyscissors'] { --scene-height: 109vw }
+  .shot-layer[data-art='countthecuts'] { --scene-height: 111vw }
+  .shot-layer[data-art='pricetags'] { --scene-height: 66vw }
+  .shot-layer[data-art='halveit'] { --scene-height: 80vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='closescurtain'] { --scene-height: 109vw }
+  .shot-layer[data-art='mercyonthecut'] { --scene-height: 95vw }
+  .shot-layer[data-art='askthedragon'] { --scene-height: 69vw }
+  .shot-layer[data-art='keeptheback'] { --scene-height: 101vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='bytedrawer'] { --scene-height: 78vw }
+  .shot-layer[data-art='paperfare'] { --scene-height: 97vw }
+  .shot-layer[data-art='blindauction'] { --scene-height: 105vw }
+  .shot-layer[data-art='evenearlier'] { --scene-height: 109vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='slopeside'] { --scene-height: 86vw }
+  .shot-layer[data-art='goodmorningstar'] { --scene-height: 116vw }
+  .shot-layer[data-art='mentallycount'] { --scene-height: 102vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='salutethesun'] { --scene-height: 106vw }
+  .shot-layer[data-art='suncredit'] { --scene-height: 67vw }
+  .shot-layer[data-art='littleproof'] { --scene-height: 68vw }
+  .shot-layer[data-art='pleasecredit'] { --scene-height: 77vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='earlycustomers'] { --scene-height: 116vw }
+  .shot-layer[data-art='sleevesplease'] { --scene-height: 73vw }
+  #stage.playing[data-full='false'] .shot-layer[data-art='sleevesplease'][data-portrait='true'] .photo {
+    object-position: 50% 12%;
+    height: min(79%, 151vw);
+  }
+  .shot-layer[data-art='bythesix'] { --scene-height: 65vw }
+  .shot-layer[data-art='tastingpier'] { --scene-height: 89vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='foldthepaper'] { --scene-height: 67vw }
+  .shot-layer[data-art='waxpapers'] { --scene-height: 113vw }
+  .shot-layer[data-art='pieceby'] { --scene-height: 104vw }
+  .shot-layer[data-art='breakfastwork'] { --scene-height: 110vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='photoharbor'] { --scene-height: 108vw }
+  .shot-layer[data-art='oneofthese'] { --scene-height: 81vw }
+  .shot-layer[data-art='thistimefive'] { --scene-height: 123vw }
+  .shot-layer[data-art='parcelcloud'] { --scene-height: 93vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='heldthebox'] { --scene-height: 65vw }
+  .shot-layer[data-art='awakealready'] { --scene-height: 113vw }
+  .shot-layer[data-art='parcelquestion'] { --scene-height: 89vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='tellitsweight'] { --scene-height: 100vw }
+  .shot-layer[data-art='counttheloops'] { --scene-height: 102vw }
+  .shot-layer[data-art='needlehush'] { --scene-height: 115vw }
+  .shot-layer[data-art='needleaneye'] { --scene-height: 133vw }
+  .shot-layer[data-art='tinypromise'] { --scene-height: 91vw }
+  .shot-layer[data-art='aquarterinch'] { --scene-height: 77vw }
+  .shot-layer[data-art='pinkededges'] { --scene-height: 81vw }
+  .shot-layer[data-art='fingerbell'] { --scene-height: 112vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='oldbench'] { --scene-height: 121vw }
+  .shot-layer[data-art='offcentre'] { --scene-height: 122vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='nowhearsthebell'] { --scene-height: 119vw }
+  .shot-layer[data-art='callonce'] { --scene-height: 100vw }
+  .shot-layer[data-art='stillnod'] { --scene-height: 117vw }
+  .shot-layer[data-art='sewon'] { --scene-height: 126vw }
+  .shot-layer[data-art='readingknots'] { --scene-height: 133vw }
+  .shot-layer[data-art='throughitsmiddle'] { --scene-height: 131vw }
+  .shot-layer[data-art='tryonagain'] { --scene-height: 97vw }
+  .shot-layer[data-art='leftbehind'] { --scene-height: 143vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='letinside'] { --scene-height: 124vw }
+  .shot-layer[data-art='ringonce'] { --scene-height: 105vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='bitsy'] { --scene-height: 132vw }
+  .shot-layer[data-art='starlamp'] { --scene-height: 108vw }
+  .shot-layer[data-art='snuffit'] { --scene-height: 101vw }
+  .shot-layer[data-art='wanderbeam'] { --scene-height: 124vw }
+  .shot-layer[data-art='standlamp'] { --scene-height: 74vw }
+  .shot-layer[data-art='flightstage'] { --scene-height: 71vw }
+  .shot-layer[data-art='singlegear'] { --scene-height: 121vw }
+  .shot-layer[data-art='pointcard'] { --scene-height: 75vw }
+  .shot-layer[data-art='boundround'] { --scene-height: 128vw }
+  .shot-layer[data-art='ledgerask'] { --scene-height: 133vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='roundwire'] { --scene-height: 104vw }
+  .shot-layer[data-art='holdtheloop'] { --scene-height: 102vw }
+  .shot-layer[data-art='stringtight'] { --scene-height: 118vw }
+  .shot-layer[data-art='smallchange'] { --scene-height: 127vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='fromthestalls'] { --scene-height: 135vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='soulside'] { --scene-height: 122vw }
+  .shot-layer[data-art='verynearly'] { --scene-height: 133vw }
+  .shot-layer[data-art='foldagain'] { --scene-height: 104vw }
+  .shot-layer[data-art='shadowpalms'] { --scene-height: 79vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='followtail'] { --scene-height: 88vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='onwhichfloor'] { --scene-height: 119vw }
+  .shot-layer[data-art='staircargo'] { --scene-height: 77vw }
+  .shot-layer[data-art='onealong'] { --scene-height: 96vw }
+  .shot-layer[data-art='stairpulley'] { --scene-height: 117vw }
+  .shot-layer[data-art='twistthecord'] { --scene-height: 91vw }
+  .shot-layer[data-art='chartstock'] { --scene-height: 79vw }
+  .shot-layer[data-art='gentlyfour'] { --scene-height: 101vw }
+  .shot-layer[data-art='underdesk'] { --scene-height: 128vw }
+  .shot-layer[data-art='secondturn'] { --scene-height: 126vw }
+  .shot-layer[data-art='heapsortmail'] { --scene-height: 99vw }
+  .shot-layer[data-art='aboverail'] { --scene-height: 106vw }
+  .shot-layer[data-art='betweenfloors'] { --scene-height: 110vw }
+  .shot-layer[data-art='upperbell'] { --scene-height: 84vw }
+  .shot-layer[data-art='sentfruit'] { --scene-height: 115vw }
+  .shot-layer[data-art='adrift'] { --scene-height: 128vw }
+  .shot-layer[data-art='orbitslip'] { --scene-height: 110vw }
+  .shot-layer[data-art='persimmon'] { --scene-height: 114vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='downnumbers'] { --scene-height: 93vw }
+  .shot-layer[data-art='floatingpeel'] { --scene-height: 104vw }
+  .shot-layer[data-art='fivepieces'] { --scene-height: 111vw }
+  .shot-layer[data-art='hitthestairs'] { --scene-height: 129vw }
+  .shot-layer[data-art='midlanding'] { --scene-height: 123vw }
+  .shot-layer[data-art='altitudes'] { --scene-height: 104vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='sleepscript'] { --scene-height: 90vw }
+  .shot-layer[data-art='threetickets'] { --scene-height: 65vw }
+  .shot-layer[data-art='twentydraws'] { --scene-height: 73vw }
+  .shot-layer[data-art='countitoff'] { --scene-height: 131vw }
+  .shot-layer[data-art='pupilscale'] { --scene-height: 83vw }
+  .shot-layer[data-art='finhigher'] { --scene-height: 97vw }
+  .shot-layer[data-art='counteroffer'] { --scene-height: 108vw }
+  .shot-layer[data-art='readytoroll'] { --scene-height: 77vw }
+  .shot-layer[data-art='tinydirector'] { --scene-height: 108vw }
+  .shot-layer[data-art='littlelamp'] { --scene-height: 88vw }
+  .shot-layer[data-art='firstnap'] { --scene-height: 66vw }
+  .shot-layer[data-art='curtaindown'] { --scene-height: 115vw }
+  .shot-layer[data-art='shallsleep'] { --scene-height: 86vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='turnonce'] { --scene-height: 66vw }
+  .shot-layer[data-art='afourthnight'] { --scene-height: 66vw }
+  .shot-layer[data-art='wholeplay'] { --scene-height: 96vw }
+  .shot-layer[data-art='playcredits'] { --scene-height: 72vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='aftersound'] { --scene-height: 72vw }
+  .shot-layer[data-art='warmreply'] { --scene-height: 119vw }
+  .shot-layer[data-art='foreword'] { --scene-height: 91vw }
+  .shot-layer[data-art='stillrunning'] { --scene-height: 118vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='aftermypart'] { --scene-height: 116vw }
+  .shot-layer[data-art='whalewatches'] { --scene-height: 68vw }
+  .shot-layer[data-art='reflectionseat'] { --scene-height: 91vw }
+  .shot-layer[data-art='turnitround'] { --scene-height: 98vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='firstaudience'] { --scene-height: 95vw }
+  .shot-layer[data-art='sentbysea'] { --scene-height: 113vw }
+  .shot-layer[data-art='lastclip'] { --scene-height: 109vw }
+  .shot-layer[data-art='ifeveragain'] { --scene-height: 107vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='onceuponher'] { --scene-height: 104vw }
+  .shot-layer[data-art='intothestalls'] { --scene-height: 96vw }
+  .shot-layer[data-art='listenagain'] { --scene-height: 107vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='roughcut'] { --scene-height: 112vw }
+}
+
+/* Both columns must be readable, even on a long phone. */
+@media (max-aspect-ratio:3/5) {
+  #stage.playing[data-full='false'] .shot-layer:is([data-art='twentydraws'],[data-art='playcredits'],[data-art='threetickets'])[data-portrait] .photo {
+    height: min(78%, 150vw);
+  }
+}
+
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='threshold'] { --scene-height: 78vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='madelittle'] { --scene-height: 104vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='seatleft'] { --scene-height: 96vw }
+  .shot-layer[data-art='keepthesefingers'] { --scene-height: 95vw }
+  .shot-layer[data-art='inonedrop'] { --scene-height: 116vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='touchofclay'] { --scene-height: 75vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='comingin'] { --scene-height: 94vw }
+  .shot-layer[data-art='totheedge'] { --scene-height: 79vw }
+  .shot-layer[data-art='oneflick'] { --scene-height: 85vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='pencap'] { --scene-height: 74vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='betweenstars'] { --scene-height: 91vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='quietlens'] { --scene-height: 95vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='breadmoonpiece'] { --scene-height: 86vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='soillabel'] { --scene-height: 99vw }
+}
+
+/* A study page has to end above the entrance to the experiment. The
+   second button after a successful attempt takes another line in portrait. */
+#stage.playing[data-full='false']:has(.decision[data-kind='lab']) .shot-layer[data-inset] {
+  --sheet-top: max(1px, calc(var(--panel-top, 52dvh) - 5px));
+}
+@media (max-aspect-ratio: 11/10) {
+  #stage.playing[data-full='false']:has(.decision[data-kind='lab']) .shot-layer[data-inset] .photo {
+    --paper-height: min(var(--scene-height, 100vw), calc(var(--sheet-top) / var(--visible)));
+    height: min(79%, var(--paper-height));
+    top: max(0px, min(calc(36% - var(--paper-height) * .5), calc(var(--sheet-top) - var(--paper-height) * var(--visible))));
+  }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='postfromsea'] { --scene-height: 91vw }
+  .shot-layer[data-art='sealplease'] { --scene-height: 103vw }
+  .shot-layer[data-art='loosetape'] { --scene-height: 76vw }
+  .shot-layer[data-art='handoverseal'] { --scene-height: 101vw }
+  .shot-layer[data-art='carefulwet'] { --scene-height: 117vw }
+  .shot-layer[data-art='gladtable'] { --scene-height: 95vw }
+  .shot-layer[data-art='notcloseyet'] { --scene-height: 91vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='waitingstamp'] { --scene-height: 90vw }
+  .shot-layer[data-art='stillthere'] { --scene-height: 95vw }
+  .shot-layer[data-art='lingerblue'] { --scene-height: 106vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='bellcase'] { --scene-height: 82vw }
+  .shot-layer[data-art='onehalf'] { --scene-height: 66vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer:is([data-art='goingbefore'],[data-art='harbor']) { --scene-height: 63vw }
+  .shot-layer[data-art='luggage'] { --scene-height: 93vw }
+  .shot-layer:is([data-art='beckon'],[data-art='platform']) { --scene-height: 108vw }
+  .shot-layer[data-art='answered'] { --scene-height: 129vw }
+  #stage.playing[data-full='false'] .shot-layer[data-art='luggage'][data-portrait] .photo {
+    top: clamp(0px, 154px - 32vw, 52px);
+    object-position: 50% 0%;
+    mask-image: linear-gradient(transparent, black 3%, black 83%, transparent);
+  }
+  .shot-layer[data-art='beforesun'] { --scene-height: 107vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  #stage.playing[data-full='false'] .shot-layer:is([data-version='oneblue'],[data-version='sidepath']) .photo {
+    object-position: 36% 44% !important;
+  }
+  #stage.playing[data-full='false'] .shot-layer[data-version='threebanyan'] .photo {
+    object-position: 85% 44% !important;
+  }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='onebeat'] { --scene-height: 115vw }
+  .shot-layer[data-art='newcup'] { --scene-height: 113vw }
+  .shot-layer[data-art='cominground'] { --scene-height: 113vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='lastsip'] { --scene-height: 117vw }
+  .shot-layer[data-art='atseven'] { --scene-height: 117vw }
+  .shot-layer[data-art='lowerabit'] { --scene-height: 89vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='handdetail'] { --scene-height: 99vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='standin'] { --scene-height: 106vw }
+  .shot-layer[data-art='loanthewing'] { --scene-height: 88vw }
+  .shot-layer[data-art='egretpad'] { --scene-height: 81vw }
+  .shot-layer[data-art='yesimhere'] { --scene-height: 132vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='bythekey'] { --scene-height: 89vw }
+  .shot-layer[data-art='meantosee'] { --scene-height: 86vw }
+  .shot-layer[data-art='sayitonce'] { --scene-height: 120vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='pourathread'] { --scene-height: 87vw }
+  .shot-layer[data-art='coldfingertips'] { --scene-height: 92vw }
+  .shot-layer[data-art='lightedbowl'] { --scene-height: 113vw }
+  .shot-layer[data-art='gatheredrain'] { --scene-height: 83vw }
+  .shot-layer[data-art='alreadyseated'] { --scene-height: 105vw }
+  .shot-layer[data-art='pocketfold'] { --scene-height: 88vw; --haze: .13 }
+  .shot-layer[data-art='branchreply'] { --scene-height: 117vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='tinyplate'] { --scene-height: 91vw }
+  .shot-layer[data-art='redtoner'] { --scene-height: 113vw }
+  .shot-layer[data-art='stillblank'] { --scene-height: 81vw }
+  .shot-layer[data-art='lastfold'] { --scene-height: 89vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='sleevecake'] { --scene-height: 103vw }
+  .shot-layer[data-art='drawatray'] { --scene-height: 151vw; --haze: .21 }
+  .shot-layer[data-art='threecopies'] { --scene-height: 78vw }
+  .shot-layer[data-art='blankclaim'] { --scene-height: 85vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='thankyouhere'] { --scene-height: 96vw }
+  .shot-layer[data-art='eartosea'] { --scene-height: 94vw }
+  .shot-layer[data-art='tworeaders'] { --scene-height: 72vw }
+  .shot-layer[data-art='liftwhale'] { --scene-height: 99vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='brokenline'] { --scene-height: 64vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='leftbythekettle'] { --scene-height: 61vw }
+  .shot-layer[data-art='familiarhand'] { --scene-height: 67vw }
+  .shot-layer[data-art='twostacks'] { --scene-height: 67vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='forgetstheframe'] { --scene-height: 106vw }
+  .shot-layer[data-art='teasafe'] { --scene-height: 64vw }
+  .shot-layer[data-art='speedtable'] { --scene-height: 80vw }
+  .shot-layer[data-art='justhalfthedesk'] { --scene-height: 102vw }
+  .shot-layer[data-art='mypair'] { --scene-height: 74vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='brushedtwice'] { --scene-height: 86vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='drawerfloor'] { --scene-height: 71vw }
+  .shot-layer[data-art='oursbelow'] { --scene-height: 87vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='warmagain'] { --scene-height: 71vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='nightrind'] { --scene-height: 133vw }
+}
+
+/* The tip slides along the floorboards. Crop empty door above it
+   when a large caption would hide the lower edge on a short screen. */
+@media (min-aspect-ratio: 11/10) {
+  #stage.playing[data-full='false'] .shot-layer:is([data-art='totheedge'], [data-art='tail']) .photo {
+    height: min(100%, calc(var(--reading-top, 63dvh) + 12dvh));
+  }
+}
+
+/* Keep the same stretch of floor in frame on a portrait tablet, too. */
+@media (3/5 < aspect-ratio <= 11/10) {
+  .shot-layer:is([data-art='tail'], [data-art='oneflick']) { --scene-height: 79vw }
+}
+@media (max-aspect-ratio: 11/10) {
+  .shot-layer[data-art='twokept'] { --scene-height: 67vw }
+}

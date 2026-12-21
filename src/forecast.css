@@ -1,0 +1,169 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.first-slate {
+  position: absolute;
+  top: max(53px, 10dvh);
+  bottom: calc(100% - var(--reading-top, 64dvh) + 1dvh);
+  left: 7vw;
+  right: 9vw;
+  container-type: size;
+  display: grid;
+  place-content: center;
+}
+.blackboard {
+  display: grid;
+  gap: 0.45em;
+  justify-items: center;
+  text-align: center;
+  color: #f9faf2;
+  text-shadow: 0 0.03em 0.11em #23344c;
+  font:
+    400 min(9.4cqw, 13.4cqh, 65px)/1.22 Ume,
+    var(--serif);
+}
+.tomorrow {
+  display: flex;
+  align-items: center;
+  gap: 0.36em;
+  margin-bottom: 0.1em;
+}
+.blackboard button,
+.tomorrow b {
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  min-width: max(1.66em, 34px);
+  min-height: max(1.66em, 34px);
+  border: 1px dashed #cfe5ea94;
+  border-radius: 0.18em;
+  font: inherit;
+}
+.blackboard b,
+.blackboard button[aria-pressed='true'] {
+  color: #fdd78e;
+  border-color: #fdd78e;
+  border-style: solid;
+}
+.blackboard button:is(:hover, :focus-visible):enabled {
+  background: #fff3cb25;
+}
+.first-slate .blackboard table {
+  line-height: 1.34;
+}
+.first-slate :is(td, th) {
+  padding: 0.04em 0.76em;
+  border-color: #a9c9d780;
+}
+.first-slate [data-lit='true'] {
+  color: #ffda92;
+  background: #e0ad6121;
+}
+.double-row {
+  font-size: min(6.8cqw, 15cqh, 56px);
+}
+.tracks {
+  display: grid;
+  grid-template-columns: auto repeat(6, 1fr);
+  gap: min(0.21em, 0.65vw);
+  align-items: center;
+}
+.tracks span:first-child,
+.tracks span:nth-child(8) {
+  margin-right: 0.44em;
+  color: #b9d8e6;
+}
+.tracks span {
+  padding: 0.2em 0;
+}
+.example-prefix {
+  color: #dce8ec;
+  margin-bottom: 0.45em;
+}
+.tracks button:disabled {
+  border-color: transparent;
+  pointer-events: none;
+}
+@media (max-height: 420px) {
+  .first-slate {
+    top: 47px;
+  }
+  .blackboard {
+    gap: 0.24em;
+  }
+  .example-prefix {
+    margin-bottom: 0;
+  }
+}
+.chalk-lines {
+  width: min(82cqw, 104cqh);
+  opacity: 0.77;
+  stroke-width: 1.6;
+  stroke-dasharray: 324;
+  animation: draw-first 1.05s ease;
+}
+@keyframes draw-first {
+  from {
+    stroke-dashoffset: 324;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+/* Put the note on a separate plane below the lecturer's eyes when the
+   widescreen picture is taller than the playing field. */
+@media (max-aspect-ratio: 11/10) {
+  #stage.playing[data-full='false']:not(:has(.decision)) .shot-layer[data-art='slide'] .photo {
+    top: max(1dvh, calc(var(--reading-top, 65dvh) * 0.27 - 34vw));
+    object-position: 74% 33% !important;
+    height: min(79vw, calc(var(--reading-top, 65dvh) * 0.81));
+    mask-image: linear-gradient(transparent, #000 10%, #000 64%, transparent);
+  }
+  #stage .insert[data-prop='log'] .paper-note {
+    width: max-content;
+    padding: 0.55em 1.15em;
+    font-size: min(4.6vw, calc(var(--reading-top, 65dvh) * 0.047));
+    top: calc(var(--reading-top, 65dvh) * 0.965);
+    left: 50%;
+    transform: translate(-50%, -100%) rotate(-1.3deg);
+  }
+  #stage .insert[data-prop='log'] .slide {
+    width: min(61vw, calc(var(--reading-top, 65dvh) * 0.49));
+  }
+  .game-content:has(.decision) .insert[data-prop='log'] {
+    display: none;
+  }
+}
+.crt-parabola {
+  width: min(100%, 14em);
+  display: block;
+}
+.crt-parabola path {
+  stroke: currentColor;
+  fill: none;
+}
+.crt-parabola text {
+  fill: currentColor;
+  text-anchor: middle;
+  font: 18px monospace;
+}
+#stage[data-line='3.174'] .shot-layer[data-art='register'] {
+  --panel-h: min(var(--panel-max), calc(var(--panel-top, 50dvh) / 0.733));
+}
+@media (max-aspect-ratio: 11/10) {
+  #stage.playing[data-full='false'][data-line='3.174'] .shot-layer[data-art='register'] .photo {
+    height: min(95vw, calc((var(--panel-top, 50dvh) - 30px) / 0.77));
+    top: max(26px, calc(var(--panel-top, 50dvh) * 0.46 - 42vw));
+  }
+  .shot-layer[data-art='midnight'] {
+    --scene-height: 137vw;
+  }
+}
+.game-content:has(.decision) .insert[data-prop='parabola'] {
+  display: block;
+}
+.game-content:has(.decision) .insert[data-prop='parabola'] .crt {
+  top: min(calc(48dvh - var(--fit) * 0.0895), calc(var(--panel-top, 53dvh) - 14.5dvh));
+  gap: 0.25em;
+}
+.game-content:has(.decision) .insert[data-prop='parabola'] .crt-parabola {
+  width: min(100%, 33dvh);
+}

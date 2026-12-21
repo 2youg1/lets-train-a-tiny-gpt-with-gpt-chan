@@ -1,0 +1,51 @@
+# Dependencies, generated builds and distributable archives
+node_modules/
+dist/
+/release/
+*.tsbuildinfo
+.vite/
+.cache/
+__pycache__/
+*.py[cod]
+.venv/
+
+# Machine-specific settings and credentials
+.env
+.env.*
+!.env.example
+.envrc
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+.local/
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+*.log
+
+# Local playthroughs, test recordings and exported saves
+/pace-report/
+test-results/
+playwright-report/
+blob-report/
+coverage/
+/screenshots/
+/captures/
+[Rr]aintrain-*.json
+/raintrain.py
+
+# Development notes, source images and scratch space
+/docs/review/
+/generated_images/
+/scratch/
+/.tmp/
+*.tmp
+*.bak
+*.orig
+*.bundle
+/Raintrain*.html
+/Raintrain*.zip

@@ -1,0 +1,341 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.little-play {
+  overflow: hidden;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent),
+    linear-gradient(#000 84%, transparent);
+  mask-composite: intersect;
+}
+.little-play .light-troupe {
+  filter: drop-shadow(1px 4px 1.7px rgb(68 11 42 / 0.34));
+}
+.little-play .whale-part,
+.little-play .wind-walk,
+.little-play .last-four {
+  filter: drop-shadow(1px 5px 2px rgb(75 13 43 / 0.29));
+}
+.seat-show {
+  overflow: hidden;
+  border-radius: 3.5%;
+  filter: drop-shadow(0 0 0.03em #cc8e713d);
+}
+.nap-sign,
+.nap-credits {
+  overflow: visible;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #stage:not(.static),
+  .film-motion {
+    .nap-sign[data-beat='80'] .empty-line {
+      transform-origin: 718px 0;
+      animation: wh-line 1.75s ease-out both;
+    }
+    .seat-show.red-curtain {
+      animation: wh-light-on 0.72s ease-out both;
+    }
+    .nap-sign .cross-sign {
+      animation: wh-under 2.34s cubic-bezier(0.32, 0.12, 0.22, 0.99) both;
+      filter: drop-shadow(1px 3px 1px #31052099);
+    }
+    .seat-show .across-screen {
+      animation: wh-crossing 2.44s cubic-bezier(0.3, 0.12, 0.13, 0.99) both;
+    }
+    .little-play,
+    .seat-show {
+      .whale-float {
+        animation: wh-float 4.34s ease-in-out 2;
+      }
+      .bell-dance {
+        animation: wh-bell 1.47s ease-out 0.12s 2;
+      }
+    }
+    .little-play {
+      &[data-beat='84'] .whale-part {
+        animation: wh-arrive 1.18s ease-out both;
+      }
+      .first-flurry ellipse {
+        animation: wh-flurry 4.7s var(--delay, 0s) linear 3;
+      }
+      &[data-beat='101'] .whale-float {
+        animation: wh-nod 1.8s ease-in-out;
+      }
+      .spring-leaf {
+        animation: wh-fall 1.48s 0.08s ease-in-out backwards;
+      }
+      .sugar-cube {
+        animation: wh-fall 0.57s 0.12s ease-out backwards;
+      }
+      &[data-beat='109'] .wind-walk {
+        animation: wh-walk 1.82s ease-in-out both;
+      }
+      &[data-beat='111'] {
+        .vane-once {
+          animation: wh-wind 2.68s 0.22s cubic-bezier(0.44, 0.04, 0.42, 0.99) both;
+        }
+        .high-breaker {
+          animation: wh-swell 1.6s 0.55s ease-in-out both;
+        }
+      }
+      &[data-beat='117'] .sun-drop {
+        animation: wh-sinking 1.9s ease-in both;
+      }
+      &[data-beat='119'] .whale-float {
+        animation: wh-nod 1.35s ease-in-out;
+      }
+      .wave-pass {
+        animation: wh-run 1.66s ease-out both;
+      }
+      .surge {
+        animation: wh-run 1.29s 0.35s ease-out both;
+      }
+      .last-card {
+        animation: wh-hang 0.69s cubic-bezier(0.3, 0, 0.37, 1) both;
+      }
+      &[data-beat='135'] .sun-drop {
+        animation: wh-plunge 1.31s cubic-bezier(0.4, 0.07, 0.53, 0.94) both;
+      }
+      &[data-beat='140'] .eiderdown {
+        animation: wh-quilt 1.31s ease-in-out both;
+      }
+      .peek-fin {
+        animation: wh-tip 0.81s 0.18s cubic-bezier(0.3, 0.12, 0.24, 1) both;
+      }
+      .sea-hem {
+        animation: wh-murmur 4.58s ease 2;
+      }
+    }
+  }
+}
+@keyframes wh-line {
+  0% {
+    transform: rotate(-25deg);
+  }
+  25% {
+    transform: rotate(16deg);
+  }
+  49% {
+    transform: rotate(-12deg);
+  }
+  74% {
+    transform: rotate(7deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes wh-float {
+  50% {
+    transform: translateY(-9px) rotate(2deg);
+  }
+}
+@keyframes wh-bell {
+  0% {
+    transform: rotate(-13deg);
+  }
+  29% {
+    transform: rotate(17deg);
+  }
+  55% {
+    transform: rotate(-10deg);
+  }
+  78% {
+    transform: rotate(5deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes wh-arrive {
+  0% {
+    translate: 600px 28px;
+  }
+  50% {
+    translate: 192px -45px;
+  }
+  80% {
+    translate: 24px 9px;
+  }
+}
+@keyframes wh-flurry {
+  0% {
+    translate: -12px -96px;
+    opacity: 0;
+  }
+  21% {
+    opacity: 1;
+  }
+  69% {
+    opacity: 0.96;
+  }
+  100% {
+    translate: 35px 111px;
+    opacity: 0;
+  }
+}
+@keyframes wh-nod {
+  0% {
+    rotate: 12deg;
+  }
+  46% {
+    rotate: -11deg;
+    translate: 0 8px;
+  }
+  68% {
+    rotate: 3deg;
+  }
+}
+@keyframes wh-fall {
+  0% {
+    translate: 71px -239px;
+    opacity: 0;
+  }
+  25% {
+    translate: 12px -120px;
+    opacity: 1;
+  }
+  61% {
+    translate: -24px -46px;
+  }
+  92% {
+    translate: 2px 6px;
+  }
+}
+@keyframes wh-walk {
+  0% {
+    translate: -370px 18px;
+  }
+  21% {
+    translate: -283px -31px;
+  }
+  42% {
+    translate: -197px 0;
+  }
+  58% {
+    translate: -111px -23px;
+  }
+  76% {
+    translate: -66px 0;
+  }
+  90% {
+    translate: -24px -11px;
+  }
+}
+@keyframes wh-wind {
+  0% {
+    transform: rotate(-360deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+@keyframes wh-swell {
+  from {
+    translate: 27px 173px;
+  }
+  70% {
+    translate: 6px -22px;
+  }
+}
+@keyframes wh-sinking {
+  from {
+    translate: -12px -108px;
+  }
+}
+@keyframes wh-run {
+  0% {
+    translate: 531px 92px;
+  }
+  66% {
+    translate: 95px -52px;
+  }
+}
+@keyframes wh-hang {
+  0% {
+    translate: 0 -312px;
+  }
+  56% {
+    translate: 0 19px;
+  }
+  78% {
+    translate: 0 -9px;
+  }
+}
+@keyframes wh-plunge {
+  0% {
+    translate: 20px -160px;
+  }
+  33% {
+    translate: 0 80px;
+  }
+  62% {
+    translate: -2px -20px;
+  }
+  86% {
+    translate: 0 6px;
+  }
+}
+@keyframes wh-quilt {
+  0% {
+    translate: 15px 196px;
+  }
+  65% {
+    translate: -28px -29px;
+  }
+}
+@keyframes wh-tip {
+  0% {
+    translate: 0 195px;
+  }
+  70% {
+    translate: 0 -13px;
+  }
+}
+@keyframes wh-murmur {
+  50% {
+    translate: -17px -9px;
+  }
+}
+@keyframes wh-light-on {
+  from {
+    opacity: 0;
+    transform: scaleY(0.05);
+  }
+  40% {
+    opacity: 0.98;
+    transform: scaleY(0.12);
+    filter: brightness(1.6);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+@keyframes wh-under {
+  0% {
+    opacity: 0;
+    translate: 402px 11px;
+  }
+  18% {
+    opacity: 1;
+  }
+  35% {
+    translate: 252px 12px;
+  }
+  70% {
+    translate: 86px -4px;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+@keyframes wh-crossing {
+  0% {
+    translate: 536px -3px;
+  }
+  35% {
+    translate: 233px 14px;
+  }
+  70% {
+    translate: 99px -6px;
+  }
+}

@@ -1,0 +1,45 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.preserve-name[data-ink='impression'] {
+  mix-blend-mode: multiply;
+}
+.preserve-name[data-ink='impression'] > span {
+  width: 1em;
+  transform: translate(-50%, -50%);
+  letter-spacing: 0;
+}
+.preserve-name[data-ink='impression'] svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  font-family: Ume, var(--serif);
+}
+.preserve-name[data-ink='impression'] [data-flower] {
+  opacity: 0.87;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #stage.playing:not(.static)[data-line='14.215'] [data-flower] {
+    transform-origin: center;
+    animation: fall-seal 0.59s ease-out both;
+  }
+}
+@keyframes fall-seal {
+  0%,
+  12% {
+    opacity: 0;
+  }
+  13% {
+    opacity: 0.94;
+    transform: scale(0.944) translateY(0.012em);
+    filter: blur(0.012em);
+  }
+  23% {
+    opacity: 1;
+    transform: scale(1.01);
+    filter: blur(0.003em);
+  }
+  100% {
+    opacity: 0.87;
+    transform: none;
+    filter: none;
+  }
+}

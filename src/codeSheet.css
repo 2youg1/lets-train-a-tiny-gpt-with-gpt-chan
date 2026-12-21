@@ -1,0 +1,147 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+section.code-sheet {
+  width: 100%;
+  min-width: 0;
+  font-size: 14px;
+  color: #e3f4ff;
+  letter-spacing: normal;
+}
+.code-sheet .code-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  letter-spacing: normal;
+}
+section.code-sheet .code-tools button {
+  background: #112b46;
+  color: #e2efff;
+  border: 1px solid #8aaacd65;
+  border-radius: 6px;
+  min-height: 36px;
+  font: inherit;
+  font-size: 13px;
+  padding: 0.35em 0.88em;
+  letter-spacing: normal;
+}
+section.code-sheet .code-tools button[aria-pressed='true'] {
+  color: #a0ebf0;
+  border-color: #72c5d48c;
+}
+section.code-sheet .code-tools button:hover {
+  color: #fff;
+  border-color: #98ecff;
+}
+section.code-sheet .code-guide {
+  font-size: 13px;
+  margin: 0.6em 0;
+  line-height: 1.65;
+  color: #afc6dc;
+}
+section.code-sheet pre {
+  margin: 0;
+  overflow: auto;
+  max-height: none;
+  scrollbar-color: #83afcd96 transparent;
+  white-space: pre;
+  line-height: 1.7;
+  font-size: 14px;
+  font-family: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  tab-size: 4;
+}
+section.code-sheet pre code {
+  display: block;
+  min-width: 100%;
+  font: inherit;
+  overflow-wrap: normal;
+  white-space: inherit;
+}
+.code-sheet .py-row {
+  --hang: calc(var(--indent, 0ch) + 2ch);
+  display: inline-block;
+  box-sizing: border-box;
+  position: relative;
+  padding-inline-start: var(--gutter);
+  min-width: 100%;
+  min-height: 1.7em;
+  vertical-align: top;
+  border-left: 1px solid transparent;
+}
+.code-sheet .py-row:before {
+  content: attr(data-line);
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: #89a5c2;
+  border-right: 1px solid #6c95c641;
+  padding-right: 0.5ch;
+  width: calc(var(--gutter) - 0.7ch);
+  white-space: nowrap;
+  text-align: right;
+  text-indent: 0;
+  height: 100%;
+  user-select: none;
+}
+.code-sheet[data-wrap='true'] .py-row {
+  width: 100%;
+  padding-inline-start: calc(var(--gutter) + var(--hang));
+  text-indent: calc(-1 * var(--hang));
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.code-sheet[data-wrap='true'] .py-row:after {
+  content: '';
+  position: absolute;
+  left: var(--gutter);
+  top: 1.7em;
+  bottom: 0;
+  width: 1.35ch;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 28'%3E%3Cpath fill='none' stroke='%2382b1d5' stroke-width='1.5' d='M2 5v7q0 3 3 3h7m-4-4 4 4-4 4'/%3E%3C/svg%3E")
+    left top / 1.3ch 1.7em repeat-y;
+  pointer-events: none;
+}
+.code-sheet[data-wrap='true'] pre code[data-plain='true'] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.code-sheet[data-wrap='true'] .py-row [data-atom] {
+  white-space: pre;
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
+.code-sheet [data-py='number'] {
+  color: #ffc6ac;
+}
+.code-sheet [data-py='string'] {
+  color: #f7db9a;
+}
+.code-sheet [data-py='comment'] {
+  color: #a3b8d1;
+}
+.code-sheet [data-py='word'] {
+  color: #debcfa;
+}
+.code-sheet [data-py='builtin'] {
+  color: #8fe3e8;
+}
+@media (hover: hover) {
+  .code-sheet .py-row:hover {
+    border-color: #8fe3e8;
+    background: #559ccc21;
+  }
+}
+@media (max-width: 500px) {
+  section.code-sheet pre {
+    font-size: 13px;
+  }
+  section.code-sheet pre.studio-code {
+    padding: 10px 6px;
+  }
+  section.code-sheet .code-tools button {
+    padding: 0.3em 0.6em;
+  }
+}

@@ -1,0 +1,85 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.tape-lab,
+.tape-ask {
+  display: grid;
+  gap: 10px;
+}
+.tape-lab code,
+.tape-past {
+  font-size: clamp(13px, 3.65cqw, 17px);
+  padding: 0.44em;
+  text-align: center;
+  border-radius: 7px;
+  background: #020c2080;
+}
+.tape-registers {
+  font:
+    1em/1.6 ui-monospace,
+    monospace;
+  display: flex;
+  align-items: baseline;
+  gap: 4px 15px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.tape-registers b {
+  color: var(--fl-sky);
+  font-weight: 500;
+}
+.tape-lab em {
+  font-style: normal;
+}
+.tape-keys,
+.tape-ask .fl-row {
+  justify-content: center;
+}
+.tape-ask .fl-row button {
+  min-width: min(3.65rem, 23cqw);
+}
+.tape-ask output:not(:empty) {
+  color: var(--fl-sky);
+  font-size: 0.94em;
+}
+.tape-ask output:empty {
+  display: none;
+}
+.tape-ask p {
+  color: var(--fl-moon);
+}
+.tape-lab .fl-strip [data-old='true'] {
+  opacity: 0.78;
+}
+.tape-lab .fl-strip [data-now='false'][data-old='false'] {
+  color: #9ab2cd;
+}
+@container first (max-width:440px) {
+  .tape-lab,
+  .tape-ask {
+    gap: 7px;
+  }
+  .tape-lab .fl-strip span {
+    padding-block: 4px;
+  }
+  .tape-lab .fl-row {
+    gap: 4px;
+  }
+  .tape-lab .fl-row button {
+    padding-inline: 8px;
+  }
+  .tape-keys button {
+    flex: 1 1 40%;
+  }
+}
+
+.tape-wrong {
+  color: var(--fl-moon);
+  overflow-wrap: anywhere;
+}
+.tape-wrong b {
+  white-space: nowrap;
+  color: var(--fl-sky);
+}
+.tape-lab code {
+  white-space: normal;
+  overflow-wrap: break-word;
+}

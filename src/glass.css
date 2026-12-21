@@ -1,0 +1,253 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.glass-panel {
+  position: absolute;
+  left: 4vw;
+  right: 4vw;
+  top: max(53px, 10dvh);
+  bottom: calc(100% - var(--reading-top, 64dvh) + 1dvh);
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  font-family: Ume, var(--serif);
+  color: #f4fbff;
+  text-align: center;
+}
+.glass-panel > div {
+  display: grid;
+  justify-items: center;
+  font-size: min(5.2cqw, 9.1cqh, 47px);
+  text-shadow: 0 0.04em 0.09em #122743;
+  animation: insert-focus 0.4s ease both;
+}
+.glass-panel svg {
+  width: min(93cqw, 150cqh, 950px);
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0.02em 0.03em #062749b0);
+}
+.glass-panel text {
+  fill: currentColor;
+  stroke: none;
+  text-anchor: middle;
+  font:
+    400 28px/1 Ume,
+    var(--serif);
+}
+.glass-panel .bowl-title {
+  fill: #e0f4ff;
+}
+.glass-panel .wet-line {
+  stroke-dasharray: 100;
+  animation: draw-dew 1.03s ease-out;
+}
+@keyframes draw-dew {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.glass-panel circle:not(.knob) {
+  fill: #ffcd7d;
+  stroke: #633f2d;
+}
+.glass-panel .tangent {
+  stroke: #ffd595;
+}
+.glass-panel b,
+.knob-active {
+  color: #ffce7e;
+  font-weight: inherit;
+}
+#stage[data-full='true'] .glass-panel {
+  display: none;
+}
+.glass-panel .frost-curve .glass-last {
+  fill: none;
+  stroke: #fff1d0;
+  stroke-dasharray: 6 5;
+}
+.glass-walk {
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  width: 100%;
+  white-space: nowrap;
+}
+.glass-walk [role='status'] {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 0.66em;
+  font: 550 min(0.94em, 4.66cqw)/1.4 var(--serif);
+  font-variant-numeric: tabular-nums;
+}
+.frost-curve [data-trace='true'] {
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+  pointer-events: auto;
+}
+.frost-curve input {
+  width: 91%;
+  margin: 0 0 0 0;
+  pointer-events: auto;
+  accent-color: #ffcf87;
+  height: clamp(30px, 15cqh, 60px);
+  cursor: ew-resize;
+}
+.glass-train button {
+  pointer-events: auto;
+  margin-top: 0.34em;
+  padding: 0.19em 0.65em;
+  border: 1px solid #fee5aa80;
+  border-radius: 0.2em;
+  color: #ffda97;
+  font: inherit;
+  min-height: 34px;
+}
+.glass-train button:hover {
+  background: #e5c28e24;
+}
+.glass-panel .glass-train svg {
+  width: min(96cqw, 154cqh, 1070px);
+}
+.glass-train text {
+  font-size: 33px;
+}
+.glass-knobs p {
+  margin: 0;
+}
+.knob-active path {
+  animation: dialtwist 2.7s ease-in-out infinite;
+}
+@keyframes dialtwist {
+  0%,
+  100% {
+    transform: rotate(-44deg);
+  }
+  50% {
+    transform: rotate(15deg);
+  }
+}
+@media (max-height: 410px) {
+  .glass-panel {
+    top: 46px;
+  }
+  .glass-panel > div {
+    font-size: min(4.5cqw, max(14px, 8cqh));
+  }
+  .glass-panel .glass-train svg,
+  .glass-panel svg {
+    width: 126cqh;
+  }
+  .glass-train button {
+    margin-top: 0;
+  }
+}
+
+.glass-walk button,
+.glass-guess button {
+  pointer-events: auto;
+  border: 1px solid #ffdc9d99;
+  color: #ffe3a9;
+  padding: 0.14em 0.45em;
+  font: inherit;
+  min-width: 44px;
+  min-height: 34px;
+  line-height: 1.25;
+  background: #11274b70;
+  border-radius: 0.28em;
+  touch-action: manipulation;
+}
+.glass-walk button {
+  font-size: 0.92em;
+}
+.glass-walk button:disabled {
+  opacity: 0.45;
+}
+.glass-walk button:hover:not(:disabled),
+.glass-guess button[aria-pressed='true'],
+.glass-guess button:hover {
+  background: #f9deaa;
+  color: #382318;
+  text-shadow: none;
+}
+.glass-guess {
+  display: grid;
+  font-size: min(0.94em, 5.1cqw);
+  line-height: 1.32;
+  gap: 0.08em;
+}
+.glass-guess [role='group'] {
+  display: flex;
+  gap: 0.55em;
+  justify-content: center;
+}
+.glass-guess button {
+  margin-top: 0;
+  min-width: 3.15em;
+  font-variant-numeric: tabular-nums;
+}
+.glass-train:has(.glass-guess) svg {
+  width: min(96cqw, 145cqh, 1070px);
+}
+@container (max-height: 185px) {
+  .glass-panel .glass-train:has(.glass-guess) svg {
+    width: min(96cqw, 119cqh);
+  }
+  .glass-walk button,
+  .glass-guess button {
+    font-size: 14px;
+    min-height: 30px;
+  }
+  .glass-guess {
+    font-size: 14px;
+  }
+  .glass-walk [role='status'] {
+    font-size: 14px;
+  }
+}
+
+/* Short landscape phones need both sides of the window. In a stack
+   the carriages shrink until the labels are smaller than a fingertip. */
+@container (max-height: 215px) and (min-width: 447px) {
+  .glass-panel :is(.glass-train, .frost-curve):has(button) {
+    grid-template-columns: auto auto;
+    align-items: center;
+    gap: 3cqw;
+    font-size: min(3.25cqw, 18px);
+  }
+  .glass-panel .glass-train:has(button, .glass-guess) svg {
+    width: min(48cqw, 225cqh);
+  }
+  .glass-panel .frost-curve:has(button) svg {
+    width: min(44cqw, 202cqh);
+  }
+  .glass-guess {
+    gap: 0.48em;
+    max-width: 47cqw;
+  }
+  .glass-guess button {
+    min-height: 35px;
+  }
+  .glass-train > button {
+    max-width: 46cqw;
+  }
+  .glass-panel .glass-walk {
+    width: 50cqw;
+    row-gap: 0.32em;
+  }
+  .glass-walk [role='status'] {
+    font-size: min(2.76cqw, 16px);
+    gap: 0.42em;
+  }
+}

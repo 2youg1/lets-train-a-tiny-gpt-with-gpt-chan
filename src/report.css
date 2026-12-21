@@ -1,0 +1,106 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.playing[data-full='false']:has(.report-tape) .preserve-name[data-ink='profile'] {
+  display: none;
+}
+.preserve-name[data-ink='profile'] > span {
+  width: 1em;
+  transform: translate(-50%, -50%);
+  letter-spacing: 0;
+}
+.time-ink svg,
+.preserve-name[data-ink='profile'] svg {
+  display: block;
+  width: 100%;
+  font-family: var(--serif);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.time-ink {
+  width: 100%;
+}
+.report-tape {
+  font-size: min(4.66cqw, 6.94cqh, 35px);
+  width: 21em;
+  gap: 0.31em;
+  padding: 0.6em 0.74em;
+  white-space: nowrap;
+}
+.report-tape .paper-choices {
+  display: flex;
+  gap: 0.54em;
+}
+.report-tape .paper-choices button {
+  font-size: 0.92em;
+  min-height: 2em;
+  padding: 0.36em 0.73em;
+}
+.report-tape header,
+.report-tape output {
+  font-size: 0.81em;
+  line-height: 1.18;
+}
+.report-tape label {
+  font: 500 0.95em/1.3 var(--serif);
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+.report-tape input {
+  width: 9.6em;
+  height: 1.6em;
+  margin: 0;
+  accent-color: #903925;
+  font: inherit;
+}
+.report-tape:has(input) {
+  font-size: min(4.64cqw, 5.91cqh, 32px);
+}
+.pace-tape {
+  font-size: min(4.62cqw, 6.48cqh, 33px);
+  gap: 0.54em;
+}
+.pace-row {
+  font: 500 0.86em/1.32 var(--serif);
+  width: 97%;
+}
+.pace-row > span {
+  color: #5d3324;
+}
+.pace-track {
+  background: #6550281c;
+  border-left: 0.13em solid #6c5638;
+  margin: 0.19em 0;
+  height: 0.75em;
+}
+.pace-track span {
+  background: #296274;
+  display: block;
+  height: 100%;
+  transition: width 0.29s;
+}
+.pace-track span[data-alt='true'] {
+  background: #a84935;
+}
+.pace-tape .paper-choices button {
+  padding: 0.33em 0.45em;
+  font-size: 0.86em;
+}
+.preserve-name .time-card {
+  width: 100%;
+  font-size: 0.055em;
+  display: grid;
+  gap: 0.35em;
+  justify-content: center;
+  line-height: 1.42;
+}
+.time-card span:first-child {
+  font-size: 1.18em;
+  color: #852824;
+  border-bottom: 0.04em solid;
+  margin-bottom: 0.18em;
+}
+@media (min-aspect-ratio: 11/10) {
+  #stage.playing:is([data-line='8.59'], [data-line='8.108'])[data-full='false'] .shot-layer[data-inset] {
+    --panel-h: min(78dvh, calc(var(--panel-top, 55dvh) * 1.17));
+  }
+}

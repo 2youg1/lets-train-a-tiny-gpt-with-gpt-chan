@@ -1,0 +1,183 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.preserve-name:is([data-ink='maple'], [data-ink='arrivals'], [data-ink='putaway']) > span {
+  width: 1em;
+  transform: translate(-50%, -50%);
+  letter-spacing: 0;
+}
+.preserve-name:is([data-ink='maple'], [data-ink='arrivals'], [data-ink='putaway']) svg {
+  display: block;
+  width: 100%;
+  font-family: Ume, var(--serif);
+  font-weight: 400;
+}
+.preserve-name[data-ink='maple'] svg {
+  font-family: var(--serif);
+  font-weight: 600;
+}
+.playing[data-full='false']:has(.turnings) .preserve-name[data-ink='maple'] {
+  display: none;
+}
+.preserve-name[data-ink='numbered'] > span {
+  transform: translate(-50%, -50%) skewY(-24deg) scaleX(0.8);
+  color: #332633;
+  font-family: var(--serif);
+  letter-spacing: 0.05em;
+  font-weight: 700;
+}
+.turnings .scale-sheet .rotor {
+  display: flex;
+  gap: 0.34em;
+  align-items: center;
+  justify-content: center;
+}
+.turnings .scale-sheet .rotor button {
+  font-size: 0.85em;
+  min-width: 3.6em;
+  padding: 0.36em 0.5em;
+}
+.turnings .scale-sheet output {
+  font-size: 0.8em;
+}
+.turnings .scale-sheet .smallticks {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  width: 100%;
+  justify-content: center;
+}
+.turnings .smallticks label,
+.turnings .smallticks button {
+  font-size: 0.91em;
+}
+.turnings .smallticks input {
+  width: 7.5em;
+}
+.turnings .smallticks .paper-choices button {
+  font-size: 0.91em;
+  padding: 0.31em 0.45em;
+  min-width: 2.6em;
+}
+.preserve-name:is([data-ink='onbook'], [data-ink='spending']) {
+  mix-blend-mode: normal;
+  opacity: 1;
+}
+.preserve-name:is([data-ink='onbook'], [data-ink='spending']) > span {
+  width: 1em;
+  transform: translate(-50%, -50%);
+  letter-spacing: 0;
+}
+.preserve-name:is([data-ink='onbook'], [data-ink='spending']) svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.nut-shell {
+  transform-origin: 83px 87px;
+}
+.playing[data-full='false']:has(.walking) .preserve-name:is([data-ink='spending'], [data-ink='onbook']) {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .playing:not(.static) .roll-once [data-nut] {
+    animation:
+      across-fold 2.25s 0.29s cubic-bezier(0.38, 0, 0.62, 1) both,
+      dip-at-crease 2.25s 0.29s ease-in-out both;
+  }
+  .playing:not(.static) .roll-once .nut-shell {
+    animation: along-fold 2.25s 0.29s cubic-bezier(0.38, 0, 0.62, 1) both;
+  }
+}
+@keyframes dip-at-crease {
+  0% {
+    translate: 0 -47%;
+  }
+  16%,
+  40%,
+  60%,
+  74%,
+  85%,
+  100% {
+    translate: 0 0;
+  }
+  27% {
+    translate: 0 -39%;
+  }
+  49% {
+    translate: 0 -30%;
+  }
+  67% {
+    translate: 0 -19%;
+  }
+  79% {
+    translate: 0 -9%;
+  }
+  89% {
+    translate: 0 -4%;
+  }
+}
+@keyframes across-fold {
+  0% {
+    transform: translateX(-204%);
+  }
+  27% {
+    transform: translateX(122%);
+  }
+  49% {
+    transform: translateX(-68%);
+  }
+  67% {
+    transform: translateX(33%);
+  }
+  79% {
+    transform: translateX(-16%);
+  }
+  89% {
+    transform: translateX(6%);
+  }
+  100% {
+    transform: translate(0);
+  }
+}
+@keyframes along-fold {
+  0% {
+    transform: rotate(-270deg);
+  }
+  27% {
+    transform: rotate(155deg);
+  }
+  49% {
+    transform: rotate(-87deg);
+  }
+  67% {
+    transform: rotate(42deg);
+  }
+  79% {
+    transform: rotate(-20deg);
+  }
+  89% {
+    transform: rotate(8deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+.preserve-name[data-ink='buttons'] {
+  mix-blend-mode: normal;
+  opacity: 1;
+}
+.preserve-name[data-ink='buttons'] > span {
+  width: 1em;
+  letter-spacing: 0;
+  transform: translate(-50%, -50%);
+}
+.preserve-name[data-ink='buttons'] svg {
+  width: 100%;
+  display: block;
+  font-family: var(--serif);
+  font-weight: 600;
+}
+@media (min-aspect-ratio: 11/10) {
+  #stage.playing:is([data-line='10.62'], [data-line='10.100'])[data-full='false'] .shot-layer[data-inset] {
+    --panel-h: min(73dvh, calc(var(--panel-top, 55dvh) * 1.09));
+  }
+}

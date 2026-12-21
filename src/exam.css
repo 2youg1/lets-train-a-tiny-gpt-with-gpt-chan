@@ -1,0 +1,13 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.numbers.exam-paper .scale-sheet .paper-choices button {
+  min-width: 4em;
+  padding: 0.27em 0.51em;
+}
+.numbers.exam-paper .scale-sheet output {
+  white-space: normal;
+  text-wrap: balance;
+}
+#stage.playing[data-full='false']:has(.exam-paper)
+  .preserve-name:is([data-ink='exam-a'], [data-ink='study-pc']) {
+  display: none;
+}

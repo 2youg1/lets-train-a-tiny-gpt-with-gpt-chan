@@ -1,0 +1,473 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* The CRT follows the virtual glass, even when the edges of the illustration
+   are cropped on a wide display. Its screen area is 32.8% x 40.3% of the art. */
+.insert {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: insert-focus 0.48s ease-out 0.12s both;
+}
+@keyframes insert-focus {
+  from {
+    opacity: 0;
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+  }
+}
+.insert .crt {
+  --fit: max(100vw, 170.67dvh);
+  position: absolute;
+  width: min(94vw, calc(var(--fit) * 0.302));
+  left: calc(50% - var(--fit) * 0.0086);
+  top: calc(48dvh - var(--fit) * 0.0895);
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.75em;
+  color: #ebfcff;
+  font-family: ui-monospace, 'Cascadia Mono', monospace;
+  font-weight: 500;
+  font-size: min(5.8vw, calc(var(--fit) * 0.018), 4dvh);
+  text-shadow:
+    0 0 0.36em #75cfff75,
+    0 0 1em #3a80ab83;
+}
+.crt small,
+.paper-note small {
+  font-size: max(0.64em, 12px);
+  letter-spacing: 0.14em;
+  color: #96c5db;
+}
+.crt em {
+  font-size: 0.8em;
+  color: #eac795;
+  font-style: normal;
+}
+.crt strong {
+  font-size: 2em;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+.crt .prompt {
+  color: #94deff;
+  animation: lights-out 1.6s ease infinite;
+}
+@keyframes lights-out {
+  55% {
+    opacity: 0.42;
+  }
+}
+.insert [data-lit='true'] {
+  color: #ffc67f;
+  background: #ffcb7c17;
+}
+.insert .letterpress {
+  display: inline-flex;
+  white-space: nowrap;
+  gap: 0.21em;
+}
+.insert .letterpress b,
+.woodtype strong {
+  font-weight: 500;
+  line-height: 1.5;
+  padding-inline: 0.19em;
+  border-radius: 0.11em;
+  transition:
+    color 0.4s,
+    background 0.4s,
+    box-shadow 0.4s;
+}
+.crt .letterpress b {
+  background: #f3faff;
+  color: #12324a;
+  box-shadow: 0 0 12px #6ac3ff43;
+}
+.crt .letterpress b[data-lit='true'] {
+  background: #ffdca3;
+}
+.insert .joined b {
+  background: none;
+  box-shadow: none;
+  color: inherit;
+}
+.drawers {
+  display: flex;
+  gap: 1.5em;
+}
+.drawers span {
+  width: 2.4em;
+  text-align: center;
+  padding: 0.16em;
+  border: 1px solid #b9ecff61;
+  border-radius: 0.2em;
+}
+.drawers i {
+  display: block;
+  color: #9bd1e1;
+  font-size: 0.7em;
+}
+.insert table {
+  border-collapse: collapse;
+  line-height: 1.6;
+  font-size: 0.95em;
+  font-variant-numeric: tabular-nums;
+}
+.insert th,
+.insert td {
+  border-bottom: 1px solid #718ea766;
+  padding: 0.03em 0.55em;
+  font-weight: 400;
+  text-align: center;
+}
+.crt th {
+  color: #abd6e5;
+}
+.finger-line span {
+  position: relative;
+}
+.finger-line span::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -0.14em;
+  height: 1px;
+  background: linear-gradient(to right, #c0f8ff44, #ffedbf);
+  box-shadow: 0 0 11px #b0eaff;
+  transform-origin: left;
+  animation: tracing 2.1s 0.3s ease-in-out both;
+}
+@keyframes tracing {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.light-writing {
+  position: absolute;
+  top: 37%;
+  left: 48%;
+  transform: translate(-50%, -50%);
+  color: #f7fcff;
+  font: 500 min(3.45vw, 6.3dvh) var(--serif);
+  letter-spacing: 0.26em;
+  white-space: nowrap;
+  text-shadow:
+    0 1px 6px #14346c,
+    0 0 16px #9bdaff;
+}
+.light-writing b {
+  font-weight: 500;
+  margin-left: 0.2em;
+  padding: 0.04em 0.15em 0.04em 0.4em;
+  border: 1px solid #d7e8ffc9;
+  color: #ffefbf;
+  box-shadow:
+    0 0 8px #a6ceff66,
+    inset 0 0 10px #a6ceff33;
+}
+.insert .slip,
+.insert .paper-note {
+  position: absolute;
+  left: 9.5%;
+  top: 36%;
+  transform: translateY(-50%) rotate(-1.8deg);
+  font: 500 clamp(15px, min(1.57vw, 3.3dvh), 36px)/1.7 var(--serif);
+  padding: 1em 1.3em;
+  color: #352f2b;
+  text-align: left;
+  background:
+    linear-gradient(106deg, #e3cda586, transparent 24%, transparent 68%, #f0d2a37e),
+    repeating-linear-gradient(to bottom, #fdf3dc, #f9eed9 1.68em, #ced4c2 1.7em);
+  box-shadow:
+    inset 0 0 0 4px #fbefd8,
+    inset 0 0 0 5px #a87c5261,
+    0 0.3em 1.5em #13071468;
+}
+.insert .slip {
+  top: 33%;
+  left: 5%;
+  font-size: clamp(17px, 1.94vw, 43px);
+  transform: translateY(-50%) rotate(1.6deg);
+}
+.insert .slip .letterpress:not(.joined) b,
+.paper-note .letterpress b {
+  border: 1px dashed #93614373;
+}
+.paper-note small {
+  color: #865131;
+  display: block;
+  font-size: 0.86em;
+  margin-bottom: 0.4em;
+}
+.paper-note p {
+  margin: 0.04em 0;
+  font-size: 0.95em;
+}
+.paper-note [data-lit='true'],
+.paper-note strong {
+  color: #983220;
+  background: #d793541c;
+}
+.woodtype > div {
+  height: 1.8em;
+  display: flex;
+  align-items: center;
+  gap: 0.21em;
+}
+.woodtype strong {
+  border: 1px solid #b56540;
+}
+.insert .slide {
+  display: block;
+  width: min(22vw, 32dvh);
+  max-width: 100%;
+  font: 12px var(--serif);
+  overflow: visible;
+}
+.insert .slide path,
+.insert .slide polyline {
+  fill: none;
+  stroke: #716356;
+  stroke-width: 1.3;
+}
+.insert .slide polyline {
+  stroke: #206e89;
+  stroke-width: 2.4;
+}
+.insert .slide circle {
+  fill: #bd5526;
+  stroke: #ffeed7;
+}
+.insert .slide text {
+  fill: #54453f;
+}
+.pairs > div {
+  white-space: nowrap;
+  margin: 0.45em 0;
+}
+.game-content:has(.decision[data-kind='choice']) .insert:not([data-prop='pair'], [data-prop='strip'], [data-prop='cycle']) {
+  display: none;
+}
+@media (max-aspect-ratio: 11/10) {
+  .insert .crt {
+    --fit: max(100vw, 140.44dvh);
+    top: calc(39.5dvh - var(--fit) * 0.0895);
+  }
+  .insert .light-writing {
+    font-size: 7vw;
+    top: 34%;
+    left: 50%;
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  .insert .slip,
+  .insert .paper-note {
+    max-width: 91%;
+    left: 50%;
+    top: 28%;
+    transform: translate(-50%, -50%) rotate(-1.7deg);
+    font-size: min(5.3vw, 2.5dvh);
+    width: max-content;
+  }
+  .insert .slip {
+    top: 56%;
+  }
+  .insert .pairs {
+    font-size: min(4.6vw, 2.45dvh);
+  }
+}
+@media (max-height: 520px) {
+  .insert .crt {
+    font-size: min(2.15vw, 3.8dvh);
+    gap: 0.33em;
+  }
+  .insert .slip,
+  .insert .paper-note {
+    font-size: min(3.5dvh, 2.2vw);
+    top: 33%;
+    padding: 0.75em 0.85em;
+  }
+}
+@media (min-aspect-ratio: 19/10) {
+  .insert .crt {
+    --fit: 181dvh;
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  .insert .slide {
+    width: min(59vw, 31dvh);
+  }
+}
+
+@media (max-height: 480px) {
+  .game-content:has(.decision) .insert {
+    display: none;
+  }
+}
+@media (max-aspect-ratio: 11/10) {
+  .game-content:has(.decision[data-kind='choice']) .insert .woodtype {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0.4em 0.9em;
+    top: 22%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-1deg);
+    font-size: min(4.2vw, 2.45dvh);
+    padding: 0.78em 0.9em;
+  }
+  .game-content:has(.decision[data-kind='choice']) .woodtype small {
+    display: none;
+  }
+  .game-content:has(.decision[data-kind='choice']) .slip {
+    top: 18%;
+  }
+}
+@media (min-aspect-ratio: 11/10) and (max-height: 535px) {
+  .game-content:has(.decision[data-kind='choice']) .insert:is([data-prop='pair'], [data-prop='strip']) {
+    display: block;
+  }
+  .game-content:has(.decision[data-kind='choice']) .insert .woodtype {
+    display: flex;
+    width: max-content;
+    align-items: center;
+    gap: 0.55em;
+    left: 50%;
+    top: 26dvh;
+    transform: translate(-50%, -50%);
+    padding: 0.5em 0.7em;
+    font-size: clamp(13px, 3.9dvh, 17px);
+  }
+  .game-content:has(.decision[data-kind='choice']) .woodtype small {
+    display: none;
+  }
+  .game-content:has(.decision[data-kind='choice']) .slip {
+    top: 26dvh;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-2deg);
+    padding: 0.5em 0.82em;
+    font-size: min(4.4dvh, 18px);
+  }
+}
+
+/* Keep the cursor steady while the final two choices appear. */
+.game-content:has(.decision[data-kind='choice']) .insert[data-prop='turnoff'] {
+  display: block;
+}
+@media (max-aspect-ratio: 11/10) {
+  .game-content:has(.decision[data-kind='choice']) .insert[data-prop='turnoff'] .crt {
+    --fit: max(100vw, min(183.1vw, 101.34dvh));
+    top: calc(max(0px, 25dvh - 51.5vw) + min(51.5vw, 28.5dvh) - var(--fit) * 0.0895);
+    font-size: min(3.25vw, 2dvh);
+    gap: 0.45em;
+  }
+}
+
+.crt .saved-reply {
+  max-width: 100%;
+  color: #fdf4d9;
+  font: 500 1.06em/1.55 var(--serif);
+  letter-spacing: 0.08em;
+}
+.saved-reply span {
+  color: #bbebff;
+  border-bottom: 1px solid currentColor;
+}
+.insert[data-prop='turnoff'] .crt {
+  gap: 0.48em;
+}
+.insert[data-prop='turnoff'] .prompt {
+  color: #fff;
+}
+.end-meter {
+  display: block;
+  width: 80%;
+  height: 0.35em;
+  background: #649eaf38;
+}
+.end-meter i {
+  display: block;
+  height: 100%;
+  background: #b1f4ff;
+  box-shadow: 0 0 0.55em #86f1f096;
+  transition: width 0.72s ease-out;
+}
+.game-content:has(.decision[data-kind='choice']) .insert[data-prop='cycle'] {
+  display: block;
+}
+.game-content:has(.decision) .insert[data-prop='cycle'] .paper-note {
+  top: 34%;
+  left: 18%;
+  right: auto;
+  transform: translateY(-50%) rotate(-1deg);
+  font-size: min(2.64dvh, 2vw, 32px);
+}
+@media (max-aspect-ratio: 11/10) {
+  .game-content:has(.decision) .insert[data-prop='cycle'] .paper-note {
+    left: 50%;
+    right: auto;
+    top: 26%;
+    width: max-content;
+    font-size: min(2.53dvh, 4.01vw, 27px);
+    padding: 0.4em 0.92em;
+    transform: translate(-50%, -50%);
+  }
+}
+@media (min-aspect-ratio: 11/10) and (max-height: 535px) {
+  .game-content:has(.decision) .insert[data-prop='cycle'] .paper-note {
+    top: 16%;
+    right: auto;
+    left: 50%;
+    font-size: clamp(11px, 3.2dvh, 15px);
+    padding: 0.6em;
+    transform: translate(-50%, 0);
+    line-height: 1.2;
+    display: flex;
+    align-items: center;
+    gap: 1em;
+  }
+  .game-content:has(.decision) .insert[data-prop='cycle'] .paper-note small {
+    width: 7em;
+  }
+}
+
+/* A stroke in every column, including the stop token. Keep the earlier
+   zeros visible until the stroke reaches them. */
+@media (prefers-reduced-motion:no-preference) {
+  #stage.playing:not(.static)[data-line='1.150'] .new-row td {
+    position:relative;
+    animation: count-one .24s ease var(--arrival,0s) both;
+  }
+  #stage.playing:not(.static)[data-line='1.150'] .new-row td::before {
+    content:'0';
+    color:#ffd195;
+    position:absolute;
+    inset:0;
+    display:grid;
+    place-content:center;
+    animation: count-zero .18s ease var(--arrival,0s) both;
+  }
+  .new-row td:nth-of-type(2) { --arrival:.09s }
+  .new-row td:nth-of-type(3) { --arrival:.18s }
+  .new-row td:nth-of-type(4) { --arrival:.27s }
+  .new-row td:nth-of-type(5) { --arrival:.36s }
+  #stage.playing:not(.static)[data-line='1.150'] .new-row em {
+    animation: count-arrive .25s .53s both;
+  }
+}
+@keyframes count-one {
+  from { color: transparent; text-shadow:none }
+  to { color: #ffc67f; text-shadow:0 0 .34em #ffdd8c5a }
+}
+@keyframes count-zero {
+  from { opacity:1 }
+  to { opacity:0; transform:translateY(-.44em) }
+}
+@keyframes count-arrive {
+  from { opacity: 0; }
+  to { opacity:1 }
+}

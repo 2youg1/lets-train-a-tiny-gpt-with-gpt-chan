@@ -1,0 +1,179 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.exchange {
+  outline: none;
+  min-width: 0;
+}
+.exchange[data-drag='yes'] {
+  outline: 1px dashed var(--gold);
+  background: #778ed622;
+}
+.exchange-bar,
+.exchange-controls,
+.exchange-mode,
+.exchange-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.exchange-bar {
+  gap: clamp(6px, 1.5vw, 14px);
+}
+.exchange .transfer-btn,
+.exchange-mode button {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  border-radius: 5px;
+  background: #8abdec0e;
+  border: 1px solid var(--rule);
+  font-size: 14px;
+  padding: 0.62em 1em;
+}
+.exchange .transfer-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.exchange-bar .ico {
+  width: 17px;
+  height: 17px;
+  color: var(--cyan);
+}
+.transfer-quiet {
+  margin-left: auto;
+  color: var(--mist);
+  font-size: 14px;
+}
+.exchange .transfer-btn:enabled:hover,
+.exchange-mode [aria-pressed='true'],
+.exchange-controls button:not(.action):hover,
+.exchange-mode button:hover,
+.transfer-quiet:hover {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.exchange .exchange-note,
+.settings .exchange .exchange-note {
+  color: var(--mist);
+  font-size: 13px;
+  line-height: 1.65;
+  margin: 10px auto;
+}
+.exchange-body {
+  margin: 15px auto 0;
+  max-width: 720px;
+  border-radius: 9px;
+  border: 1px solid var(--rule);
+  background: linear-gradient(145deg, #334c702e, #5d72961f);
+  padding: clamp(14px, 2vw, 28px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.exchange-body h3 {
+  color: var(--gold);
+  font: 600 19px var(--serif);
+  letter-spacing: 0.08em;
+}
+.exchange-body p,
+.settings .exchange-body p,
+.exchange .exchange-error {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--mist);
+}
+.exchange .exchange-warn,
+.exchange .exchange-error {
+  color: #ffdaae !important;
+}
+.exchange .exchange-error {
+  padding: 8px 0;
+}
+.exchange-warn button {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+.exchange-field {
+  font-size: 14px;
+}
+.exchange-field select {
+  border: 1px solid var(--rule);
+  background: #102443;
+  color: inherit;
+  border-radius: 4px;
+  font: inherit;
+  padding: 10px 9px;
+  min-width: 0;
+  flex: 1;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+.postcard {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  min-width: 0;
+}
+.postcard img {
+  align-self: stretch;
+  width: 34%;
+  object-fit: cover;
+  aspect-ratio: 16/9;
+  max-height: 140px;
+  border-radius: 5px;
+}
+.postcard b {
+  font: 600 17px/1.5 var(--serif);
+}
+.exchange .postcard p {
+  margin: 0.45em 0;
+  color: #ceddf5;
+  font-family: var(--serif);
+}
+.postcard small {
+  font-size: 12px;
+  color: var(--mist);
+}
+.exchange-controls {
+  gap: 22px;
+}
+.exchange-controls button:disabled {
+  opacity: 0.46;
+  cursor: default;
+}
+@media (max-width: 535px) {
+  .exchange .transfer-btn {
+    font-size: 13px;
+    padding: 0.65em 0.75em;
+    gap: 0.35em;
+  }
+  .exchange .transfer-btn .ico {
+    width: 14px;
+  }
+  .transfer-quiet {
+    font-size: 12px;
+  }
+  .postcard {
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .postcard img {
+    width: 100%;
+    max-height: min(23dvh, 165px);
+    object-position: 50% 37%;
+  }
+  .exchange-body {
+    gap: 13px;
+  }
+  .exchange-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .exchange-body h3 {
+    font-size: 17px;
+  }
+}

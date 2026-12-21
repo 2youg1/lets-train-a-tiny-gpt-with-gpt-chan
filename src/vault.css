@@ -1,0 +1,111 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.preserve-name:is([data-ink='logbooks'], [data-ink='lit-up']) > span {
+  width: 1em;
+  letter-spacing: 0;
+  transform: translate(-50%, -50%);
+}
+.preserve-name:is([data-ink='logbooks'], [data-ink='lit-up']) svg {
+  display: block;
+  width: 100%;
+}
+.preserve-name[data-ink='lit-up'] {
+  mix-blend-mode: screen;
+  opacity: 1;
+}
+.preserve-name[data-ink='packing'] > span {
+  width: 1em;
+  letter-spacing: 0;
+  transform: translate(-50%, -50%);
+}
+.preserve-name[data-ink='packing'] svg {
+  display: block;
+  width: 100%;
+}
+@media (max-aspect-ratio: 11/10) {
+  #stage .shot-layer[data-exposure='packlist'] {
+    --scene-height: 77vw;
+  }
+}
+.preserve-name:is([data-ink='firstword'], [data-ink='assign'], [data-ink='fourstars'], [data-ink='buses'])
+  > span {
+  width: 1em;
+  letter-spacing: 0;
+  transform: translate(-50%, -50%);
+}
+.preserve-name:is([data-ink='firstword'], [data-ink='assign'], [data-ink='fourstars'], [data-ink='buses'])
+  svg {
+  display: block;
+  font-family: var(--serif);
+  font-weight: 600;
+  width: 100%;
+}
+.preserve-name[data-ink='firstword'] svg {
+  font-family: Ume, var(--serif);
+  font-weight: 400;
+}
+.preserve-name[data-ink='buses'] {
+  mix-blend-mode: screen;
+  opacity: 1;
+}
+.playing[data-full='false']:has(.cooperation)
+  .preserve-name:is([data-ink='assign'], [data-ink='fourstars'], [data-ink='buses']) {
+  display: none;
+}
+.cooperation .scale-sheet .paper-choices button {
+  min-width: 3.1em;
+  padding-inline: 0.38em;
+}
+@keyframes fade-stars {
+  0%,
+  25% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.105;
+  }
+}
+@keyframes streak-stars {
+  0%,
+  25% {
+    opacity: 0;
+    transform: translateX(-26px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #stage.playing:not(.static)[data-line='11.75'] .erased-star {
+    animation: fade-stars 1.3s ease;
+  }
+  #stage.playing:not(.static)[data-line='11.75'] .erased-streak {
+    animation: streak-stars 1.3s ease;
+  }
+}
+@media (min-aspect-ratio: 11/10) {
+  #stage.playing[data-line='11.74'][data-full='false'] .shot-layer[data-inset] {
+    --panel-h: min(73dvh, calc(var(--panel-top, 55dvh) * 1.12));
+  }
+}
+.preserve-name[data-ink='fogrules'] > span {
+  width: 1em;
+  letter-spacing: 0;
+  transform: translate(-50%, -50%);
+}
+.preserve-name[data-ink='fogrules'] svg {
+  display: block;
+  width: 100%;
+  font: 500 1em var(--serif);
+}
+.preserve-name[data-ink='namebadge'] > span {
+  width: 1em;
+  letter-spacing: 0;
+  transform: translate(-50%, -50%) rotate(-0.54deg);
+}
+.preserve-name[data-ink='namebadge'] svg {
+  display: block;
+  width: 100%;
+  font-family: var(--serif);
+  font-weight: 600;
+}

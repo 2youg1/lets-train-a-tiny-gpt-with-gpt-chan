@@ -1,0 +1,102 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.preserve-name:is([data-ink='mist'], [data-ink='my-question']) > span {
+  width: 1em;
+  letter-spacing: 0;
+  transform: translate(-50%, -50%);
+}
+.preserve-name:is([data-ink='mist'], [data-ink='my-question']) svg {
+  width: 100%;
+  display: block;
+  font-family: var(--serif);
+  font-weight: 610;
+}
+.preserve-name[data-ink='my-question'] {
+  mix-blend-mode: normal;
+  opacity: 1;
+}
+.preserve-name[data-ink='mist'] {
+  mix-blend-mode: normal;
+  opacity: 1;
+}
+.preserve-name[data-ink='mist'] svg {
+  font-family: Ume, var(--serif);
+  font-weight: 400;
+  filter: drop-shadow(0 1.1px 0 rgb(248 253 255 / 76%));
+}
+#stage.playing[data-full='false']:has(.exam-paper[data-mist='true']) .preserve-name[data-ink='mist'] {
+  display: none;
+}
+.exam-paper[data-mist='true'] .scale-sheet {
+  background: linear-gradient(173deg, #edf7ffbf, #d5e6ffa6 55%, #fbfaff97);
+  border-color: #32466b71;
+  color: #193253;
+  border-radius: 0.47em;
+  box-shadow: 0.1em 0.14em 0.34em #1f1c3542;
+  outline-color: #ffffff75;
+  backdrop-filter: blur(7px);
+}
+.exam-paper[data-mist='true'] .scale-sheet output {
+  color: #17366d;
+}
+.exam-paper[data-mist='true'] .scale-sheet .paper-choices button {
+  color: #17366d;
+  min-width: 3.9em;
+  background: #e9f8ffb0;
+  border-color: #18386276;
+}
+.exam-paper[data-mist='true'] .scale-sheet .paper-choices button[aria-pressed='true'] {
+  background: #1a3e5c;
+  color: #fff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #stage.playing:not(.static) .mist-run {
+    animation: mist-run 3.45s ease-in-out both;
+  }
+}
+@keyframes mist-run {
+  from {
+    transform: translateY(-48px);
+    opacity: 0;
+  }
+  39% {
+    transform: translateY(-29px);
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(76px);
+    opacity: 0;
+  }
+}
+@media (max-aspect-ratio: 11/10) {
+  #stage.playing[data-full='false'] .shot-layer[data-art='windowmist'] {
+    --scene-height: 73vw;
+  }
+  #stage.playing[data-full='false'] .shot-layer[data-art='fingermist'] {
+    --scene-height: 90vw;
+  }
+  #stage.playing[data-full='false']:has(.decision[data-kind='choice'])
+    .shot-layer[data-art='windowmist']
+    .photo {
+    height: min(73vw, calc(var(--panel-top, 45dvh) - 22px));
+    top: max(25px, calc(var(--panel-top, 45dvh) * 0.5 - 35vw));
+  }
+}
+@media (min-aspect-ratio: 11/10) and (min-height: 536px) {
+  #stage.playing[data-full='false']:has(.decision[data-kind='choice'])
+    .shot-layer[data-art='windowmist']
+    .photo {
+    width: min(59vw, calc(var(--panel-h) * 1.7778));
+    height: min(33.2vw, var(--panel-h));
+    margin-left: max(0px, calc(30vw - var(--panel-h) * 0.8889));
+    margin-right: 0;
+    top: max(4dvh, calc(var(--reading-top, 62dvh) * 0.5 - 15vw));
+  }
+}
+@media (min-aspect-ratio: 11/10) and (max-height: 535px) {
+  #stage.playing[data-full='false']:has(.decision[data-kind='choice']) .shot-layer[data-art='windowmist'] {
+    --panel-h: min(58dvh, calc(var(--panel-top, 50dvh) * 1.2));
+  }
+}

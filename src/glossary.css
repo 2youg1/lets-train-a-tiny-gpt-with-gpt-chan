@@ -1,0 +1,306 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* One scroll area keeps the search box above long entries. The in-lab copy
+   occupies the very same space, leaving the unfinished exercise mounted. */
+.panel[data-page='library']:has(.glossary) .panel-body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.panel:has(.glossary) .tabs {
+  flex: none;
+}
+.glossary {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+  color: #e1efff;
+  line-height: 1.64;
+  letter-spacing: normal;
+  text-align: left;
+  font-size: 15px;
+}
+.glossary button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 34px;
+  gap: 0.5em;
+  font: inherit;
+  line-height: 1.4;
+  font-size: 14px;
+  color: var(--cyan);
+  text-align: left;
+  border-radius: 7px;
+}
+.glossary button .ico {
+  height: 1.1em;
+  width: 1.1em;
+  flex: none;
+}
+.glossary :is(button, input, .term-list):focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+.term-search,
+.term-near {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0 10px;
+  font-size: 14px;
+  color: var(--mist);
+  font-variant-numeric: tabular-nums;
+}
+.term-search input {
+  flex: 1;
+  min-width: 0;
+  border-radius: 7px;
+  border: 1px solid var(--rule);
+  background: #040d208c;
+  color: white;
+  padding: 10px 14px;
+  font-size: 16px;
+}
+.term-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.term-search input::placeholder {
+  color: #b5c5d7;
+}
+.term-search button {
+  padding-inline: 4px;
+}
+.term-near {
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-top: 0;
+}
+.term-near > span {
+  margin-right: 0.36em;
+  color: var(--gold);
+}
+.term-near button {
+  background: #b6edff0c;
+  padding: 3px 0.86em;
+  border: 1px solid #78ccdd57;
+}
+.term-list {
+  min-height: 0;
+  max-height: 65dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 6px;
+  scrollbar-color: #8ab9d377 transparent;
+  scrollbar-gutter: stable;
+  overflow-anchor: none;
+  scroll-padding-block: 8px;
+  border-top: 1px solid var(--rule);
+}
+.term-list article {
+  padding: 18px clamp(7px, 1.6vw, 22px);
+  border-bottom: 1px solid var(--rule);
+}
+.term-list h3 {
+  font: 600 19px/1.35 var(--serif);
+  letter-spacing: 0.02em;
+  color: var(--gold);
+}
+.term-list small {
+  margin-left: 1em;
+  font: 14px/1.4 var(--en);
+  color: var(--mist);
+}
+.term-list p {
+  max-width: 52em;
+  line-height: 1.83;
+  margin: 0.6em 0;
+}
+.term-links {
+  display: flex;
+  align-items: center;
+  gap: 4px 15px;
+  flex-wrap: wrap;
+}
+.term-links:empty {
+  display: none;
+}
+.term-links .term-illustrate {
+  padding: 0.42em 1em;
+  background: #97e8ed12;
+  border: 1px solid #93e6e784;
+}
+.term-links .term-illustrate[aria-expanded='true'] {
+  color: #fbe9c5;
+  border-color: #fff1bd85;
+}
+.term-practice span:first-child {
+  flex-shrink: 0;
+  color: #afc4dc;
+  font-size: 0.9em;
+}
+.term-links .term-practice {
+  padding-block: 0.32em;
+}
+.term-figure {
+  width: min(100%, 630px);
+  margin-top: 0.9em;
+  container-type: inline-size;
+}
+.term-figure .rope-face {
+  font-size: min(5cqw, 29px);
+  width: 100%;
+  justify-content: center;
+}
+.term-figure .rope-face button {
+  font-size: 0.92em;
+  color: #fff5dc;
+}
+.word-paper {
+  padding: 1.2% 1.5%;
+  background: linear-gradient(122deg, #ffe3b7, #ffefdb 60%, #f1cea7);
+  border: 1px solid #e4c89e;
+  border-radius: 5px;
+  box-shadow: 0 4px 12px #040e1c50;
+}
+.word-paper[data-dark='true'] {
+  background: linear-gradient(135deg, #1a3658, #0c223e);
+  border-color: #5685a4;
+}
+.word-paper svg {
+  display: block;
+  width: 100%;
+  font-family: var(--serif);
+  font-weight: 600;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.term-keys {
+  margin-top: 10px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.term-keys button {
+  flex: auto;
+  border: 1px solid #a9d6ed57;
+  padding: 0.4em 0.85em;
+  color: #f0f9fc;
+}
+.term-keys button[aria-pressed='true'] {
+  background: #9ae1e6;
+  color: #10253d;
+}
+.term-list p.term-reading {
+  color: #ffdeb3;
+  line-height: 1.65;
+}
+@media (hover: hover) {
+  .glossary :is(.term-search, .term-links, .term-keys, .term-near) button:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  .glossary .term-keys button[aria-pressed='true']:hover {
+    color: #10253d;
+    background: #ffe1a8;
+  }
+}
+@media (max-width: 500px) {
+  .term-list article {
+    padding: 14px 3px;
+  }
+  .term-list h3 {
+    font-size: 17px;
+  }
+  .term-list small {
+    display: block;
+    margin: 0.32em 0 0;
+  }
+  .term-near,
+  .term-search {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .term-near button,
+  .term-keys button {
+    padding-inline: 0.54em;
+    font-size: 13px;
+  }
+  .term-search input {
+    padding: 10px;
+  }
+  .term-figure .rope-face button {
+    font-size: 1em;
+  }
+}
+@media (max-height: 460px) {
+  .panel[data-page='library']:has(.glossary) > header {
+    padding-block: 4px;
+  }
+  .panel[data-page='library']:has(.glossary) > .panel-body {
+    padding-bottom: 6px;
+    padding-inline: max(12px, 2vw);
+  }
+  .panel[data-page='library']:has(.glossary) .tabs {
+    display: flex;
+    justify-content: space-between;
+    gap: 0;
+    margin-bottom: 3px;
+  }
+  .panel[data-page='library']:has(.glossary) .tabs button {
+    padding: 6px 3px;
+    white-space: nowrap;
+    font-size: clamp(12px, 2.25vw, 15px);
+    letter-spacing: normal;
+  }
+  .term-list {
+    max-height: none;
+  }
+  .term-list article {
+    padding: 12px 3px;
+  }
+  .term-search {
+    gap: 7px;
+  }
+  .term-near {
+    display: none;
+  }
+  .glossary .term-search {
+    padding: 1px 0 6px;
+  }
+  .term-search input {
+    padding: 6px 12px;
+  }
+}
+@media (min-width: 510px) and (max-height: 460px) {
+  .term-figure {
+    display: grid;
+    grid-template-columns: minmax(0, 1.64fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 6px 12px;
+    width: min(100%, 810px);
+    align-items: start;
+  }
+  .term-figure .word-paper,
+  .term-figure .rope-face {
+    grid-row: span 2;
+    align-self: center;
+  }
+  .term-figure .rope-face {
+    font-size: min(3cqw, 22px);
+  }
+  .term-keys {
+    gap: 4px;
+    margin: 0;
+  }
+  .term-keys button {
+    font-size: 13px;
+    min-height: 32px;
+    padding: 4px 6px;
+  }
+  .term-list p.term-reading {
+    font-size: 14px;
+    margin: 0;
+  }
+}

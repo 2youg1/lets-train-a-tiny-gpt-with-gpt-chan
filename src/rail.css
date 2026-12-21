@@ -1,0 +1,103 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.preserve-name[data-ink='onplatform'] {
+  mix-blend-mode: normal;
+  opacity: 0.98;
+}
+.preserve-name[data-ink='onplatform'] > span {
+  width: 1em;
+  letter-spacing: 0;
+  transform: translate(-50%, -50%);
+}
+.preserve-name[data-ink='onplatform'] svg {
+  width: 100%;
+  display: block;
+  font-weight: 500;
+  font-family: system-ui, sans-serif;
+}
+@keyframes train-caret {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes train-typing {
+  0%,
+  32% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.22;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #stage.playing:not(.static) .unsent-caret {
+    animation: train-caret 1.45s steps(1) infinite;
+  }
+  #stage.playing:not(.static)[data-line='11.203'] .lamp-typing {
+    animation: train-typing 2.5s ease-in-out both;
+  }
+}
+@media (max-aspect-ratio: 11/10) {
+  #stage.playing[data-full='false'] .shot-layer[data-art='notdelivered'] {
+    --rail-height: min(123vw, calc(var(--panel-top, 62dvh) * 1.02 - 10px));
+    --scene-height: var(--rail-height);
+  }
+}
+/* The phone is held above eye level. Her outstretched fingers are just
+   inside the lower edge. Keep the action opaque through the whole shot. */
+@media (max-aspect-ratio: 11/10) {
+  #stage.playing[data-full='false']
+    .shot-layer:is([data-art='giveyourhand'], [data-art='fourthlamp'])
+    .photo {
+    mask-image: linear-gradient(transparent, black 2%, black 95%, transparent);
+  }
+}
+@media (min-aspect-ratio: 11/10) {
+  #stage.playing[data-full='false'] .shot-layer[data-inset][data-art='giveyourhand'] .photo {
+    mask-image:
+      linear-gradient(90deg, transparent, black 6%, black 94%, transparent),
+      linear-gradient(black 95%, transparent);
+  }
+}
+.preserve-name[data-ink='stonepath'] {
+  mix-blend-mode: normal;
+  opacity: 1;
+}
+.preserve-name[data-ink='stonepath'] > span {
+  width: 1em;
+  transform: translate(-50%, -50%);
+  letter-spacing: 0;
+}
+.preserve-name[data-ink='stonepath'] svg {
+  display: block;
+  width: 100%;
+  font-family: 'Ume', var(--serif);
+  font-weight: 400;
+  filter: drop-shadow(0 0 5px #4a8df580);
+}
+@keyframes salt-ripple {
+  from {
+    opacity: 0;
+    transform: translateY(-17px) scale(0.84);
+  }
+  37% {
+    opacity: 1;
+    transform: translateY(4px) scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #stage.playing:not(.static):is([data-line='12.49'], [data-line='12.53'], [data-line='12.55']) .stone-waves {
+    animation: salt-ripple 0.48s var(--heel) both;
+  }
+}
+@media (max-aspect-ratio: 11/10) {
+  #stage.playing[data-full='false'] .shot-layer[data-art='returnsteps'] {
+    --scene-height: min(85vw, calc(var(--panel-top, 62dvh) - 12px));
+  }
+  #stage.playing[data-full='false'] .shot-layer[data-art='returnsteps'] .photo {
+    mask-image: linear-gradient(transparent, black 2%, black 96%, transparent);
+  }
+}

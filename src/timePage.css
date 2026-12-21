@@ -1,0 +1,120 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.hours {
+  --hours-text: #9bdcea;
+  --hours-experiment: #f8ce8b;
+  --hours-demo: #cdb7e9;
+  margin-top: 1.5em;
+  padding-block: 1.25em 0.7em;
+  border-block: 1px solid var(--rule);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.hours-head,
+.hours-name,
+.hours-parts,
+.hours-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5em 1.15em;
+  justify-content: space-between;
+}
+.hours-head h3 {
+  font: 600 1.1em var(--serif);
+  margin: 0;
+  color: var(--gold);
+  letter-spacing: 0.06em;
+}
+.hours-head button {
+  min-height: 40px;
+}
+.hours-book {
+  padding-bottom: 0.4em;
+}
+.hours summary {
+  cursor: pointer;
+  color: var(--cyan);
+  padding: 0.7em 0;
+  line-height: 1.5;
+}
+.hours b {
+  color: var(--gold);
+  letter-spacing: 0.04em;
+  font-weight: 500;
+}
+.hours-book > summary b {
+  margin-inline-start: 1em;
+}
+.hours-name {
+  letter-spacing: 0.05em;
+}
+.hours-entry {
+  margin-top: 1em;
+}
+.hours-parts {
+  justify-content: flex-start;
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.hours-bar {
+  display: flex;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #314264;
+  height: 5px;
+  margin: 0.6em 0;
+}
+.hours-parts span:nth-child(1) {
+  color: var(--hours-text);
+}
+.hours-parts span:nth-child(2) {
+  color: var(--hours-experiment);
+}
+.hours-parts span:nth-child(3) {
+  color: var(--hours-demo);
+}
+.hours-bar span:nth-child(1) {
+  background: var(--hours-text);
+}
+.hours-bar span:nth-child(2) {
+  background: var(--hours-experiment);
+}
+.hours-bar span:nth-child(3) {
+  background: var(--hours-demo);
+}
+.hours-chapters {
+  font-size: 14px;
+  color: var(--mist);
+  padding-left: 0.8em;
+  border-left: 1px solid var(--rule);
+  margin-block: 0.75em 1.1em;
+}
+.hours-actions {
+  justify-content: flex-start;
+  padding-top: 1.1em;
+}
+.hours-actions button {
+  min-height: 42px;
+  color: var(--cyan);
+  padding-inline: 0.7em;
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+}
+.hours-actions button:hover,
+.hours summary:hover {
+  color: white;
+}
+@media (max-width: 535px) {
+  .hours-parts {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.28em;
+    text-align: right;
+  }
+  .hours-parts span {
+    white-space: pre;
+  }
+  .hours-head h3 {
+    font-size: 1em;
+  }
+}

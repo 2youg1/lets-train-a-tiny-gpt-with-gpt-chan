@@ -1,0 +1,51 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.preserve-name[data-ink='third-seat'] {
+  opacity: 0.95;
+}
+.preserve-name[data-ink='third-seat'] > span {
+  letter-spacing: 0;
+  width: 1em;
+  transform: translate(-50%, -50%);
+}
+.preserve-name[data-ink='third-seat'] svg {
+  display: block;
+  width: 100%;
+  font-family: var(--serif);
+  font-weight: 620;
+  overflow: visible;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #stage.playing:not(.static) [data-ink='third-seat'] [data-draw='true'] .seat-stroke {
+    stroke-dasharray: 1 1;
+    animation: seat-draw var(--stroke-time) ease-out var(--stroke-delay) both;
+  }
+  #stage.playing:not(.static) [data-ink='third-seat'] [data-dragon='third'] {
+    animation: seat-white 520ms ease-out 1280ms both;
+  }
+}
+@keyframes seat-draw {
+  from {
+    stroke-dashoffset: 1;
+    fill-opacity: 0;
+  }
+  72% {
+    fill-opacity: 0;
+  }
+  to {
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
+  }
+}
+@keyframes seat-white {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (min-aspect-ratio: 11/10) {
+  #stage.playing[data-full='false'] .shot-layer[data-art='traininink'] .photo {
+    top: 2.8dvh;
+  }
+}

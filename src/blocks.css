@@ -1,0 +1,45 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.preserve-name[data-ink='blocksum'] > span {
+  width: 1em;
+  transform: translate(-50%, -50%);
+  letter-spacing: 0;
+}
+.preserve-name[data-ink='blocksum'] svg {
+  display: block;
+  width: 100%;
+  font-family: var(--serif);
+  font-weight: 600;
+}
+.playing[data-full='false']:has(.stream) .preserve-name[data-ink='blocksum'] {
+  display: none;
+}
+@media (min-aspect-ratio: 11/10) {
+  #stage.playing[data-line='9.124'][data-full='false'] .shot-layer[data-inset] {
+    --panel-h: min(74dvh, calc(var(--panel-top, 55dvh) * 1.18));
+  }
+}
+.preserve-name[data-ink='sumonhand'] > span {
+  transform: translate(-50%, -50%) rotate(-19deg);
+  font-family: Ume, var(--serif);
+  color: #302645;
+  letter-spacing: 0;
+}
+.preserve-name[data-ink='kilnslip'] > span {
+  font-family: var(--serif);
+  font-weight: 600;
+  color: #293562;
+  text-align: center;
+  letter-spacing: 0.1em;
+  transform: translate(-50%, -50%) rotate(-0.7deg);
+}
+.preserve-name[data-ink='kilnslip'] small {
+  display: block;
+  color: #392a3a;
+  font-family: Ume, var(--serif);
+  font-weight: 400;
+  font-size: 0.94em;
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+  border-top: 0.04em solid #303361;
+  margin-top: 0.18em;
+}

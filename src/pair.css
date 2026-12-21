@@ -1,0 +1,157 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.preserve-name:is([data-ink='run-logs'], [data-ink='two-cards']) > span {
+  width: 1em;
+  letter-spacing: 0;
+  transform: translate(-50%, -50%);
+}
+.preserve-name:is([data-ink='run-logs'], [data-ink='two-cards']) svg {
+  display: block;
+  width: 100%;
+  font-family: var(--serif);
+  font-weight: 620;
+}
+.preserve-name[data-ink='run-logs'] {
+  opacity: 1;
+  mix-blend-mode: normal;
+}
+#stage.playing[data-full='false']:has(.exam-paper[data-steps='true'])
+  .preserve-name:is([data-ink='run-logs'], [data-ink='two-cards']) {
+  display: none;
+}
+.exam-paper[data-steps='true'] .scale-sheet .paper-choices button {
+  min-width: 3.83em;
+  padding: 0.25em 0.43em;
+}
+.exam-paper[data-screen='true'] .scale-sheet {
+  background: linear-gradient(135deg, #1a3052, #102448 37%, #161e39);
+  border-color: #a2c0e494;
+  color: #d0e6fb;
+  border-radius: 0.44em;
+  outline-color: #7fa6c847;
+}
+.exam-paper[data-screen='true'] .scale-sheet output {
+  color: #ffe8b9;
+}
+.exam-paper[data-screen='true'] .scale-sheet .paper-choices button {
+  color: #e2f4ff;
+  background: #355276;
+  border-color: #bde7fd5c;
+}
+.exam-paper[data-screen='true'] .scale-sheet .paper-choices button[aria-pressed='true'] {
+  color: #163244;
+  background: #a9ebeb;
+  border-color: transparent;
+}
+.exam-paper[data-screen='true'] .scale-sheet .paper-choices button:focus-visible {
+  outline-color: #ffe8ac;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #stage.playing:not(.static) [data-ink='run-logs'] [data-open='true'] {
+    animation: extent 1s cubic-bezier(0.24, 0.68, 0.3, 1) 0.41s both;
+  }
+  #stage.playing:not(.static) [data-ink='run-logs'] .axis-pencil {
+    animation: tap-axis 1.49s ease both;
+  }
+}
+@keyframes extent {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+@keyframes tap-axis {
+  0% {
+    opacity: 0;
+    translate: -56px -28px;
+  }
+  20% {
+    opacity: 1;
+    translate: -16px -13px;
+  }
+  24%,
+  54% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+    translate: -70px -38px;
+  }
+}
+@media (max-aspect-ratio: 11/10) {
+  #stage.playing[data-full='false'] .shot-layer[data-art='andtheninety'] {
+    --scene-height: 99vw;
+  }
+  #stage.playing[data-full='false'] .shot-layer[data-art='allready'] {
+    --scene-height: min(106vw, 64dvh);
+  }
+  #stage.playing[data-full='false'] .shot-layer[data-art='allready'] .photo {
+    top: max(0px, calc(var(--reading-top, 64dvh) * 0.5 - min(53vw, 32dvh)));
+    mask-image: linear-gradient(transparent, black 6%, black 93%, transparent);
+  }
+  #stage.playing[data-full='false'] .shot-layer[data-art='incarryon'] {
+    --scene-height: 100vw;
+  }
+  #stage.playing[data-full='false'] .shot-layer[data-art='notatomorrow'] {
+    --scene-height: 104vw;
+  }
+  #stage.playing[data-full='false'] .shot-layer[data-art='equalchance'] {
+    --scene-height: 97vw;
+  }
+  #stage.playing[data-full='false'] .shot-layer[data-art='approved'] {
+    --scene-height: 101vw;
+  }
+}
+@media (min-aspect-ratio: 11/10) {
+  #stage.playing[data-full='false'] .shot-layer[data-art='allready'] .photo {
+    mask-image:
+      linear-gradient(90deg, transparent, black 6%, black 94%, transparent),
+      linear-gradient(black 93%, transparent);
+    mask-composite: intersect;
+  }
+}
+
+.preserve-name:is([data-ink='crane-notes'], [data-ink='wing-cover']) > span {
+  width: 1em;
+  letter-spacing: 0;
+  transform: translate(-50%, -50%);
+}
+.preserve-name:is([data-ink='crane-notes'], [data-ink='wing-cover']) svg {
+  display: block;
+  width: 100%;
+  font-family: var(--serif);
+  font-weight: 620;
+}
+#stage.playing[data-full='false']:has(.exam-paper[data-egret='true']) .preserve-name[data-ink='crane-notes'] {
+  display: none;
+}
+.numbers.exam-paper .scale-sheet .paper-choices[data-count='5'] {
+  gap: 0.29em;
+}
+.numbers.exam-paper .scale-sheet .paper-choices[data-count='5'] button {
+  min-width: 3.7em;
+  font-size: 0.89em;
+  padding: 0.29em 0.48em;
+}
+
+#stage[data-full='true'] .exam-paper {
+  display: none;
+}
+@media (max-aspect-ratio: 3/5) {
+  #stage.playing[data-full='false'] .shot-layer[data-art='meantosee'][data-portrait='true'] .photo {
+    height: min(77%, 150vw) !important;
+    object-position: 50% 16% !important;
+  }
+}
+@media (aspect-ratio > 3/5) and (max-aspect-ratio: 11/10) {
+  #stage.playing[data-full='false'] .shot-layer[data-art='meantosee'] {
+    --scene-height: 63vw;
+  }
+  #stage.playing[data-full='false'] .shot-layer[data-art='meantosee'] .photo {
+    object-position: 16% 56% !important;
+  }
+}
