@@ -25,7 +25,7 @@
   border-color: #ffc88378;
 }
 .picked-pair code {
-  font-family: ui-monospace, monospace;
+  font-family: var(--mono, monospace);
   line-height: 1.4;
   white-space: nowrap;
   letter-spacing: -0.02em;

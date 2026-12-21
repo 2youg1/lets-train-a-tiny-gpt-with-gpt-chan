@@ -33,7 +33,7 @@ export function nightMail(copy: string) {
   const title = label(385, 221, copy, copy.length > 9 ? 42 : 55, ink)
   title.setAttribute('transform', 'rotate(-1.5 385 221)')
   title.setAttribute('letter-spacing', copy.length > 9 ? '2' : '9')
-  title.setAttribute('style', 'font-family:Ume,serif')
+  title.setAttribute('style', 'font-family:var(--serif)')
   return svg
 }
 
@@ -278,7 +278,7 @@ export function bookEnd(text: string) {
   const rows = text.match(/[^。，]+[。，]/g) ?? [text]
   rows.forEach((word, j) => {
     const t = p.label(18 + j * 27, 104 + 77 * j, word, 47, '#36375a', 'start')
-    t.setAttribute('style', 'font-family:Ume, serif')
+    t.setAttribute('style', 'font-family:var(--serif)')
     t.setAttribute('transform', 'rotate(-3 170 ' + (104 + 77 * j) + ')')
   })
   p.path('M94 300 q64 -13 167 -10 m-89 12 l48 -4', cherry, 2.5)

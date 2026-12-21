@@ -3,7 +3,7 @@
   --st-ink:#eef6ff; --st-cool:#90e4ed; --st-gold:#f7d99c;
   --st-soft:#b7cce1; --st-line:rgb(178 221 255 / .22);
   --st-blue:rgb(130 216 237 / .11);
-  font: 400 clamp(14px, 1.09vw, 16px)/1.65 system-ui, "Microsoft Yahei", sans-serif;
+  font: 400 clamp(14px, 1.09vw, 16px)/1.65 var(--ui, sans-serif);
   font-variant-numeric:tabular-nums;
   color:var(--st-ink); text-align:left;
   max-width:880px; min-width:0; margin:0 auto;
@@ -59,7 +59,8 @@
 }
 .st-transcript div {font-size:.8em; letter-spacing:.14em}
 .st-transcript pre {
-  color:var(--st-ink); font: .95em/1.65 ui-monospace, Consolas, monospace;
+  color:var(--st-ink); font: var(--code-size, 14px)/var(--code-leading, 1.6) var(--mono, monospace);
+  font-variant-ligatures:var(--ligatures, none);
   margin:.6em 0 0; white-space:pre-wrap; overflow-wrap:anywhere; user-select:text;
 }
 .st-feedback p {color:var(--st-gold); margin-top:.5em; font-size:.96em}

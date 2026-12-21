@@ -289,7 +289,7 @@ function ledger(i: number) {
     '#ebefc3',
     'end',
   )
-  display.setAttribute('font-family', 'monospace')
+  display.setAttribute('font-family', 'var(--mono, monospace)')
   display.setAttribute('data-calc', '')
   screen.append(display)
   const key = p.mark('g', { transform: 'rotate(8 1314 552)' })

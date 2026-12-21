@@ -1,12 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 @import './onPaper.css';
-@font-face {
-  font-family: 'Ume';
-  font-style: normal;
-  font-display: swap;
-  src: url('@fontsource/ma-shan-zheng/files/ma-shan-zheng-chinese-simplified-400-normal.woff2')
-    format('woff2');
-}
 .preserve-name[data-ink='shoplist'] > span {
   width: 10.4em;
   text-align: left;
@@ -26,7 +19,7 @@
   display: none;
 }
 .preserve-name[data-ink='handset'] {
-  font-family: ui-monospace, monospace;
+  font-family: var(--mono, monospace);
   mix-blend-mode: screen;
   color: #effbff;
   text-shadow: 0 0 0.5em #9ccdff60;
@@ -52,7 +45,7 @@
   border-collapse: collapse;
   width: 16em;
   font-size: 1em;
-  font-family: 'Ume', var(--serif);
+  font-family: var(--serif);
   line-height: 1.13;
 }
 .preserve-name[data-ink='lookup'] :is(td, th) {
@@ -80,7 +73,7 @@
   stroke: #31405c;
   stroke-width: 1.8;
   stroke-linejoin: round;
-  font-family: 'Ume', var(--serif);
+  font-family: var(--serif);
   letter-spacing: normal;
 }
 .preserve-name[data-ink='loop'] > span,
@@ -100,9 +93,7 @@
 .preserve-name[data-ink='scores'] table {
   border-collapse: collapse;
   width: 20em;
-  font:
-    1em/1.16 Ume,
-    var(--serif);
+  font: 1em/1.16 var(--serif);
 }
 .preserve-name[data-ink='scores'] :is(td, th) {
   font-weight: 400;
@@ -332,7 +323,7 @@
   position: absolute;
   top: calc(50% + 4.86em);
   left: 47.5%;
-  font:600 .96em/1 'Liberation Mono',monospace;
+  font:600 .96em/1 var(--mono, monospace);
   letter-spacing:.093em;
   color:#4a3429;
   transform: translate(-50%,-50%) rotate(-1.4deg);
@@ -387,7 +378,7 @@
 .preserve-name[data-ink='codepage'] > span {
   transform: translate(-50%, -50%) rotate(-0.27deg);
   text-align: left;
-  font-family: ui-monospace, 'Liberation Mono', Ume, var(--serif);
+  font-family: var(--mono, monospace);
   letter-spacing: 0;
   line-height: 1.91;
   color: #20264b;
@@ -478,7 +469,7 @@
   background: #bfeaff;
 }
 .backing-up small {
-  font-family: ui-monospace, monospace;
+  font-family: var(--mono, monospace);
 }
 .preserve-name[data-ink='confession'] {
   mix-blend-mode: normal;
@@ -586,9 +577,7 @@
   height: 54%;
 }
 .preserve-name[data-ink='lastdraw'] > span.training-names {
-  font:
-    0.59em/1.45 ui-monospace,
-    monospace;
+  font: 0.59em/1.45 var(--mono, monospace);
   white-space: pre;
   text-align: left;
   color: #e4f8fc;
@@ -669,9 +658,7 @@
 }
 .preserve-name[data-ink='lastdraw'] > span.model-vars {
   color: #def3fe;
-  font:
-    0.65em/1.4 ui-monospace,
-    monospace;
+  font: 0.65em/1.4 var(--mono, monospace);
   text-align: left;
   letter-spacing: 0.04em;
   white-space: pre;
@@ -700,9 +687,7 @@
 }
 .two-lines small {
   color: #9ecbe7;
-  font:
-    0.78em/1.2 ui-monospace,
-    monospace;
+  font: 0.78em/1.2 var(--mono, monospace);
 }
 .two-lines .sample-line {
   color: #fff4cf;
@@ -722,7 +707,7 @@
  transform:translate(-50%,-50%) rotate(-7deg);
  color:#993629;
  letter-spacing:.05em;
- font-family:Ume,var(--serif);
+ font-family:var(--serif);
 }
 .preserve-name:is([data-ink='case-label'],[data-ink='lamp-notes'],[data-ink='bell-ink'],[data-ink='expert-tray'],[data-ink='printing']) > span {
   width:1em; transform:translate(-50%,-50%); letter-spacing:0;

@@ -10,7 +10,7 @@ const ink = '#452e32',
 // A brass-framed paper label. Even the furthest-away lettering is real text.
 export function curtainLabel() {
   const p = page(720, 164, '小红回家。演到一半，随时可以停。')
-  p.label(360, 71, '小 红 回 家', 66, rose).setAttribute('font-family', 'Ume, serif')
+  p.label(360, 71, '小 红 回 家', 66, rose).setAttribute('font-family', 'var(--serif)')
   p.label(360, 133, '演到一半，随时可以停。', 39, ink)
   for (const s of [-1, 1]) {
     const x = 360 + 210 * s

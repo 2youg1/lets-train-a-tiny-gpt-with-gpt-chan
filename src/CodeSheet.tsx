@@ -107,10 +107,10 @@ function sourceRows(target: HTMLElement, code: string) {
   target.replaceChildren(fragment)
 }
 
-export function CodeSheet(props: { source: string; notebook?: boolean }) {
+export function CodeSheet(props: { source: string; notebook?: boolean; preview?: boolean }) {
   let code!: HTMLElement, pre!: HTMLPreElement
   let timeout: number | undefined
-  const [wrap, setWrap] = createSignal(true)
+  const [wrap, setWrap] = createSignal(!props.preview)
   const [status, setStatus] = createSignal('')
   const endOfWeights = () => {
     const block = props.source.match(/\nmatrices = unpack\("""\n([A-Za-z0-9+/=\n]{1000,})\n"""\)/)
@@ -150,22 +150,24 @@ export function CodeSheet(props: { source: string; notebook?: boolean }) {
   }
   return (
     <section class="code-sheet" data-wrap={String(wrap())} aria-label="Python 代码">
-      <div class="code-tools">
-        <button type="button" aria-pressed={wrap() ? 'true' : 'false'} onClick={() => setWrap((v) => !v)}>
-          {wrap() ? '✓ 自动折行' : '自动折行'}
-        </button>
-        <button type="button" onClick={copy} aria-live="polite">
-          {status() || '复制代码'}
-        </button>
-        <Show when={endOfWeights() > 0}>
-          <button type="button" onClick={revealRun}>
-            跳过参数 ↓
+      <Show when={!props.preview}>
+        <div class="code-tools">
+          <button type="button" aria-pressed={wrap() ? 'true' : 'false'} onClick={() => setWrap((v) => !v)}>
+            {wrap() ? '✓ 自动折行' : '自动折行'}
           </button>
-        </Show>
-      </div>
-      <p class="code-guide">
-        {wrap() ? '左侧是行号，弯箭头表示接上行。复制时保留原缩进。' : '每行按原样显示。左右滑动可查看长行。'}
-      </p>
+          <button type="button" onClick={copy} aria-live="polite">
+            {status() || '复制代码'}
+          </button>
+          <Show when={endOfWeights() > 0}>
+            <button type="button" onClick={revealRun}>
+              跳过参数 ↓
+            </button>
+          </Show>
+        </div>
+        <p class="code-guide">
+          {wrap() ? '左侧是行号，弯箭头表示接上行。复制时保留原缩进。' : '每行按原样显示。左右滑动可查看长行。'}
+        </p>
+      </Show>
       <pre ref={pre} class={props.notebook ? 'studio-code' : ''} tabindex={0}>
         <code ref={code} />
       </pre>

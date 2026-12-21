@@ -43,7 +43,7 @@
   transform: translate(-50%, -50%);
 }
 .preserve-name[data-ink='exam-a'] g:first-of-type {
-  font-family: Ume, var(--serif);
+  font-family: var(--serif);
   font-weight: 400;
 }
 .preserve-name[data-ink='study-pc'] {
@@ -51,5 +51,5 @@
   opacity: 1;
 }
 .preserve-name[data-ink='study-pc'] svg {
-  font-family: monospace;
+  font-family: var(--mono, monospace);
 }

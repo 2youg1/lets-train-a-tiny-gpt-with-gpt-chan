@@ -271,7 +271,7 @@
     .extra-note .two-routes button,
     .stairs output
   ) {
-  font-family: Arial, 'Liberation Sans', Ume, var(--serif);
+  font-family: Arial, 'Liberation Sans', var(--serif);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
 }

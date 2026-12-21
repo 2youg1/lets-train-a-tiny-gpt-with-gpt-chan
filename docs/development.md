@@ -15,25 +15,25 @@ bun run start
 ```
 
 - `bun run build` 只生成 `dist/`，部署时以该目录为网站根目录。Bun 静态服务器支持音频范围请求。
-- `bun run offline` 先做正式构建，再写出 `release/v0.2.0/Raintrain.html` 和 `_portable` 目录下的入口与媒体清单。脚本会检查单一 JS、CSS 与字体文件的打包约定，音频和插画按需解码。主脚本包含完整剧本与实验，构建时会超过 Vite 默认的 500 kB 提醒阈值。
+- `bun run offline` 先做正式构建，再写出 `release/v0.2.1/Raintrain.html` 和 `_portable` 目录下的入口与媒体清单。脚本会检查单一 JS、CSS 与字体文件的打包约定，音频和插画按需解码。主脚本包含完整剧本与实验，构建时会超过 Vite 默认的 500 kB 提醒阈值。
 - 雨丝与星屑优先使用 WebGPU，不可用时回退到 Canvas 2D。可关闭动态演出。音效用 Web Audio，配乐由浏览器音频元素播放，输出跟随浏览器和操作系统。网页版没有直接调用 Windows WASAPI。
-- 剧本和术语在 `src/content/`，实验在 `src/labs/`，章节、周目和存档格式见 `src/book.ts`。素材已放在 `public/`。开发和构建都无需图像生成服务。标题字稿可用装有 fontTools 的 Python 运行 `scripts/logo.py` 重新生成。
+- 剧本和术语在 `src/content/`，实验在 `src/labs/`，章节、周目和存档格式见 `src/book.ts`。素材已放在 `public/`。开发和构建都无需图像生成服务。标题字稿可用装有 fontTools 的 Python 运行 `scripts/logo.py` 重新生成。两个 `@fontsource` 开发依赖仅用于生成这份 SVG。游戏界面与代码使用 `src/fonts/` 中的更纱等宽 SC，来源及许可见 [NOTICE.md](../NOTICE.md)。
 
 ## 制作离线包
 
-先提交要发行的源码，再在干净的 Git 工作区执行下列命令。两个游戏版本、独立放映文件、源码包和原声包放在同一目录，文件名沿用 Raintrain。压缩脚本会校验各归档并输出 `release/v0.2.0/SHA256SUMS`。
+先提交要发行的源码，再在干净的 Git 工作区执行下列命令。两个游戏版本、独立放映文件、源码包和原声包放在同一目录，文件名沿用 Raintrain。压缩脚本会校验各归档并输出 `release/v0.2.1/SHA256SUMS`。
 
 ```sh
 bun run offline
 bun scripts/evening.ts
 bun scripts/matinee.ts
-git archive --format=zip --prefix=lets-train-a-tiny-gpt-with-gpt-chan/ -o release/v0.2.0/Raintrain-source.zip HEAD
+git archive --format=zip --prefix=lets-train-a-tiny-gpt-with-gpt-chan/ -o release/v0.2.1/Raintrain-source.zip HEAD
 python3 scripts/release.py
 ```
 
 ## 制作 npm 包
 
-在已推送到 GitHub 的干净提交上运行 `bun run pack:npm`。根目录的 `package.json` 保留 `private`，打包脚本会在 `release/v0.2.0/` 生成独立的 `.tgz`，不会自动发布。
+在已推送到 GitHub 的干净提交上运行 `bun run pack:npm`。根目录的 `package.json` 保留 `private`，打包脚本会在 `release/v0.2.1/` 生成独立的 `.tgz`，不会自动发布。
 
 npm 包包含启动器、编译后的网页、资源校验清单和许可。安装时，npm 按打包时的完整提交号从 GitHub 下载 `raintrain` 依赖。启动器只向本机提供清单内的游戏文件。安装完成后，运行 `npx --offline lets-train-a-tiny-gpt-with-gpt-chan --check` 可在断网时逐项校验。用 `--port 0` 可临时挑一个空闲端口。
 
@@ -46,6 +46,7 @@ bun run check
 bun test
 bun run offline
 node tests/title.mjs
+node tests/fonts.mjs
 node tests/journey.mjs
 node tests/portability.mjs
 node tests/keepsake.mjs

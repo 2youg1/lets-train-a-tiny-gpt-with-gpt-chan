@@ -159,12 +159,12 @@ export function fogRule(i: number) {
     lead = '#534740'
   const note = (x: number, y: number, text: string, tilt: number, color = lead, size = 34) => {
     const label = p.label(x, y, text, size, color, 'start')
-    label.style.fontFamily = 'Ume,var(--serif)'
+    label.style.fontFamily = 'var(--serif)'
     label.setAttribute('transform', 'rotate(' + tilt + ' ' + x + ' ' + y + ')')
   }
   const mono = (x: number, y: number, text: string, c = ink) => {
     const label = p.label(x, y, text, 41, c, 'start')
-    label.style.fontFamily = 'ui-monospace,"Liberation Mono",monospace'
+    label.style.fontFamily = 'var(--mono, monospace)'
   }
   note(24, 56, '值夜　第一版', -4)
   note(488, 33, '接到的消息', 4)
@@ -204,7 +204,7 @@ export function nameBadge() {
   p.path('M25 64H615', '#425063', 2)
   p.label(319, 162, 'GPT', 94, '#2d2933').setAttribute('text-anchor', 'end')
   const last = p.label(351, 170, '酱', 113, '#363453', 'start')
-  last.style.fontFamily = 'Ume,var(--serif)'
+  last.style.fontFamily = 'var(--serif)'
   last.setAttribute('transform', 'rotate(-11 362 136)')
   p.label(301, 228, '夜 间 值 班', 35, '#325168')
   return p.svg

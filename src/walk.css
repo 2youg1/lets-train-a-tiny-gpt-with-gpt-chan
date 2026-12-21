@@ -102,7 +102,7 @@
   font-size: clamp(15px, 1.18vw, 17px);
 }
 .walk h3 {
-  font-family: 'Ume', var(--serif);
+  font-family: var(--serif);
   font-weight: 400;
   font-size: clamp(32px, 3.2vw, 42px);
   letter-spacing: 0.08em;
@@ -247,9 +247,7 @@
 }
 .preserve-name[data-ink='town-map'] > span span {
   position: absolute;
-  font:
-    400 0.035em/1.05 'Ume',
-    var(--serif);
+  font: 400 0.035em/1.05 var(--serif);
   transform: translate(-50%, -50%);
   border-width: 0.038em;
   outline-width: 0.045em;

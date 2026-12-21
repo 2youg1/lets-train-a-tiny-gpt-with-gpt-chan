@@ -69,9 +69,7 @@
   transform: scaleX(-1) rotate(-42deg);
 }
 .path-buttons span {
-  font:
-    500 0.77em/1.2 system-ui,
-    sans-serif;
+  font: 500 0.77em/1.2 var(--ui, sans-serif);
 }
 .two-ledgers {
   display: flex;
@@ -86,9 +84,7 @@
 }
 .two-ledgers b {
   color: #264361;
-  font:
-    500 1.06em/1.4 system-ui,
-    sans-serif;
+  font: 500 1.06em/1.4 var(--ui, sans-serif);
   font-variant-numeric: tabular-nums;
 }
 .trail-notes output {

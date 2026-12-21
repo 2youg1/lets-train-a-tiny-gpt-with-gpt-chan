@@ -12,7 +12,7 @@
   width: 100%;
   display: block;
   font-weight: 500;
-  font-family: system-ui, sans-serif;
+  font-family: var(--ui, sans-serif);
 }
 @keyframes train-caret {
   50% {
@@ -70,7 +70,7 @@
 .preserve-name[data-ink='stonepath'] svg {
   display: block;
   width: 100%;
-  font-family: 'Ume', var(--serif);
+  font-family: var(--serif);
   font-weight: 400;
   filter: drop-shadow(0 0 5px #4a8df580);
 }

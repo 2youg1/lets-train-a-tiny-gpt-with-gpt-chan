@@ -3,7 +3,7 @@ import { readdir, readFile, mkdir } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { writePage } from './pageWriter'
 const dist = resolve(import.meta.dir, '../dist')
-const output = resolve(import.meta.dir, '../release/v0.2.0')
+const output = resolve(import.meta.dir, '../release/v0.2.1')
 await mkdir(output, { recursive: true })
 const files = (await readdir(dist, { recursive: true, withFileTypes: true }))
   .filter((f) => f.isFile())

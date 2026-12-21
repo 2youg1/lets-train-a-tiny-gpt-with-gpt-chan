@@ -117,7 +117,7 @@ export function wroteIt(i: number, morning = false) {
     480,
     morning ? '小红回家　演职员　风铃由五点钟的太阳提供' : '小红回家　演职员',
   )
-  label(380, 66, '小 红 回 家', 62, rust).setAttribute('font-family', 'Ume, serif')
+  label(380, 66, '小 红 回 家', 62, rust).setAttribute('font-family', 'var(--serif)')
   path('M97 91H663', pencil, 2)
   const list = [
     ['原　作', '小满　小惠'],
@@ -131,7 +131,7 @@ export function wroteIt(i: number, morning = false) {
     if (i < 141 || (k === 5 && i < 145)) continue
     const y = 142 + k * 59
     label(196, y, list[k][0], 39, blue)
-    label(351, y, list[k][1], 44, ink, 'start').setAttribute('font-family', 'Ume, serif')
+    label(351, y, list[k][1], 44, ink, 'start').setAttribute('font-family', 'var(--serif)')
   }
   if (morning) {
     const cx = 645,

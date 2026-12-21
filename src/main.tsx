@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { allSaves, downloadSave, importSave, type ImportPlan } from './savefiles'
+import { fontStyle } from './fonts'
 import { asset } from './media'
 import { render } from '@solidjs/web'
 import { createSignal, createMemo, Show, For, onCleanup, createEffect } from 'solid-js'
@@ -761,6 +762,7 @@ function App() {
   return (
     <div
       id="stage"
+      style={fontStyle(prefs())}
       data-shot={shot().art}
       data-line={position().c + '.' + position().i}
       data-full={hidden() || complete() ? 'true' : 'false'}

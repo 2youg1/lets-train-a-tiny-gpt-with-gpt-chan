@@ -141,7 +141,7 @@
   width: 100%;
   display: block;
   overflow: visible;
-  font-family: Ume, var(--serif);
+  font-family: var(--serif);
 }
 @media (max-aspect-ratio: 11/10) {
   #stage.playing[data-full='false'] .shot-layer[data-art='paper'] {

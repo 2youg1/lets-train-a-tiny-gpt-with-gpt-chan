@@ -11,7 +11,7 @@
   display: block;
   width: 100%;
   overflow: visible;
-  font-family: Ume, var(--serif);
+  font-family: var(--serif);
 }
 .preserve-name[data-ink='impression'] [data-flower] {
   opacity: 0.87;

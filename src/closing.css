@@ -116,7 +116,7 @@
   gap: 1em;
   flex-wrap: wrap;
   color: #e2eafa;
-  font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  font-family: var(--ui);
   font-size: max(0.77em, 13px);
 }
 .end-links button {
@@ -195,7 +195,7 @@
   min-height: 44px;
 }
 .end-book .credits {
-  font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  font-family: var(--ui);
 }
 .saved-slip {
   text-align: center;

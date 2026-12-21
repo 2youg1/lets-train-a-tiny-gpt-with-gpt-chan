@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { cleanFont, fontDefaults, type FontPreferences } from './fonts'
 import {bookAt} from './content/recordBook'
 import { normalizeStudy, type Progress } from './study'
 import { cleanResult, shownScore, souvenir, type Result } from './content/results'
@@ -200,7 +201,7 @@ export interface Journal {
   favorites: string[]
   study: Progress
   read: string[]
-  prefs: {
+  prefs: FontPreferences & {
     volume: number
     score: number
     room: number
@@ -210,7 +211,6 @@ export interface Journal {
     autoDelay: number
     fx: boolean
     sounds: boolean
-    size: number
   }
 }
 function cleanMark(m: Mark): Mark {
@@ -275,17 +275,17 @@ export function normalize(state: Partial<Journal>): Journal {
     autoDelay: 2.5,
     fx: typeof matchMedia === 'undefined' || !matchMedia('(prefers-reduced-motion: reduce)').matches,
     sounds: true,
-    size: 100,
+    ...fontDefaults,
   }
   const num = (
-    key: 'volume' | 'score' | 'room' | 'cues' | 'speed' | 'autoDelay' | 'size',
+    key: 'volume' | 'score' | 'room' | 'cues' | 'speed' | 'autoDelay' | 'size' | 'codeSize' | 'codeLeading',
     min: number,
     max: number,
   ) => {
     const n = state.prefs?.[key]
     return n != null && Number.isFinite(n) && n >= min && n <= max ? n : defaults[key]
   }
-  const bool = (key: 'muted' | 'fx' | 'sounds') =>
+  const bool = (key: 'muted' | 'fx' | 'sounds' | 'ligatures') =>
     typeof state.prefs?.[key] === 'boolean' ? state.prefs[key] : defaults[key]
   const seen = Array.isArray(state.plates)
     ? state.plates.filter((k) => typeof k === 'string' && Object.hasOwn(plates, k))
@@ -320,7 +320,13 @@ export function normalize(state: Partial<Journal>): Journal {
       autoDelay: num('autoDelay', 1, 8),
       fx: bool('fx'),
       sounds: bool('sounds'),
+      uiFont: cleanFont('uiFont', state.prefs?.uiFont),
+      readingFont: cleanFont('readingFont', state.prefs?.readingFont),
+      codeFont: cleanFont('codeFont', state.prefs?.codeFont),
       size: num('size', 85, 135),
+      codeSize: num('codeSize', 12, 24),
+      codeLeading: num('codeLeading', 1.3, 2.2),
+      ligatures: bool('ligatures'),
     },
     auto,
     exposures: restoreScreens(state, read, auto),

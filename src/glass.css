@@ -9,7 +9,7 @@
   display: grid;
   place-items: center;
   container-type: size;
-  font-family: Ume, var(--serif);
+  font-family: var(--serif);
   color: #f4fbff;
   text-align: center;
 }
@@ -35,9 +35,7 @@
   fill: currentColor;
   stroke: none;
   text-anchor: middle;
-  font:
-    400 28px/1 Ume,
-    var(--serif);
+  font: 400 28px/1 var(--serif);
 }
 .glass-panel .bowl-title {
   fill: #e0f4ff;

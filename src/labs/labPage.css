@@ -70,9 +70,7 @@
   color: #adddeb;
   background: transparent;
   border: 1px solid transparent;
-  font:
-    500 13px/1.4 system-ui,
-    sans-serif;
+  font: 500 13px/1.4 var(--ui, sans-serif);
   letter-spacing: 0.055em;
 }
 .panel .lab-page[data-turn='true'] .lab-turn {

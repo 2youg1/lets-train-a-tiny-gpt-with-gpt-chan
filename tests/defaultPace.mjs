@@ -72,6 +72,7 @@ try {
     await delay(75)
   await p.goto(base, { waitUntil: 'domcontentloaded' })
   await press('系统设置')
+  await press('存档与备份')
   await press('本机计时')
   await p.keyboard.press('Escape')
   await press('开始故事')

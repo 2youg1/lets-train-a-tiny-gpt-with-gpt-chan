@@ -41,7 +41,7 @@ export function playbill(i: number, opening?: number) {
         g.append(path('M' + (x - 16) + ' 172q9 -5 18 0t15 0', sea, 3))
       } else {
         const text = label(x, 217, title[no], 134, no === 1 ? rust : sea)
-        text.setAttribute('font-family', 'Ume, serif')
+        text.setAttribute('font-family', 'var(--serif)')
         g.append(text)
       }
     }
@@ -54,7 +54,7 @@ function numberblock(i: number) {
   const ready = i >= 80
   const { svg, rect, label } = page(840, 356, ready ? '焙 · UTF-8 编码，三个字节' : '焙')
   if (!ready) {
-    label(420, 221, '焙', 177, milk).setAttribute('font-family', 'Ume,serif')
+    label(420, 221, '焙', 177, milk).setAttribute('font-family', 'var(--serif)')
     return svg
   }
   label(420, 68, '焙　·　UTF-8', 58, milk)
@@ -79,7 +79,7 @@ export function printLeaf(id: string, i: number) {
   if (id === 'askthedragon') {
     const { svg, label } = page(720, 190, '周五再来')
     const text = label(360, 139, '周 五 再 来', 120, '#654244')
-    text.setAttribute('font-family', 'Ume, serif')
+    text.setAttribute('font-family', 'var(--serif)')
     text.setAttribute('transform', 'rotate(-2,360,90)')
     return svg
   }

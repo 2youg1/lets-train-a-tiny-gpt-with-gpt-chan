@@ -94,7 +94,7 @@ export function credits() {
   )
   p.svg.classList.add('nap-credits')
   const { path, label } = p
-  label(421, 71, '小 红 回 家', 72, cider).setAttribute('font-family', 'Ume, serif')
+  label(421, 71, '小 红 回 家', 72, cider).setAttribute('font-family', 'var(--serif)')
   path('M25 98H817M75 109H767', cider, 2.4)
   const rows = [
     ['原作', '小满、小惠'],
@@ -112,7 +112,7 @@ export function credits() {
     const x = n >= 5 ? 532 : 78,
       y = 181 + (n % 5) * 78
     label(x, y, role, 42, '#185364')
-    if (name) label(x + 86, y, name, 52, night, 'start').setAttribute('font-family', 'Ume, serif')
+    if (name) label(x + 86, y, name, 52, night, 'start').setAttribute('font-family', 'var(--serif)')
     else sun(p, 683, y - 13, 23, true)
   }
   path('M444 146V503', '#b36e51', 2).setAttribute('stroke-dasharray', '4 10')

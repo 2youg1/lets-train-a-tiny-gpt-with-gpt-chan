@@ -3,7 +3,6 @@
   --study-line: #acdcff38;
   --study-accent: #8be5ee;
   --study-gold: #f6d99d;
-  --study-mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
   width: 100%;
   min-width: 0;
   max-height: 75dvh;
@@ -127,7 +126,8 @@
 .studio pre,
 .studio textarea,
 .studio code {
-  font-family: var(--study-mono);
+  font-family: var(--mono, monospace);
+  font-variant-ligatures: var(--ligatures, none);
   letter-spacing: normal;
 }
 .studio-code {
@@ -147,12 +147,11 @@
 .studio-editor pre,
 .studio textarea {
   padding: 14px 12px;
-  line-height: 24px;
+  line-height: var(--code-leading, 1.6);
   margin: 0;
   border: none;
-  font-size: 14px;
+  font-size: var(--code-size, 14px);
   white-space: pre;
-  font-variant-ligatures: none;
 }
 .studio-editor pre {
   padding-bottom: 44px;
@@ -189,6 +188,8 @@
   line-height: 1.9;
 }
 .studio-result pre {
+  font-size: var(--code-size, 14px);
+  line-height: var(--code-leading, 1.6);
   margin: 10px 0 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -260,9 +261,6 @@
   }
   .studio-editor pre {
     padding-bottom: 36px;
-  }
-  .studio textarea {
-    font-size: 16px;
   }
   .studio-nav {
     justify-content: space-between;

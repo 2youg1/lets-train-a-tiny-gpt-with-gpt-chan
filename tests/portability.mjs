@@ -43,7 +43,8 @@ try {
   }
   const desktop = await open(1280, 720)
   await tap(desktop, '系统设置')
-  await desktop.locator('.settings input').nth(1).press('End')
+  await desktop.getByLabel('文字速度').press('End')
+  await tap(desktop, '声音')
   await tap(desktop, '静音')
   await desktop.keyboard.press('Escape')
   await tap(desktop, '开始故事')
@@ -83,6 +84,7 @@ try {
   const phone = await open(320, 680)
   assert.equal(await state(phone), null)
   await tap(phone, '系统设置')
+  await tap(phone, '存档与备份')
   const upload = phone.locator('input[type=file]')
   await upload.setInputFiles(file)
   await tap(phone, '恢复全部')
@@ -109,6 +111,7 @@ try {
   assert.equal(await line(phone), manualLine)
   await phone.keyboard.press('Escape')
   await tap(phone, '系统设置')
+  await tap(phone, '存档与备份')
   data.progress.saves[5].mark.c = 99999
   await upload.setInputFiles({
     name: 'bad.json',

@@ -7,7 +7,7 @@
 .preserve-name:is([data-ink='maple'], [data-ink='arrivals'], [data-ink='putaway']) svg {
   display: block;
   width: 100%;
-  font-family: Ume, var(--serif);
+  font-family: var(--serif);
   font-weight: 400;
 }
 .preserve-name[data-ink='maple'] svg {

@@ -11,7 +11,7 @@
   width: 100%;
 }
 .cache-char {
-  font-family: Ume, var(--serif);
+  font-family: var(--serif);
   font-weight: 400;
 }
 #stage.playing[data-full='false']:has(.cache-paper)
