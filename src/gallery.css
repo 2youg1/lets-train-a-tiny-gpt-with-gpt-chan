@@ -91,6 +91,17 @@
 .print-card img {
   -webkit-user-drag: none;
 }
+.preserve-name[data-ink='teaching'] {
+  mix-blend-mode: normal;
+  opacity: 1;
+}
+.preserve-name[data-ink='teaching'] > span {
+  width: 1em;
+  aspect-ratio: 16 / 9;
+  transform: translate(-50%, -50%);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
 .gallery .print-card {
   position: absolute;
   inset: 0;

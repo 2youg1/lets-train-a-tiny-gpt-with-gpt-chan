@@ -4,6 +4,20 @@ import { variation, edition } from './content/memoryArt'
 import { terminal } from './content/monitor'
 import { lettering, inscribe } from './lettering'
 import { asset } from './media'
+import { mountInk } from './onPaper'
+import { answer } from './content/choices'
+import prints from './content/lessonPrints.json'
+
+// A still always shows the start of this line, never a later answer or
+// a guess about which control the reader may have dragged in the scene.
+const lessons: Record<string, Record<string, string>> = prints
+function lesson(id: string, at: Mark) {
+  const frames = lessons[id]
+  if (!frames || at.echo) return
+  const key = at.c + '.' + at.i
+  const part = id === 'cleardesk' ? answer(at.trail, 'parts') : -1
+  return (part > 0 && frames[key + '.' + part]) || frames[key]
+}
 
 // A progressive painting (a note, a classroom sketch or a paper play)
 // only gets the last stroke once the player has seen it in the story.
@@ -107,6 +121,7 @@ export function printMark(id: string, seen: Mark[], fallback?: Mark, current = s
   if (labelled.has(id)) return seen.filter((m) => m.trail || m.choice != null).at(-1) ?? current
   if (id === 'monitor')
     return seen.filter((m) => m.result).at(-1) ?? seen.find((m) => !!printInk(id, m)) ?? current
+  if (lessons[id]) return seen.filter((m) => lesson(id, m)).at(-1) ?? current
   if (opening.has(id) || variation(id, current)) return current
   return seen.find((m) => !!variation(id, m)) ?? current
 }
@@ -114,6 +129,8 @@ export function printMark(id: string, seen: Mark[], fallback?: Mark, current = s
 // Gameplay shows the final score in a separate live instrument. A gallery
 // frame uses a still version aligned to the CRT, including in the contact sheet.
 export function printInk(id: string, at?: Mark) {
+  const plate = at && lesson(id, at)
+  if (plate) return 'teaching|' + plate
   if (at && id === 'monitor') {
     const data = terminal(at)
     if (data) return 'screen|' + data.join('\n')
@@ -122,10 +139,24 @@ export function printInk(id: string, at?: Mark) {
   return lettering(id, at)
 }
 
+export function mountPrint(photo: HTMLImageElement, copy: string, id: string, tall: boolean) {
+  if (!copy.startsWith('teaching|')) return inscribe(photo, copy, id, tall)
+  const name = copy.slice('teaching|'.length)
+  const label = document.createElement('span')
+  label.className = 'preserve-name'
+  label.dataset.ink = 'teaching'
+  label.dataset.print = name
+  label.setAttribute('aria-hidden', 'true')
+  const ink = document.createElement('span')
+  ink.style.backgroundImage = 'url("' + asset('/memory/' + name + '.webp') + '")'
+  label.append(ink)
+  return mountInk(photo, label, 0.5, 0.5, 1)
+}
+
 // Keep the thousand-card wall and its filmstrip cheap to open. Mount the
 // same lettering as the large print only for thumbnails close to view.
 // Off-screen paper theatres release their drawing nodes and animation data.
-type Card = { id: string; ink?: ReturnType<typeof inscribe>; src?: string; copy?: string }
+type Card = { id: string; ink?: ReturnType<typeof mountPrint>; src?: string; copy?: string }
 export function contactSheet(pick: (id: string) => Mark | undefined) {
   const cards = new WeakMap<HTMLImageElement, Card>()
   const visible = new Set<HTMLImageElement>()
@@ -161,7 +192,7 @@ export function contactSheet(pick: (id: string) => Mark | undefined) {
     card.copy = copy
     resize.unobserve(photo)
     if (copy) {
-      card.ink = inscribe(photo, copy, id, false)
+      card.ink = mountPrint(photo, copy, id, false)
       resize.observe(photo)
       place(photo)
     }

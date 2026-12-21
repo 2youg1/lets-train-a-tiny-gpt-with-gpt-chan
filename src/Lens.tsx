@@ -2,8 +2,7 @@
 import { createEffect, onCleanup } from 'solid-js'
 import { asset } from './media'
 import { plates, type Mark } from './book'
-import { inscribe } from './lettering'
-import { printInk } from './galleryPrint'
+import { mountPrint, printInk } from './galleryPrint'
 
 type Point = { x: number; y: number }
 const point = (e: PointerEvent) => ({ x: e.clientX, y: e.clientY })
@@ -26,7 +25,7 @@ export function Lens(p: {
     dragged = false,
     origin: Point | undefined,
     lastTouch = 0
-  let label: ReturnType<typeof inscribe> | undefined
+  let label: ReturnType<typeof mountPrint> | undefined
   const pointers = new Map<number, Point>()
   function place(scale = p.zoom) {
     const w = box.clientWidth,
@@ -50,7 +49,7 @@ export function Lens(p: {
     () => printInk(p.id, p.mark),
     (text) => {
       label?.clear()
-      label = text ? inscribe(photo, text, p.id, p.file.startsWith('/portrait/')) : undefined
+      label = text ? mountPrint(photo, text, p.id, p.file.startsWith('/portrait/')) : undefined
       place()
     },
   )

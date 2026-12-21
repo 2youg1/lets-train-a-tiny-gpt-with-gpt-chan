@@ -15,7 +15,7 @@ bun run start
 ```
 
 - `bun run build` 只生成 `dist/`，部署时以该目录为网站根目录。Bun 静态服务器支持音频范围请求。
-- `bun run offline` 先做正式构建，再写出 `release/v0.2.0/Raintrain.html` 和 `_portable` 目录下的入口与媒体清单。脚本会检查单一 JS、CSS 与字体文件的打包约定，音频和插画按需解码。单一脚本稍大于 Vite 默认的 500 kB 警告线。
+- `bun run offline` 先做正式构建，再写出 `release/v0.2.0/Raintrain.html` 和 `_portable` 目录下的入口与媒体清单。脚本会检查单一 JS、CSS 与字体文件的打包约定，音频和插画按需解码。主脚本包含完整剧本与实验，构建时会超过 Vite 默认的 500 kB 提醒阈值。
 - 雨丝与星屑优先使用 WebGPU，不可用时回退到 Canvas 2D。可关闭动态演出。音效用 Web Audio，配乐由浏览器音频元素播放，输出跟随浏览器和操作系统。网页版没有直接调用 Windows WASAPI。
 - 剧本和术语在 `src/content/`，实验在 `src/labs/`，章节、周目和存档格式见 `src/book.ts`。素材已放在 `public/`。开发和构建都无需图像生成服务。标题字稿可用装有 fontTools 的 Python 运行 `scripts/logo.py` 重新生成。
 
@@ -44,6 +44,7 @@ node tests/journey.mjs
 node tests/portability.mjs
 node tests/keepsake.mjs
 node tests/prints.mjs
+node tests/lessonPrints.mjs
 node tests/found.mjs
 node tests/chimes.mjs
 node tests/offline.mjs
@@ -59,6 +60,12 @@ node scripts/music/check-player.mjs
 `journey` 在正式构建上加速走完两个周目。独立实验测试还会操作控件解题。`portability` 在两个隔离浏览器会话间迁移存档，并检查损坏文件和存储写入失败。`keepsake` 比较训练页、练习本与独立 Python 的续写。`offline` 仅在本机提供一次 HTML，随后关闭浏览器网络，检查插画、音乐与 Python。当前受管 Chromium 限制直接打开 `file://`，尚未在该环境验证双击启动。
 
 额外的 PyTorch 和数字音频检查分别见[练习本手册](python.md)与[原声手册](music.md)。
+
+## 教学画面的回看
+
+画廊只显示该句对白已经给出的信息。黑板、窗上图示和练习纸取自正篇这一句刚出现时的状态，玩家临时拖动的控件不会写进存档。回看第六章参数清单时会保留当时所选的讲解顺序。
+
+如果改动了这些场景，在正式构建后用 `node scripts/lessonprints.mjs` 重新生成透明图层和场次索引。脚本需要 Bun、Node.js、Chromium 和 FFmpeg。将 `public/memory/lesson-*.webp` 和 `src/content/lessonPrints.json` 一起核对，再运行 `bun test` 和 `bun run build`。普通构建无需重新生成图片。
 
 ## 本地文件
 

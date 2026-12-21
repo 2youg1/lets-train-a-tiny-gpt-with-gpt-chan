@@ -353,14 +353,6 @@ export function lettering(id: string, m?: Mark) {
     if (!m || m.i >= 154) text += '\n\n　预测　→　损失　\n　↑　　　　↓　\n　更新　←　梯度　'
     return text
   }
-  if (id === 'answers')
-    return m && m.i >= 76
-      ? '输入　雨 停 了 就 回 家\n目标　停 了 就 回 家 。'
-      : '明天还会下＿\n　　　雨　　　雪\n甲　　51%　　49%\n乙　　99%　　 1%'
-  if (id === 'fog')
-    return m && m.i >= 141 && m.i <= 147
-      ? '参数　→　中间量　→　损失\n　　　　　←　传梯度　　　　'
-      : '新的 w ＝ 现在的 w − 学习率 × 坡度'
   if (id === 'notepage') {
     if (m && m.i < 170) return '3 盒 × 2 行 × 3 列'
     return m && m.i <= 175 ? '2 条 × 3 位置 × 3 分量' : '2 条 × 3 位置 × 4 分量'
@@ -547,8 +539,6 @@ const surfaces: Record<string, Surface> = {
   may: ['may', 0.5, 0.45, 0.0305],
   register: ['scores', 0.5, 0.458, 0.025],
   littlechange: ['loop', 0.5, 0.437, 0.035],
-  fog: ['slate', 0.5, 0.478, 0.039],
-  answers: ['slate', 0.45, 0.45, 0.043],
   faircopy: ['ticket', 0.5, 0.426, 0.0365],
   slate: ['slate', 0.5, 0.5, 0.047],
   ablation: ['ablation', 0.5, 0.5, 0.031],
