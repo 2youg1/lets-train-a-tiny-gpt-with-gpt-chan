@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Factual data from the GPT-2 small track. Narrative order is intentionally
-// thematic. Never infer the causal effect of a single change by subtraction.
 export const raceHistory = 'https://github.com/KellerJordan/modded-nanogpt#world-record-history'
 export const raceRules = 'https://github.com/KellerJordan/modded-nanogpt#rules'
 type Page = [key: string, day: string, minutes: string, topic: string, lab: string, detail: string]

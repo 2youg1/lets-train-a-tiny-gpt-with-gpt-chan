@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Row convention throughout the game. The musical model uses no scaling
-// (alpha/r=1). All compositions are discrete examples of W + A B.
 import type { Cue } from '../ambience'
 export const chimes: Cue[] = ['goldSwallow', 'blueWave', 'roseSwallow', 'greenWave']
 export const bells = ['金', '蓝', '粉', '绿']

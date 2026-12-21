@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Data is provided by the host in memory. No CDN, package installation or server execution.
 const limit = 12000
 const local = "https://python.invalid/"
 const deliver = self.postMessage.bind(self)

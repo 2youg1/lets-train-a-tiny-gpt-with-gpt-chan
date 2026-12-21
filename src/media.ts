@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// The ordinary web build streams individual resources. In a standalone file, decode
-// just the requested binary and keep its object URL alive for subsequent scene visits.
 const urls = new Map<string, string>()
 export function asset(path: string) {
   if (typeof document === 'undefined') return path

@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// A desktop export is imported into a clean phone session without any shared storage.
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { spawn } from 'node:child_process'

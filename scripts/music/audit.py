@@ -1,6 +1,4 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Verify every published file, without the sample library or a Python venv."""
-
 import hashlib
 import json
 import re

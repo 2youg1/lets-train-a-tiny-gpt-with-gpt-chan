@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Counts cover new K and V projections. An already projected entry in a
-// full-attention layer still has to be attended to by each new query.
 export const evening = '今晚七点见'
 export const seaPrefix = '风从海上'
 export const continuation = '吹过来'

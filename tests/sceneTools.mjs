@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Restore a real archived line and inspect the story, with no runtime test hooks.
 import { chromium } from 'playwright-core'
 import { spawn } from 'node:child_process'
 import { mkdir } from 'node:fs/promises'

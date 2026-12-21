@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Run via Node 24+. Serve imports and the album in a private Playwright route.
 import { chromium } from 'playwright-core'
 import { readFile, readdir } from 'node:fs/promises'
 import { stripTypeScriptTypes } from 'node:module'

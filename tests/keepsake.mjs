@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// From the project root, after bun run build: node tests/keepsake.mjs
 import assert from 'node:assert/strict'
 import { execFile, spawn } from 'node:child_process'
 import { readFile } from 'node:fs/promises'

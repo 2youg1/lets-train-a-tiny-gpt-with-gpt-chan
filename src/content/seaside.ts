@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// The same tickets appear in the CG, interactive lookup and exported Python.
-// Keep yesterday's three IDs when the little vocabulary grows.
 export const ticketWords = Array.from('停了雨伞借你')
 export const letterIDs = Array.from('雨停了伞借你', (c) => ticketWords.indexOf(c))
 export const weights = [

@@ -1,5 +1,4 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Run python -B tests/studio_model.py with PyTorch installed."""
 from contextlib import redirect_stdout
 import io
 from pathlib import Path

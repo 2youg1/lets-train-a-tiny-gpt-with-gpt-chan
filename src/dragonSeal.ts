@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// First she signs. Then the reader adds three pairs of whiskers and their
-// own mark. The same little ink drawing appears on the training sheet.
 const ns = 'http://www.w3.org/2000/svg'
 export function dragonSeal(stage: string) {
   const drawing = document.createElementNS(ns, 'svg')

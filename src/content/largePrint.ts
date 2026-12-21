@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// The large type edition follows the pen on the page. In particular no
-// calculation, circle or second pot appears ahead of the corresponding cut.
 import { best, train, val } from './learningExamples'
 import { combined, perCard, tray, twoMeans } from './trays'
 import { sampleAccounts } from '../chestnut'

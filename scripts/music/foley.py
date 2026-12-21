@@ -1,6 +1,4 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Synthesize scene sounds from scratch. No field recordings or sound library."""
-
 import math
 import re
 import subprocess

@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// From the repository root: node tests/first.mjs
-// Set FIRST_PYTHON to a Python executable with torch to execute all generated code too.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { chromium } from 'playwright-core'

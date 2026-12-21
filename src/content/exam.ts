@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// A hundred ways to ask for the very same departure. These are the
-// sentences on the first paper, not a sample from a trained language model.
 const prefixes = ['', '我想问问，', '打扰一下，', '劳驾，']
 const subjects = ['今天的末班车', '最后一班车', '这趟末班电车', '这条线的末班车', '今天最后一班电车']
 const verbs = ['几点发车？', '什么时候出发？', '的发车时刻是几点？', '几点开？', '什么时候开走？']

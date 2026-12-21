@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Review every decision in place, plus the gestures whose props must still
-// be visible when the text box is open. Include the largest type setting.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { writeFile } from 'node:fs/promises'

@@ -1,6 +1,4 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Render the whole album, or supply a list of track numbers."""
-
 import os
 import re
 import sys

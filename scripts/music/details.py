@@ -1,11 +1,4 @@
 # SPDX-License-Identifier: MPL-2.0
-"""The small sounds in the text. Pure synthesis, no library recordings.
-
-Run after foley.py and scene_sounds.py. Each gesture has a separate seed so
-changes to one gesture never change another. The few named pairs are beats in
-the script. Don't turn them into a single repeating bell or generic click.
-"""
-
 import numpy as np
 import foley
 from foley import D, S, frames, time, noise, band, slow, waves, pan, wet, fade, ceramic, encode

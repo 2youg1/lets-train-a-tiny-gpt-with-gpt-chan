@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Exercise each board by changing real inputs. Alternative solutions are intentional.
 import {strict as assert} from 'node:assert'
 
 export function secondAnswers(page) {

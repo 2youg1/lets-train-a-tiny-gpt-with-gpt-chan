@@ -1,7 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-
-// Deliberately small, reproducible timing fixtures. These are not timings
-// of the browser or of a production inference engine.
 export const batches = [1, 2, 4, 8] as const
 export const extraWait = [0, 22, 75] as const
 export function replies(group = 0, policy = 0, tokens = 10) {

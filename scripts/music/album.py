@@ -1,6 +1,4 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Original themes, arrangements, keys, pacing and cues. See score.py."""
-
 from score import Piece
 from matinee import fourth_nap
 from encore import wait_for_me, lanterns, ninth_crate

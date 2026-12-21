@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Last lesson: fallible recollection, return to the same page, readable boards
-// and the persistent CRT during the three claps. Run after bun run build.
 import { sceneTools } from './sceneTools.mjs'
 import assert from 'node:assert/strict'
 const { restore, check, at, next, errors, close } = await sceneTools(

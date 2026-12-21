@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Run with node tests/studioBonus.mjs from the project root.
 import { createServer } from 'vite'
 import { chromium } from 'playwright-core'
 import { spawnSync } from 'node:child_process'

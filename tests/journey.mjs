@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// End-to-end walkthrough of the actual production entry point. No application test hooks.
 import { chromium } from 'playwright-core'
 import { readdirSync } from 'node:fs'
 import assert from 'node:assert/strict'

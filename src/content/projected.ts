@@ -1,7 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// All heights and slider positions in millimetres, measured from fixed
-// origins. One shared slider lifts the bird twice as far as the moon.
-// One miniature sits nearer to the lamp, so its magnification differs.
 export const wing = { rate: 2, lens: 3, start: 22 } as const
 export const crescent = { rate: 1, lens: 2, start: 35 } as const
 export const beakSlope = wing.rate * wing.lens

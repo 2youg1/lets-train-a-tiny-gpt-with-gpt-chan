@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// For this booklet each character is one token. There is no BOS, EOS or
-// padding inside a packed row. We number positions from zero per example.
 export const sayings = ['早安', '太阳饼', '再睡一会', '出炉了']
 export const capacity = 6
 export const first = [0, 2]

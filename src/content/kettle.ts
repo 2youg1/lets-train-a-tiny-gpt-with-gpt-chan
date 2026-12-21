@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Two components fit in the margin of the recipe. These values are measured
-// before the optional learned scale/bias. RMSNorm never subtracts the mean.
 export type Pair = readonly [number, number]
 export const normPairs: Pair[] = [
   [3, 4],

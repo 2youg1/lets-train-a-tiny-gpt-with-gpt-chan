@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// An intentionally tiny example of defining equality. Only convert the two
-// spellings of 17 in these lists. This is not a postal address parser.
 export const mailing = [
   ['星见町十七番', '一楼花店'],
   ['星见町四番', '书店'],

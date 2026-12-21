@@ -1,7 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// IEEE-style binary formats. Work directly from a JS number, so e.g. a
-// tie is never rounded twice through an intermediate single-precision value.
-// No flush to zero, stochastic rounding, or tensor-core accumulation here.
 export const formats = [
   { name: 'FP32', exponent: 8, fraction: 23 },
   { name: 'FP16', exponent: 5, fraction: 10 },

@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Classroom model: finite numbers, positive limit and the entire vector
-// available. In actual training cover every participating parameter.
 export const lessonSlope = [6, 8]
 export const challenge = [8, 6]
 export const ceiling = 5

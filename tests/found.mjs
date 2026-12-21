@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Start in an old-style bookmark, follow the inserted story, solve each
-// experiment by hand, and verify that the copy in the notebook really runs.
 import { execFileSync } from 'node:child_process'
 import { strict as assert } from 'node:assert'
 import { sceneTools } from './sceneTools.mjs'

@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// The GPU path only draws particles. It neither samples the art nor rerenders the UI.
 import type { Weather } from './weather'
 const shader = `
 struct Scene { width:f32, height:f32, seconds:f32, rain:f32, light:f32, slope:f32, pace:f32, pad:f32 }

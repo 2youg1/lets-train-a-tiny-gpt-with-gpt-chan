@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// The marks on the back of the same sheet gradually become a decoder block.
-// Only small, enumerated values from kettleStage can reach this function.
 export function kettleStage(i: number) {
   if (i < 144) return 'first'
   if (i === 144) return 'newbox'

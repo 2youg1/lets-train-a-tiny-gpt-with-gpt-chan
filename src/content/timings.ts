@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// A two-job schedule with one CPU input thread and one in-order GPU queue.
-// Times are illustrative milliseconds. Waiting for a result stalls the host.
 export function timeline(secondRead = 6, serial = false) {
   const readA = 2,
     launch = 1,

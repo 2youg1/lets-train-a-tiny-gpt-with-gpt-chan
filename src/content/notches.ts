@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// One symmetric, zero-point-free scale per block of signed INT4 weights.
-// We use four values per block to make the consequences visible on a phone.
 export const tailor = [-5, -3, 9.4, 17]
 export const beforeCut = [-3, 1, 4, 7, -56, 8, 32, 56]
 export const scales = [1, 2, 4, 8]

@@ -1,8 +1,4 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Three pieces for the second edition. The first two breaths in #20 are
-also playable cues. The film editor holds the silence at 6.32 and 9.48 s.
-In the final carriage the C# falls to C natural instead of being interrupted.
-"""
 from dataclasses import dataclass
 from random import Random
 

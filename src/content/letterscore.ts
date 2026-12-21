@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// One fixed tokenization per model. Distinct sentences start from the same
-// empty prefix, and the first token counts. No BOS, EOS or padding to score.
 export type Block = readonly [text: string, probability: number]
 export type Pair = readonly [first: readonly Block[], second: readonly Block[]]
 export const cut: Pair = [

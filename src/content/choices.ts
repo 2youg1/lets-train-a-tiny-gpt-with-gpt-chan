@@ -1,7 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Each decision lives on the bookmark, never on the shared journal. Rewinding
-// before a decision, loading another slot or choosing a chapter rewinds it too.
-// The serialized positions are append-only. A dash means the scene was skipped.
 import type { Mark } from '../book'
 export const moments = [
   ['umbrella', 0, 77],

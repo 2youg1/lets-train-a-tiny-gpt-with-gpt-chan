@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Keep foreground precipitation in exterior shots. Windows, diagrams and
-// character portraits filmed from inside usually want a still foreground.
 export type Weather = readonly [rain: number, light: number, slope: number, pace: number]
 const clear: Weather = [0, 0, 0, 0]
 const outside: Weather = [0.93, 0, -0.16, 1]

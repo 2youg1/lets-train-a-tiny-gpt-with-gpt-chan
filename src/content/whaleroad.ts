@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// The handbill and all three trials use the very same undirected graph.
 export const stops = ['山顶', '樟树', '茶棚', '风车', '沙滩', '大海']
 export const edges = [
   [0, 1, 1],

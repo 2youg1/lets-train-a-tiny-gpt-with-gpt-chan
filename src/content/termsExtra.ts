@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Keep short spellings searchable, even when a term was first spoken in
-// Chinese. The fourth field is a related practice page, not an auto-jump.
 export const termsExtra: [string,string,string,string][] = [
   ['Python', 'Python', '用来写程序的一种语言。练习本里的例子已经能运行，可以先改一处，再猜输出会怎样变。', 'loop'],
   ['输出', 'print / print()', 'print("晚安") 会把引号里的两个字写到屏幕上。想知道循环走到了哪一步，也可以把当时的变量打印出来。', 'loop'],

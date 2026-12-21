@@ -1,7 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// 2 × 2 teaching example in JS numbers. Five-step quintic from the original
-// description at https://kellerjordan.github.io/posts/muon/ (Dec. 2024).
-// The model's weights never enter this calculation. We transform the update.
 type Block = readonly [number, number, number, number]
 const dot = (u: Block, v: Block): Block => [
   u[0] * v[0] + u[1] * v[2],

@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// The exchange crosses a device boundary. Other experts, on the same
-// device as the token, need no ride. A return value is not a new token.
 type Letter = {
   token: '回' | '家'
   reply: boolean

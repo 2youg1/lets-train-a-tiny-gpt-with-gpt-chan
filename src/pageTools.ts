@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Marks in the coordinates of a page. The host scales and clips together with
-// the illustrated prop, including the gallery's pan and zoom view.
 export function page(w: number, h: number, caption: string) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
   svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h)

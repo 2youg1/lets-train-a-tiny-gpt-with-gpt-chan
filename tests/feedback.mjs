@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Exercise incorrect, incomplete and near-correct answers from the actual widgets.
 import {strict as assert} from 'node:assert'
 import {createServer} from 'vite'
 import {chromium} from 'playwright-core'

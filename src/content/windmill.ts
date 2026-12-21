@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Only the last query in the two-position example is shown.
-// Per-head values follow different columns of W_V. W_O acts on rows.
 export const values = [
   [4, 0],
   [0, 4],

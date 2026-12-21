@@ -1,6 +1,4 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* The CRT follows the virtual glass, even when the edges of the illustration
-   are cropped on a wide display. Its screen area is 32.8% x 40.3% of the art. */
 .insert {
   position: absolute;
   inset: 0;

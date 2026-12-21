@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Follow one parameter in isolation. This is also used by the two-axis
-// experiment. Chapter 6 uses the hyperparameters of RainModel.train().
 export const turningPath = [2, -1, 2, -1] as const
 export type PathOptions = { beta1?: number; beta2?: number; rate?: number }
 export function footfalls(

@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// The sides of the SVG viewport are the edge of the lamp and the tunnel
-// entrance. Its coordinate system shares the 1672-unit illustration grid.
 export function paperTrain(scene: string) {
   const ns = 'http://www.w3.org/2000/svg'
   const svg = document.createElementNS(ns, 'svg')

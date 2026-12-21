@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Reproduce the original review's base-line counts. Credits and scene echoes
-// are not regular dialogue. Both endings count here, each only once.
 import { chapters, endings, normalize, cue, route, galleryOrder, type Mark } from '../src/book'
 import { automaticDelay } from '../src/direction'
 import { readdirSync } from 'node:fs'

@@ -1,8 +1,4 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Hand-scored acoustic gestures and two looping rooms for the second edition.
-All sources are synthetic. Times in seconds. The metal bell's partials return
-in the first phone notification, the cassette and in the tea bowl at 7 pm.
-"""
 import numpy as np
 from foley import D, S, frames, encode, pan, wet, noise, time, slow, fade, ceramic, waves
 

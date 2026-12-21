@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// This miniature MoE uses the exponential of each router logit as a
-// positive integer. Rank is preserved. Renormalize over the selected pair.
 export const desks = ['甲', '乙', '丙', '丁'] as const
 export type Desk = 0 | 1 | 2 | 3
 export type Floor = '楼上' | '楼下'

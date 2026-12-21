@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// One row, one component of V. A block is represented by three numbers.
-// The lab permits an intentionally wrong rescaling so readers can see its effect.
 export type Pair = readonly [score: number, value: number]
 export type Sum = { max: number; numerator: number; denominator: number }
 

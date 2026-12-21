@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Rows are what the system does. Columns are what actually happened.
-// Keep this order on the train window, the lab and in the generated Python.
 export const cellCodes = ['TP', 'FP', 'FN', 'TN'] as const
 export const cellNames = ['命中', '误报', '漏报', '正确静默'] as const
 export const actual = ['实际晚点', '实际准时'] as const

@@ -1,5 +1,4 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Typeset the title as outlines so the lockup never flashes a fallback face."""
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from pathlib import Path

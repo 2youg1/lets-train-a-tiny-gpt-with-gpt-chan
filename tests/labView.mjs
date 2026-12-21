@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Test the real LabRoom. The standalone lab fixtures can't detect an action
-// disappearing beneath the modal or a code sheet changing an exported note.
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'

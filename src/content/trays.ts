@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Shared toy example. Actual activation storage depends on the model,
-// sequence length, precision and any buffers allocated by the implementation.
 export const perCard = 20,
   persistent = 8,
   activation = 2

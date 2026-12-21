@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Export low-bandwidth variants of the game's existing production stills.
-// No change of crop, framing or colour. The archive contains the outputs.
 import { mkdir, readdir, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 const root = join(import.meta.dir, '..', 'public')

@@ -1,9 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Long run. Leave the default text, pause, score and scene timings untouched.
-// The driver may press Auto, answer the first choice, ask for a lab demo,
-// check it and turn the page. It may never reveal or advance regular text.
-// Set PACE_OUTPUT to a fresh output folder. PACE_BUILD can point at a
-// frozen copy of server.ts + dist for measurements during development.
 import { chromium } from 'playwright-core'
 import { spawn, execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync, mkdirSync, appendFileSync } from 'node:fs'

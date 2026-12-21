@@ -1,6 +1,4 @@
 # SPDX-License-Identifier: MPL-2.0
-"""A deterministic, offline sampler, concert room and stereo master."""
-
 import math
 import re
 import subprocess

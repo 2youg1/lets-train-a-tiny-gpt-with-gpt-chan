@@ -1,7 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Photograph only the teaching instrument, using the real scene renderer.
-// A print must work inside a thumbnail button, as well as on a zoomable page.
-// Keeping the layers transparent avoids duplicating the underlying paintings.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'

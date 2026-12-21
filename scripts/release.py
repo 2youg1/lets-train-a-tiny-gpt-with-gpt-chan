@@ -1,5 +1,4 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Bundle the self-contained game and numbered soundtrack after bun run offline."""
 from hashlib import sha256
 from pathlib import Path
 import re

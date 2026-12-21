@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// The backs of the two tickets should be legible on a phone and remember
-// which title the player gave their first program in chapter 14.
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { spawn } from 'node:child_process'

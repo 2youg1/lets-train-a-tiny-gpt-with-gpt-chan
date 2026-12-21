@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// From the project root: node tests/second.mjs
 import {strict as assert} from 'node:assert'
 import {execFileSync} from 'node:child_process'
 import {createServer} from 'vite'

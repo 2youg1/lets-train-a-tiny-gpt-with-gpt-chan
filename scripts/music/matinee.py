@@ -1,11 +1,4 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Fourth Nap, small theatre in D. Full score and timing for the film.
-
-A string is a bar of six eighths. D = D4, d = D5. C and F are sharp.
-X is C natural, L is F natural, Y is B flat and K is G sharp. The two
-melodic lines below are independent of the moving bass and harp patterns.
-Section lengths are fixed to the cut. The tempo breathes within each one.
-"""
 from encore import Session
 
 notes = dict(zip("CDEFGABXLKY", (61, 62, 64, 66, 67, 69, 71, 60, 65, 68, 70)))

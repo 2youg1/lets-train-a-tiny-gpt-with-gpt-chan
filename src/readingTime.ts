@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// An optional stopwatch on this device. No dates, line IDs, choices or answers.
-// Deliberately outside the journal, since different readers can share one slot.
 export const timeKey = 'raintrain-time-v1'
 export const idleMs = 90_000
 export type Elapsed = { read: number; work: number; demo: number }

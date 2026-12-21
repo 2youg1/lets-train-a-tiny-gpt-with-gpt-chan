@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Observe a real AudioContext with the public game controls. Verify scheduled
-// notes, independent cancellation, and silent mode without a testing API.
 import assert from 'node:assert/strict'
 import { sceneTools } from './sceneTools.mjs'
 const { restore, close, errors } = await sceneTools(process.env.CHIME_PORT || 4870, process.env.CHIME_URL)

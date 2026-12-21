@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Standalone illustrated reading of the revised last evening. The whole
-// sequence comes from the actual route. No stored journal is read or written.
 import { cue, say, speaker, type Mark } from '../src/book'
 import { framing, verticals } from '../src/content/frames'
 import { join, resolve } from 'node:path'

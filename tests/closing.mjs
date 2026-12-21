@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Browser checks for both last pages and the *specific* model in each slot.
-// Run from the project root after bun run build.
 import { chromium } from 'playwright-core'
 import { spawn, execFileSync } from 'node:child_process'
 import { setTimeout as wait } from 'node:timers/promises'

@@ -1,7 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Each unit of mass is one equally likely slip. Pair identical slips first.
-// Uniform choice among a particular word's q slips implements min(1,p/q)
-// without rounding a threshold. Replacements use a fresh independent draw.
 export type Mass = readonly number[]
 export const add = (xs: Mass) => xs.reduce((s, x) => s + x, 0)
 export function reconcile(q: Mass, p: Mass) {

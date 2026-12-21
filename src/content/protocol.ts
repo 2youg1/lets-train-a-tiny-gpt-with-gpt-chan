@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// All times and scores describe the fictional observatory exercise. One
-// source of truth for the illustrated desk, try-it-yourself pages and lab.
 export const examples = ['19:00', ' １９：００ ', '19:01', '不是 19:00']
 export function grade(answer: string, norm: number, whole: boolean) {
   const clean =

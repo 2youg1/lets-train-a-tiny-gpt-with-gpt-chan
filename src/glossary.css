@@ -1,6 +1,4 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* One scroll area keeps the search box above long entries. The in-lab copy
-   occupies the very same space, leaving the unfinished exercise mounted. */
 .panel[data-page='library']:has(.glossary) .panel-body {
   display: flex;
   flex-direction: column;

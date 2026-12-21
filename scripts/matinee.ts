@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// A copy of the same player used in the music room. No storyboard
-// duplication, remote requests, progress store or saved decision data.
 import { join, resolve } from 'node:path'
 import { mkdir } from 'node:fs/promises'
 import { writePage } from './pageWriter'

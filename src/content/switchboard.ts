@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Number the lever arrangements in binary with the left switch first
-// (the ones place). The notebook, close-ups and experiment use this order.
 const pictures = ['twinlever', 'lefton', 'righton', 'bothuplevers']
 export const toggles = pictures.map((picture, i) => {
   const l = i % 2,

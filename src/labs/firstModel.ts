@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Browser exercise: a single-head, single-block decoder. All weights, including
-// the embeddings and attention projections, are trained here with backpropagation.
 export const lines = [
   "晚安，明天见。", "晚安，明天还来吗？", "晚安，雨停了。", "晚安，别熬夜。",
   "明天见。", "明天还会下雨吗？", "明天一起回家吧。", "明天记得带伞。",

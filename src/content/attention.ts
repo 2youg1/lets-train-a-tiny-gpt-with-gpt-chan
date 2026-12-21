@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Use the same four positions on the paper, in the lab and in the resulting
-// Python. Components are small so each intermediate value can be displayed.
 export const prefix = [...'明天见。']
 export const sentence = [...'我带伞了']
 export const keys = [

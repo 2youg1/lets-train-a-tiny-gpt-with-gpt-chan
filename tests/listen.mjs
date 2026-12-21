@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Verify the scene boundaries in the real player, including restored scenes,
-// automatic reading, album consent and repeated keyboard advances.
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'

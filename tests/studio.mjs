@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Run from the workspace root with "node tests/studio.mjs".
 import { createServer } from 'vite'
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'

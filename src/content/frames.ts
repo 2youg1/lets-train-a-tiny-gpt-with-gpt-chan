@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// A scene can gain another camera angle without renumbering any saved lines.
-// Positions use CSS object-position. "lift" keeps a low action above the text.
 export type Bed = 'rain' | 'train' | 'fans' | 'shore' | 'breeze' | 'study' | 'motors'
 type Print = [name:string,room:Bed,gain:number,x:number,y?:number,lift?:number]
 export const prints:Record<string,Print>={

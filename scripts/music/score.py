@@ -1,12 +1,4 @@
 # SPDX-License-Identifier: MPL-2.0
-"""Small notation and orchestration tools for the Raintrain soundtrack.
-
-Everything is in eighth notes (the pulse). Scores use relative pitches so the
-same theme can be quoted in different keys and meters. Numeric pitches 1..7 =
-C4..B4, lower case c..b = C5..B5 and upper case C..B = C3..B3 before transpose.
-A dot is silence, hyphen holds a note. An abridged bar stretches to fit.
-"""
-
 import random
 import re
 from dataclasses import dataclass, field

@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// A doodle on the first jar. The second jar is named by the player.
 const ns = 'http://www.w3.org/2000/svg'
 export function catchPlums() {
   const picture = document.createElementNS(ns, 'svg')

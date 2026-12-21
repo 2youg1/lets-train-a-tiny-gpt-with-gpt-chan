@@ -1,21 +1,4 @@
 # SPDX-License-Identifier: MPL-2.0
-"""来和GPT酱训练小GPT吧！ · 雨夜练习本
-
-选修实验，保存这一个文件就够了。需要 Python 3.10+ 和 PyTorch 2.x。
-进入文件所在目录，用终端运行以下命令。没有独立显卡也能练习。
-
-    python -m pip install torch
-    python nanoGPT.py
-    python nanoGPT.py --steps 100 --prompt 雨 --temperature 0.6
-    python nanoGPT.py --text diary.txt --save diary.pt
-
-第一次先看 loss。再把训练步数从 100 改到 600，比较两次验证集分数。
-每次运行都从头训练。--save 可以另存最终参数、词表和结构配置。
-
-这个小 GPT 按字符续写，没有做指令微调。它可能复述原句、拼错词、突然沉默。
-哪怕一字不差地背出那夜的对白，也不能说明它会聊天。
-"""
-
 import argparse
 import math
 from pathlib import Path

@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Demonstration, manual drawing, game replay and the player's Python note
-// all use the same prefix counts in insertion order.
 export const phrases = [
   '晚安，明天见。',
   '晚安，明天见。',

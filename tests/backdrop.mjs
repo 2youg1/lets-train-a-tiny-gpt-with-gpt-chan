@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MPL-2.0
-// Delay two ordinary WebP requests in a real run. A reader can get to the
-// last line of a page before its painting arrives, or skip the page entirely.
 import assert from 'node:assert/strict'
 import { sceneTools } from './sceneTools.mjs'
 const { restore, close, errors, at, next } = await sceneTools(4854, process.env.BACKDROP_URL)
