@@ -1,6 +1,6 @@
 # 第一次来天文台
 
-推荐完整解压 `Raintrain-portable.zip`，把 `Raintrain.html` 和 `media` 文件夹放在一起。用桌面浏览器打开 `Raintrain.html`，图和音乐会随剧情载入。单文件版 `Raintrain-play.zip` 把所有素材放入一个网页，首次打开需要更多内存。点击「开始故事」后音乐响起。支持手机竖屏阅读。游玩和实验都不需要账号、API Key、外部编辑器或独立显卡。查看外部论文链接需要联网。
+推荐[下载便携版](https://github.com/2youg1/lets-train-a-tiny-gpt-with-gpt-chan/archive/refs/tags/portable-v0.2.0.zip)并完整解压，把 `Raintrain.html` 和 `media` 文件夹放在一起。用桌面浏览器打开 `Raintrain.html`，图和音乐会随剧情载入。自行构建的单文件版 `Raintrain-play.zip` 把所有素材放入一个网页，首次打开需要更多内存。点击「开始故事」后音乐响起。支持手机竖屏阅读。游玩和实验都不需要账号、API Key、外部编辑器或独立显卡。查看外部论文链接需要联网。
 
 如果浏览器禁止打开本地 HTML，可在解压后的游戏目录执行 `python3 -m http.server 8000 --bind 127.0.0.1`，再打开 [本机游戏页](http://127.0.0.1:8000/Raintrain.html)。源码版见[开发指南](development.md)。
 
