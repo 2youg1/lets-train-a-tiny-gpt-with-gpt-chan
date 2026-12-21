@@ -84,7 +84,18 @@ try {
     return route.continue()
   })
   if (direct) await page.context().setOffline(true)
-  await page.goto(direct ? localFile.href : origin + entry)
+  // The single HTML carries about 1 GiB. Keep the title, lab and playback
+  // checks independent of the time it takes to transfer that file.
+  const started = Date.now()
+  await page.goto(direct ? localFile.href : origin + entry, { timeout: folder ? 30000 : 180000 })
+  console.log('Initial HTML load', Date.now() - started, 'ms')
+  const trailing = await page.evaluate(() =>
+    Array.from(document.body.childNodes)
+      .filter((node) => node.nodeType === Node.TEXT_NODE)
+      .map((node) => node.textContent.trim())
+      .join(''),
+  )
+  assert.equal(trailing, '', 'Unexpected text outside the game or after the closing tag')
   if (!folder) await page.context().setOffline(true)
   await page.waitForFunction(() => document.querySelector('#backdrop img')?.naturalWidth > 0)
   assert(await page.locator('.logo').evaluate((el) => el.naturalWidth > 0))
@@ -92,7 +103,7 @@ try {
   await hit('Python 练习本')
   await hit('▶ 运行')
   await page.waitForSelector('.studio-result[data-state=done], .studio-result[data-state=error]', {
-    timeout: 20000,
+    timeout: 75000, // Allow the Python runner to report its own load or execution timeout.
   })
   const result = await page.locator('.studio-result').innerText()
   console.log(result)

@@ -33,7 +33,15 @@ try {
   const editor = page.locator('.studio textarea')
   const result = page.locator('.studio-result')
   const byText = text => page.getByText(text, {exact: true})
-  const wait = async state => page.waitForSelector('.studio-result[data-state=' + state + ']', {timeout: 15000})
+  const wait = async state => {
+    // Every run starts an isolated interpreter. Allow the engine's 60 s for
+    // setup and 10 s for execution, but report any unexpected result at once.
+    const states = ['done', 'error', 'stopped']
+    if (state === 'running') states.push('running')
+    const selector = states.map(value => '.studio-result[data-state=' + value + ']').join(', ')
+    await page.waitForSelector(selector, {timeout: state === 'stopped' ? 5000 : 75000})
+    assert.equal(await result.getAttribute('data-state'), state, await result.innerText())
+  }
   const run = async () => byText('▶ 运行').click()
   await editor.waitFor({timeout: 7000})
   assert(!requests.some(url => url.includes('/python/')))
