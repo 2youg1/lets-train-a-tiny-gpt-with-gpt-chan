@@ -12,7 +12,15 @@
 
 ## 开始游戏
 
-**直接玩**　完整解压 `Raintrain-portable.zip`，把 `Raintrain.html` 和 `media` 留在一起，用桌面浏览器打开网页。也可以选用单文件版 `Raintrain-play.zip`。游戏支持竖屏阅读，实验可离线完成，无需账号、API Key 或外部编辑器。
+**直接玩**　[下载便携版](https://github.com/2youg1/lets-train-a-tiny-gpt-with-gpt-chan/releases/latest/download/Raintrain-portable.zip)，完整解压 `Raintrain-portable.zip`，把 `Raintrain.html` 和 `media` 留在一起，用桌面浏览器打开网页。也可以选用单文件版 `Raintrain-play.zip`。游戏支持竖屏阅读，实验可离线完成，无需账号、API Key 或外部编辑器。
+
+**用 npm 启动**　已安装 Node.js 22 或更新版的电脑可运行下列命令。
+
+```sh
+npx lets-train-a-tiny-gpt-with-gpt-chan
+```
+
+首次安装需从 npm 和 GitHub 下载约 750 MiB。打开终端显示的[本机地址](http://127.0.0.1:3000/)，按 Ctrl+C 退出。端口被占用时可加 `--port 3001`。存档跟随浏览器和端口，换地址前请先备份。想完全离线游玩，可以直接用[发行页](https://github.com/2youg1/lets-train-a-tiny-gpt-with-gpt-chan/releases/latest)的便携版。
 
 **从源码启动**　使用 Bun 1.5.0、Node.js 24 和 SolidJS 2.0.5。插画、配乐和 Python 运行时已经随仓库提供。
 

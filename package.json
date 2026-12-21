@@ -13,7 +13,8 @@
     "start": "bun run server.ts",
     "test": "bun test",
     "smoke": "node tests/journey.mjs",
-    "offline": "bun run build && bun scripts/offline.ts"
+    "offline": "bun run build && bun scripts/offline.ts",
+    "pack:npm": "bun run build && node scripts/pack-npm.mjs"
   },
   "dependencies": {
     "solid-js": "2.0.5",

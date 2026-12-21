@@ -31,6 +31,12 @@ git archive --format=zip --prefix=lets-train-a-tiny-gpt-with-gpt-chan/ -o releas
 python3 scripts/release.py
 ```
 
+## 制作 npm 包
+
+在已推送到 GitHub 的干净提交上运行 `bun run pack:npm`。根目录的 `package.json` 保留 `private`，打包脚本会在 `release/v0.2.0/` 生成独立的 `.tgz`，不会自动发布。
+
+npm 包包含启动器、编译后的网页、资源校验清单和许可。安装时，npm 按打包时的完整提交号从 GitHub 下载 `raintrain` 依赖。启动器只向本机提供清单内的游戏文件。安装完成后，运行 `npx --offline lets-train-a-tiny-gpt-with-gpt-chan --check` 可在断网时逐项校验。用 `--port 0` 可临时挑一个空闲端口。
+
 ## 检查
 
 `bun test` 需要 Python 3。浏览器测试使用 Node.js、Playwright Core 和 Chromium，默认可执行文件为 `/usr/bin/chromium`，可用环境变量 `CHROMIUM` 指定。请在项目根目录运行。
