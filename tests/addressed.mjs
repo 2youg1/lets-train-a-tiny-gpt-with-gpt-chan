@@ -43,9 +43,15 @@ try {
   await check(p, 'both', '.addressed', true)
   await next(p, 267, 6)
   assert.match(await sheet.locator('small').innerText(), /更喜欢乙/)
-  await next(p, 268, 6)
+  // The inserted episode starts here. Old bookmarks still use 268 for
+  // the line after it. Neither side should keep the preference sheet.
+  await next(p, 350, 6)
   await sheet.waitFor({ state: 'detached' })
   await p.close()
+  const returnPage = await open(503)
+  await next(returnPage, 268, 6)
+  assert.equal(await returnPage.locator('.addressed').count(), 0)
+  await returnPage.close()
   assert.deepEqual(errors, [])
   console.log(
     'The shopping list unfolds across three lines. Demonstrations distinguish roles and a false claim. Both preferences work, fit and stay local.',

@@ -46,16 +46,25 @@ try {
     await line(p, 22)
     await p
       .locator('.dialogue .words')
-      .filter({ hasText: index === 0 ? '手背' : '我俩之间' })
+      .filter({ hasText: index === 0 ? '敲了一下我的手背' : '在我俩中间给自己找了个位置' })
       .waitFor()
   }
   const branch = await open(21)
   await reply(branch, 1)
   await branch.close()
-  const p = await open(0)
-  for (let i = 0; i <= 35; i++) {
-    if (i === 22) await reply(p, 0)
-    else if (i > 0) await line(p, i)
+  const train = await open(0)
+  for (let i = 0; i <= 28; i++) {
+    if (i === 22) await reply(train, 0)
+    else if (i > 0) await line(train, i)
+    if (cuts[i]) await art(train, cuts[i])
+  }
+  // The station episode is between the train and the observatory.
+  await line(train, 191)
+  await art(train, 'salutethesun')
+  await train.close()
+  const p = await open(346)
+  for (let i = 29; i <= 35; i++) {
+    await line(p, i)
     if (cuts[i]) await art(p, cuts[i])
   }
   await action(p, '翻开第一份报告', 36)

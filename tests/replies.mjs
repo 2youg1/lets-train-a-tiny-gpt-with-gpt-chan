@@ -49,7 +49,7 @@ try {
     await p.close()
   }
   const q = await restore({ c: 12, i: 180, lap: 1 })
-  for (let i = 181; i <= 205; i++) {
+  for (let i = 181; i <= 197; i++) {
     await step(q, i)
     if (i === 181) {
       await checkText(q, 'P95　1100 ms')
@@ -83,14 +83,22 @@ try {
       await choose(q, '头一个错', '换成「好」')
       assert.equal(await q.locator(card + ' [data-emitted=accepted]').count(), 0)
     }
+  }
+  // Follow the puppet episode into the next scene on an old bookmark.
+  await step(q, 220)
+  await q.locator('.shot-layer[data-art=sleepscript] img').waitFor()
+  await q.close()
+  const weights = await restore({ c: 12, i: 425, lap: 1 })
+  for (let i = 198; i <= 205; i++) {
+    await step(weights, i)
     if (i === 203) {
-      await checkText(q, '4 字节')
-      await choose(q, '4 位两组', '0.04')
-      await choose(q, '8 位一组', '8 字节')
-      await check(q, 'small', card, true)
+      await checkText(weights, '4 字节')
+      await choose(weights, '4 位两组', '0.04')
+      await choose(weights, '8 位一组', '8 字节')
+      await check(weights, 'small', card, true)
     }
   }
-  await q.close()
+  await weights.close()
   assert.deepEqual(errors, [])
   console.log(
     'Three replies, TTFT, intervals, batching, nearest ranks, greedy speculation and weight scales checked.',

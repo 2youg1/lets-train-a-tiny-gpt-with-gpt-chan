@@ -228,10 +228,20 @@ try {
   await step()
   await p.keyboard.press('Escape')
   await click('特别鉴赏')
+  // The path from the carriage precedes the actual harbor sunrise. Do not
+  // reveal the two song titles until the player has seen that picture.
+  assert.equal(await p.locator('.playlist button[data-hidden]').count(), 2)
+  await p.keyboard.press('Escape')
+  await p.locator('#stage[data-shot=goingbefore] .words').waitFor()
+  await step()
+  await step()
+  await p.locator('.shot-layer[data-art=harbor] img').waitFor()
+  await p.keyboard.press('Escape')
+  await click('特别鉴赏')
   assert.equal(await p.locator('.playlist button[data-hidden]').count(), 0)
   assert.deepEqual(errors, [])
   console.log(
-    'Album consent, five interrupted phrases, applause, mute, rewind, credits and release in the carriage OK.',
+    'Album consent, five interrupted phrases, applause, mute, rewind, credits and reveal at sunrise OK.',
   )
 } finally {
   await browser.close()
