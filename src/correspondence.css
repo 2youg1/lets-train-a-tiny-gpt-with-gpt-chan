@@ -28,7 +28,7 @@
   bottom: 1em;
 }
 .message-frame {
-  font: 400 min(calc(clamp(17px, 1.35vw, 24px) * var(--font-factor)), 5.3vw)/1.56 sans-serif;
+  font: 400 min(calc(clamp(17px, 1.35vw, 24px) * var(--font-factor)), 5.3vw)/1.56 var(--reading);
   background: linear-gradient(135deg, #102142ea, #142444c9 60%, #16244ced);
   color: #f0f1ff;
   width: min(24em, 100%);
@@ -61,7 +61,7 @@
   display: flex;
   align-items: center;
   gap: 0.45em;
-  font: 500 0.8em/1.3 sans-serif;
+  font: 500 0.8em/1.3 var(--ui);
   letter-spacing: 0.025em;
   color: #ffc6b2;
 }
@@ -120,7 +120,8 @@
 }
 .message-frame[data-kind='source'] .bubble {
   counter-increment: line;
-  font-family: ui-monospace, monospace;
+  font-family: var(--mono, monospace);
+  font-variant-ligatures: var(--ligatures, none);
   color: #ccdbf2;
   white-space: pre-wrap;
   padding: 0 0 0 2.3em;

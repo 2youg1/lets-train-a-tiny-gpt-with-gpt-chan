@@ -12,7 +12,9 @@
 
 ## 开始游戏
 
-**直接玩**　[下载便携版](https://github.com/2youg1/lets-train-a-tiny-gpt-with-gpt-chan/archive/refs/tags/portable-v0.2.0.zip)，完整解压后把 `Raintrain.html` 和 `media` 留在一起，用桌面浏览器打开网页。游戏支持竖屏阅读，实验可离线完成，无需账号、API Key 或外部编辑器。
+**直接玩**　[下载便携版](https://github.com/2youg1/lets-train-a-tiny-gpt-with-gpt-chan/archive/refs/tags/portable-v0.2.1.zip)，完整解压后把 `Raintrain.html` 和 `media` 留在一起，用桌面浏览器打开网页。游戏支持竖屏阅读，实验可离线完成，无需账号、API Key 或外部编辑器。
+
+**字体与排版**　游戏内置更纱等宽 SC。在「系统设置 → 字体与排版」可分别更换界面、正文和代码字体，调整对白大小、代码字号、行高与编程连字。支持浏览器字体、本机字体和自定义字体栈。
 
 **用 npm 启动**　已安装 Node.js 22 或更新版的电脑可运行下列命令。
 
@@ -33,7 +35,7 @@ bun run dev
 
 打开终端显示的本机地址，选「开始故事」。点击或按空格继续，按 D 查术语，按 Esc 打开菜单。想把进度发给朋友，可以在「存档」或「读档」里导出一格 JSON，对方从「继续故事」导入。换浏览器前请先在「系统设置」里备份全部进度。
 
-[发行页](https://github.com/2youg1/lets-train-a-tiny-gpt-with-gpt-chan/releases/latest) · [下载原声带](https://github.com/2youg1/lets-train-a-tiny-gpt-with-gpt-chan/archive/refs/tags/ost-v0.2.0.zip) · [游玩指南与存档互传](docs/playing.md) · [构建、打包与测试](docs/development.md) · [制作与许可](NOTICE.md)
+[发行页](https://github.com/2youg1/lets-train-a-tiny-gpt-with-gpt-chan/releases/latest) · [下载原声带](https://github.com/2youg1/lets-train-a-tiny-gpt-with-gpt-chan/archive/refs/tags/ost-v0.2.1.zip) · [游玩指南与存档互传](docs/playing.md) · [构建、打包与测试](docs/development.md) · [制作与许可](NOTICE.md)
 
 | 海边茶屋 | 把数据搬运和计算叠在一起 |
 | --- | --- |

@@ -4,7 +4,7 @@ import { framing, verticals } from '../src/content/frames'
 import { join, resolve } from 'node:path'
 import { mkdir } from 'node:fs/promises'
 const root = resolve(import.meta.dir, '..')
-const folder = join(root, 'release/v0.2.0')
+const folder = join(root, 'release/v0.2.1')
 await mkdir(folder, { recursive: true })
 const media = async (name: string) => {
   const file = Bun.file(join(root, 'public', name))

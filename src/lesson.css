@@ -10,9 +10,7 @@
   text-align: center;
 }
 .writing {
-  font:
-    400 min(5.3cqw, 10.2cqh, 60px)/1.26 Ume,
-    var(--serif);
+  font: 400 min(5.3cqw, 10.2cqh, 60px)/1.26 var(--serif);
   color: #f4f4ee;
   text-shadow: 0 0.02em 0.07em #80beff44;
   letter-spacing: 0.035em;
@@ -179,9 +177,7 @@
   color: #6a281a;
 }
 .pr-paper footer {
-  font:
-    400 1.07em/1.25 Ume,
-    var(--serif);
+  font: 400 1.07em/1.25 var(--serif);
   color: #712816;
   margin-top: 0.5em;
 }

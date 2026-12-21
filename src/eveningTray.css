@@ -55,7 +55,7 @@
   padding: 0;
   background: none;
   color: #1c2c5b;
-  font-family: Ume, var(--serif);
+  font-family: var(--serif);
   transform: rotate(var(--slant)) translateY(var(--shift));
   position: relative;
   text-shadow: 0 1px #fff4;

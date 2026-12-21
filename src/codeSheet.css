@@ -45,10 +45,8 @@ section.code-sheet pre {
   max-height: none;
   scrollbar-color: #83afcd96 transparent;
   white-space: pre;
-  line-height: 1.7;
-  font-size: 14px;
-  font-family: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
-  font-variant-ligatures: none;
+  font: var(--code-size, 14px)/var(--code-leading, 1.6) var(--mono, monospace);
+  font-variant-ligatures: var(--ligatures, none);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
   tab-size: 4;
@@ -67,7 +65,7 @@ section.code-sheet pre code {
   position: relative;
   padding-inline-start: var(--gutter);
   min-width: 100%;
-  min-height: 1.7em;
+  min-height: 1lh;
   vertical-align: top;
   border-left: 1px solid transparent;
 }
@@ -97,11 +95,11 @@ section.code-sheet pre code {
   content: '';
   position: absolute;
   left: var(--gutter);
-  top: 1.7em;
+  top: 1lh;
   bottom: 0;
   width: 1.35ch;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 28'%3E%3Cpath fill='none' stroke='%2382b1d5' stroke-width='1.5' d='M2 5v7q0 3 3 3h7m-4-4 4 4-4 4'/%3E%3C/svg%3E")
-    left top / 1.3ch 1.7em repeat-y;
+    left top / 1.3ch 1lh repeat-y;
   pointer-events: none;
 }
 .code-sheet[data-wrap='true'] pre code[data-plain='true'] {
@@ -135,9 +133,6 @@ section.code-sheet pre code {
   }
 }
 @media (max-width: 500px) {
-  section.code-sheet pre {
-    font-size: 13px;
-  }
   section.code-sheet pre.studio-code {
     padding: 10px 6px;
   }

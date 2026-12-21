@@ -119,9 +119,7 @@
 }
 .mt-name {
   margin: 0 0 0 -0.033em;
-  font:
-    400 clamp(60px, min(8.1vw, 13dvh), 158px)/1.06 'Ume',
-    var(--serif);
+  font: 400 clamp(60px, min(8.1vw, 13dvh), 158px)/1.06 var(--serif);
   letter-spacing: 0.11em;
   filter: drop-shadow(0 0.04em 0.24em #ffd69c3d);
   color: var(--ivory);
@@ -216,7 +214,7 @@
   user-select: text;
 }
 .mt-notice pre {
-  font: 13px/1.6 monospace;
+  font: 13px/1.6 var(--mono, monospace);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }

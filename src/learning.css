@@ -63,10 +63,7 @@
 .review-after .review-rule,
 .review-route span,
 .session-result p {
-  font:
-    14px/1.75 'PingFang SC',
-    'Microsoft YaHei',
-    sans-serif;
+  font: 14px/1.75 var(--ui);
   color: var(--faint);
 }
 .atlas-head .action,

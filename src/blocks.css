@@ -20,7 +20,7 @@
 }
 .preserve-name[data-ink='sumonhand'] > span {
   transform: translate(-50%, -50%) rotate(-19deg);
-  font-family: Ume, var(--serif);
+  font-family: var(--serif);
   color: #302645;
   letter-spacing: 0;
 }
@@ -35,7 +35,7 @@
 .preserve-name[data-ink='kilnslip'] small {
   display: block;
   color: #392a3a;
-  font-family: Ume, var(--serif);
+  font-family: var(--serif);
   font-weight: 400;
   font-size: 0.94em;
   line-height: 1.6;

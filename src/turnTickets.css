@@ -28,11 +28,8 @@
 }
 .returned-fares .fare code {
   display: block;
-  font:
-    500 0.0228em/1.49 ui-monospace,
-    'Liberation Mono',
-    'Ume',
-    var(--serif);
+  font: 500 0.0228em/1.49 var(--mono, monospace);
+  font-variant-ligatures: var(--ligatures, none);
   letter-spacing: 0;
 }
 .returned-fares .fare small {
@@ -46,9 +43,7 @@
   margin-right: 3.3em;
 }
 .returned-fares .fare strong {
-  font:
-    400 0.035em/1.53 'Ume',
-    var(--serif);
+  font: 400 0.035em/1.53 var(--serif);
   letter-spacing: 0.08em;
 }
 .returned-fares svg {

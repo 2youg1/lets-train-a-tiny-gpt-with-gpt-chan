@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
-const file = new URL('../release/v0.2.0/Raintrain.html', import.meta.url)
+const file = new URL('../release/v0.2.1/Raintrain.html', import.meta.url)
 const folder = process.argv.includes('--folder')
 const direct = process.argv.includes('--file')
 const requests = []
@@ -99,6 +99,11 @@ try {
   if (!folder) await page.context().setOffline(true)
   await page.waitForFunction(() => document.querySelector('#backdrop img')?.naturalWidth > 0)
   assert(await page.locator('.logo').evaluate((el) => el.naturalWidth > 0))
+  const fonts = await page.evaluate(async () => {
+    const faces = await document.fonts.load('14px "Sarasa Mono SC"', '代码')
+    return faces.map((face) => face.status)
+  })
+  assert.deepEqual(fonts, ['loaded'], 'Embedded Sarasa Mono SC must load offline')
   await hit('自由研究')
   await hit('Python 练习本')
   await hit('▶ 运行')

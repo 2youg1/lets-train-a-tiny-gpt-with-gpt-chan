@@ -1,11 +1,15 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 @font-face {
-  font-family: Seaside;
-  font-style: normal;
-  font-weight: 400 700;
+  font-family: 'Sarasa Mono SC';
+  font-weight: 100 500;
   font-display: swap;
-  src: url('@fontsource/noto-serif-sc/files/noto-serif-sc-chinese-simplified-600-normal.woff2')
-    format('woff2');
+  src: url('./fonts/SarasaMonoSC-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Sarasa Mono SC';
+  font-weight: 501 900;
+  font-display: swap;
+  src: url('./fonts/SarasaMonoSC-SemiBold.woff2') format('woff2');
 }
 :root {
   color-scheme: dark;
@@ -14,11 +18,26 @@
   --mist: #b1c4df;
   --rule: #c6e2ff38;
   --paper: #f0f6ff;
-  --serif: 'Noto Serif CJK SC', 'Songti SC', 'STSong', Seaside, serif;
-  --en: Georgia, 'Times New Roman', serif;
-  font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  --sarasa: 'Sarasa Mono SC', 'Noto Sans Mono CJK SC', ui-monospace, Consolas, monospace;
+  --ui: var(--sarasa);
+  --reading: var(--ui);
+  --mono: var(--sarasa);
+  --code-size: 14px;
+  --code-leading: 1.6;
+  --ligatures: none;
   color: var(--paper);
   font-synthesis: none;
+}
+:root,
+#stage {
+  --serif: var(--ui);
+  --en: var(--ui);
+  --sans: var(--ui);
+  font-family: var(--ui);
+}
+code, pre, kbd, samp {
+  font-family: var(--mono);
+  font-variant-ligatures: var(--ligatures);
 }
 * {
   box-sizing: border-box;

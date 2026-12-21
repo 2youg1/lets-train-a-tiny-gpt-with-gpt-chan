@@ -19,7 +19,7 @@
   opacity: 1;
 }
 .preserve-name[data-ink='mist'] svg {
-  font-family: Ume, var(--serif);
+  font-family: var(--serif);
   font-weight: 400;
   filter: drop-shadow(0 1.1px 0 rgb(248 253 255 / 76%));
 }

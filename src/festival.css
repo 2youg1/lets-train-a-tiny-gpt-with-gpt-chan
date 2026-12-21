@@ -191,7 +191,7 @@
 }
 .preserve-name[data-ink='blue-reply'] svg {
   width:100%;
-  font-family:Ume,var(--serif);
+  font-family:var(--serif);
   height:auto;
   display:block;
 }

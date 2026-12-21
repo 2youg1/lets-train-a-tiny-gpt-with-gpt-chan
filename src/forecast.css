@@ -16,9 +16,7 @@
   text-align: center;
   color: #f9faf2;
   text-shadow: 0 0.03em 0.11em #23344c;
-  font:
-    400 min(9.4cqw, 13.4cqh, 65px)/1.22 Ume,
-    var(--serif);
+  font: 400 min(9.4cqw, 13.4cqh, 65px)/1.22 var(--serif);
 }
 .tomorrow {
   display: flex;
@@ -143,7 +141,7 @@
 .crt-parabola text {
   fill: currentColor;
   text-anchor: middle;
-  font: 18px monospace;
+  font: 18px var(--mono, monospace);
 }
 #stage[data-line='3.174'] .shot-layer[data-art='register'] {
   --panel-h: min(var(--panel-max), calc(var(--panel-top, 50dvh) / 0.733));

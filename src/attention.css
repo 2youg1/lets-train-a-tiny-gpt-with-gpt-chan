@@ -9,7 +9,7 @@
   pointer-events: none;
   container-type: size;
   text-align: center;
-  font-family: Ume, var(--serif);
+  font-family: var(--serif);
   color: #412237;
 }
 .sea-paper button:not(:disabled),
@@ -355,9 +355,7 @@
   font-size: 0.86em;
 }
 .rope-face button {
-  font:
-    400 0.9em/1.48 Ume,
-    var(--serif);
+  font: 400 0.9em/1.48 var(--serif);
   background: #703025;
   color: #fff2dd;
   border: 1px solid #722b1e;

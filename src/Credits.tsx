@@ -43,6 +43,10 @@ export function Credits() {
       </p>
       <p>
         字体　
+        <a href={asset('/licenses/sarasa-mono-sc.txt')} target="_blank" rel="noopener">
+          更纱等宽 SC
+        </a>
+        　·　标题字稿　
         <a href={asset('/licenses/noto-serif-sc.txt')} target="_blank">
           Noto Serif SC
         </a>

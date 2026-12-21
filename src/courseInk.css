@@ -172,9 +172,7 @@
   right: 0.6em;
   top: 49%;
   color: #983126;
-  font:
-    normal 1.34em/1.4 'Ume',
-    var(--serif);
+  font: normal 1.34em/1.4 var(--serif);
   letter-spacing: 0.06em;
   transform: rotate(-6deg);
   border-bottom: 0.047em solid;

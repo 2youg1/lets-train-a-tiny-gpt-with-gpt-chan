@@ -15,6 +15,7 @@ const keys = (p, key = 'Escape') => p.keyboard.press(key)
 const settings = async (p) => {
   await keys(p)
   await tap(p, '系统设置')
+  await tap(p, '存档与备份')
   await p.locator('.hours-head').waitFor()
 }
 async function downloaded(p, title) {

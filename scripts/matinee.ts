@@ -4,7 +4,7 @@ import { mkdir } from 'node:fs/promises'
 import { writePage } from './pageWriter'
 import { files } from '../src/matinee/score'
 const root = resolve(import.meta.dir, '..')
-const out = join(root, 'release/v0.2.0')
+const out = join(root, 'release/v0.2.1')
 await mkdir(out, { recursive: true })
 const build = await Bun.build({
   entrypoints: [join(root, 'scripts/matinee-player.ts')],
@@ -18,23 +18,6 @@ if (!build.success || !js || !sheet || build.outputs.length !== 2)
   throw new Error('Could not build the paper theatre ' + build.logs.join(', '))
 const file = (path: string) => Bun.file(join(root, path))
 const base64 = async (path: string) => Buffer.from(await file(path).arrayBuffer()).toString('base64')
-const font = async (name: string, family: string, weight: string) => {
-  const path =
-    'node_modules/@fontsource/' +
-    family +
-    '/files/' +
-    family +
-    '-chinese-simplified-' +
-    weight +
-    '-normal.woff2'
-  return (
-    '@font-face{font-family:' +
-    name +
-    ';font-weight:400 700;font-display:swap;src:url(data:font/woff2;base64,' +
-    (await base64(path)) +
-    ') format("woff2")}'
-  )
-}
 const size = await writePage(join(out, 'Raintrain-matinee.html'), async (page) => {
   page.write(`<!doctype html>
 <html lang="zh-Hans">
@@ -45,10 +28,9 @@ const size = await writePage(join(out, 'Raintrain-matinee.html'), async (page) =
 <link rel="icon" href="data:,">
 <title>第四觉 · 来和GPT酱训练小GPT吧！</title>
 <style>
-:root{--serif:'Noto Serif CJK SC','Songti SC',STSong,Seaside,serif;color-scheme:dark}
+:root{--serif:'Sarasa Mono SC',monospace;--mono:var(--serif);--ui:var(--serif);color-scheme:dark}
 body{margin:0;background:#060c1f}
-${await font('Ume', 'ma-shan-zheng', '400')}
-${await font('Seaside', 'noto-serif-sc', '600')}
+@font-face{font-family:'Sarasa Mono SC';font-weight:100 900;font-display:swap;src:url(data:font/woff2;base64,${await base64('src/fonts/SarasaMonoSC-Regular.woff2')}) format('woff2')}
 ${await sheet.text()}
 </style></head>
 <body>
@@ -58,12 +40,11 @@ ${await sheet.text()}
 <p>《来和GPT酱训练小GPT吧！》失物簿 · 纸偶小剧场</p>
 <p>点画面或按空格暂停和续播。方向键前后各跳五秒。C 切换字幕，M 静音，F 全屏，Esc 返回。可以换一条下山的路，或换一个人来答应它。</p>
 <p>片中的风铃、海浪和舞台机关都来自游戏。乐曲使用 Versilian Studios / Sam Gossner 的 VSCO 2 Community Edition 乐器采样，含 Ivy Audio / Simon Dalzell 录制的立式钢琴。采样库采用 CC0 1.0。</p>
-<p>插图由生成式图像工具辅助绘制。原创源码、配乐脚本和剧本采用 MPL 2.0，可在同版的 Raintrain-source.zip 中取得。字体分别为 Ma Shan Zheng 和 Noto Serif SC。</p>`)
+<p>插图由生成式图像工具辅助绘制。原创源码、配乐脚本和剧本采用 MPL 2.0，可在同版的 Raintrain-source.zip 中取得。字体为更纱等宽 SC。</p>`)
   for (const [name, about] of [
     ['白龙', 'character'],
     ['Mozilla Public License 2.0', 'MPL-2.0'],
-    ['Ma Shan Zheng', 'ma-shan-zheng'],
-    ['Noto Serif SC', 'noto-serif-sc'],
+    ['更纱等宽 SC', 'sarasa-mono-sc'],
   ]) {
     const license = await file('public/licenses/' + about + '.txt').text()
     page.write(

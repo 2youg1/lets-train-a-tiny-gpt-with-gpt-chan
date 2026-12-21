@@ -13,9 +13,7 @@
   background: #020c2080;
 }
 .tape-registers {
-  font:
-    1em/1.6 ui-monospace,
-    monospace;
+  font: 1em/1.6 var(--mono, monospace);
   display: flex;
   align-items: baseline;
   gap: 4px 15px;

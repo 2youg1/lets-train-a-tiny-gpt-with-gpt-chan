@@ -40,7 +40,7 @@
   width: 100%;
 }
 .preserve-name[data-ink='firstword'] svg {
-  font-family: Ume, var(--serif);
+  font-family: var(--serif);
   font-weight: 400;
 }
 .preserve-name[data-ink='buses'] {

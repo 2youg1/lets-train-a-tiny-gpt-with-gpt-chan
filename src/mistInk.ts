@@ -37,7 +37,7 @@ export function myQuestion(i: number) {
   }
   p.label(24, 164, '想搭末班车的人', 62, paper, 'start')
   if (end) {
-    p.label(552, 171, '？', 109, '#ffbf81').setAttribute('font-family', 'Ume')
+    p.label(552, 171, '？', 109, '#ffbf81').setAttribute('font-family', 'var(--serif)')
     p.path('M20 191Q222 184 476 190', '#ffbf81', 4.2)
   }
   p.label(23, 255, '提前半小时，发晚点提醒。', 55, dim, 'start')

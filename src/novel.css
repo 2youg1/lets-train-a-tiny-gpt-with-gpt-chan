@@ -128,7 +128,7 @@
   color: var(--cyan);
 }
 .words {
-  font: 500 calc(var(--line) * var(--font-factor))/1.75 var(--serif);
+  font: 500 calc(var(--line) * var(--font-factor))/1.75 var(--reading);
   letter-spacing: 0.08em;
   white-space: pre-wrap;
   min-height: 3.5em;
@@ -136,9 +136,9 @@
   padding-right: 0.5em;
 }
 [data-speaker='终端'] .words {
-  font:
-    calc(var(--line) * 0.91 * var(--font-factor))/1.75 ui-monospace,
-    monospace;
+  font: calc(var(--line) * 0.91 * var(--font-factor))/1.75 var(--mono);
+  font-variant-ligatures: var(--ligatures);
+  letter-spacing: 0;
   color: #a1ede7;
   min-height: calc(var(--line) * var(--font-factor) * 3.5);
 }

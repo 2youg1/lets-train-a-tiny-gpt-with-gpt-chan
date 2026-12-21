@@ -49,7 +49,7 @@ export function firstPaper(i: number) {
       p.label(218, y, en, 40, c, 'start')
       p.label(831, y, meaning, 41, c, 'end')
     }
-    if (i >= 73) p.label(420, 400, '新时刻表，能读懂吗？', 46, green).setAttribute('font-family', 'Ume')
+    if (i >= 73) p.label(420, 400, '新时刻表，能读懂吗？', 46, green).setAttribute('font-family', 'var(--serif)')
     return p.svg
   }
   if (i < 48) {

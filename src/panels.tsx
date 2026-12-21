@@ -9,6 +9,9 @@ import type { Answer, Help } from './study'
 import { Credits } from './Credits'
 import { Walk } from './Walk'
 import { RecordArchive } from './RecordArchive'
+import { CodeSheet } from './CodeSheet'
+import { FontPicker } from './FontSettings'
+import { fontDefaults } from './fonts'
 import { TimePage } from './TimePage'
 import type { Stopwatch } from './readingTime'
 import { Transfer, type Transfers } from './Transfer'
@@ -121,8 +124,22 @@ function Tabs(p: { select: (n: number) => void; active: number; items: string[] 
 }
 function Settings(p: Props) {
   const config = () => p.journal.prefs
+  const [page, setPage] = createSignal(0)
+  let settings!: HTMLDivElement
+  function focusBackup() {
+    const area = settings.querySelector<HTMLElement>('.exchange')
+    area?.focus({ preventScroll: true })
+    area?.scrollIntoView({ block: 'nearest' })
+  }
+  createEffect(page, (n) => {
+    if (n === 3) focusBackup()
+  })
+  function select(n: number) {
+    if (n === 3 && page() === n) focusBackup()
+    else setPage(n)
+  }
   function slider(
-    key: 'volume' | 'room' | 'score' | 'cues' | 'speed' | 'size' | 'autoDelay',
+    key: 'volume' | 'room' | 'score' | 'cues' | 'speed' | 'size' | 'autoDelay' | 'codeSize' | 'codeLeading',
     label: string,
     min: number,
     max: number,
@@ -134,6 +151,7 @@ function Settings(p: Props) {
         <span>{label}</span>
         <input
           type="range"
+          aria-label={label}
           min={min}
           max={max}
           step={step}
@@ -146,7 +164,7 @@ function Settings(p: Props) {
       </label>
     )
   }
-  function toggle(key: 'muted' | 'fx' | 'sounds', name: string) {
+  function toggle(key: 'muted' | 'fx' | 'sounds' | 'ligatures', name: string) {
     return (
       <button
         role="switch"
@@ -159,29 +177,53 @@ function Settings(p: Props) {
     )
   }
   return (
-    <div class="settings">
-      {slider('volume', '总音量', 0, 100, 1, '%')}
-      {slider('speed', '文字速度', 10, 100, 1, ' 字/秒')}
-      {slider('size', '对白大小', 85, 135, 5, '%')}
-      {slider('autoDelay', '自动停留', 1, 8, 0.5, ' 秒')}
-      {slider('score', '配乐', 0, 100, 1, '%')}
-      {slider('room', '环境声', 0, 100, 1, '%')}
-      {slider('cues', '动作与提示', 0, 100, 1, '%')}
-      <section>
-        {toggle('muted', '静音')}
-        {toggle('sounds', '动作与提示音')}
-        {toggle('fx', '动态演出')}
-      </section>
-      <blockquote class="dialogue-sample" style={{ '--font-factor': String(config().size / 100) }}>
-        「明天，记得带伞。还有，别把 Transformer 的笔记落在车上。」
-      </blockquote>
-      <p>
-        轻触画面、空格或回车推进，左方向键回到前一句，上方向键看历史。按 D 查术语，H 隐藏界面，F 切换全屏，Esc
-        打开或关闭菜单。纸页右上角出现「放大」时，点它或按 Z 看大字版，再按 Z 回到原句。
-      </p>
-      <Transfer {...p} settings />
-      <TimePage clock={p.clock} />
-      <p>画面渲染　{config().fx ? p.engine : '静态插画'}　·　进度与手账保存在此浏览器中。</p>
+    <div class="settings" ref={settings}>
+      <Tabs items={['常规', '字体与排版', '声音', '存档与备份']} active={page()} select={select} />
+      <Switch>
+        <Match when={page() === 0}>
+          {slider('speed', '文字速度', 10, 100, 1, ' 字/秒')}
+          {slider('autoDelay', '自动停留', 1, 8, 0.5, ' 秒')}
+          <section>{toggle('fx', '动态演出')}</section>
+          <p>画面渲染　{config().fx ? p.engine : '静态插画'}　·　进度与手账保存在此浏览器中。</p>
+          <p>
+            轻触画面、空格或回车推进，左方向键回到前一句，上方向键看历史。按 D 查术语，H 隐藏界面，F 切换全屏，Esc
+            打开或关闭菜单。纸页右上角出现「放大」时，点它或按 Z 看大字版，再按 Z 回到原句。
+          </p>
+        </Match>
+        <Match when={page() === 1}>
+          <FontPicker prefs={config()} change={p.pref} />
+          {slider('size', '对白大小', 85, 135, 5, '%')}
+          {slider('codeSize', '代码字号', 12, 24, 1, ' px')}
+          {slider('codeLeading', '代码行高', 1.3, 2.2, 0.1, ' 倍')}
+          <section>
+            {toggle('ligatures', '编程连字')}
+            <button class="font-action" onClick={() => p.pref(fontDefaults)}>恢复默认字体与排版</button>
+          </section>
+          <div class="font-sample" aria-label="实时预览">
+            <blockquote class="dialogue-sample" style={{ '--font-factor': String(config().size / 100) }}>
+              「明天，记得带伞。还有，别把 Transformer 的笔记落在车上。」
+            </blockquote>
+            <CodeSheet preview source={`def train(model, inputs):
+    loss = model(inputs)  # 计算损失
+    return loss
+# 0O  1lI  !=  >=  ->  中文 ABC`} />
+          </div>
+        </Match>
+        <Match when={page() === 2}>
+          {slider('volume', '总音量', 0, 100, 1, '%')}
+          {slider('score', '配乐', 0, 100, 1, '%')}
+          {slider('room', '环境声', 0, 100, 1, '%')}
+          {slider('cues', '动作与提示', 0, 100, 1, '%')}
+          <section>
+            {toggle('muted', '静音')}
+            {toggle('sounds', '动作与提示音')}
+          </section>
+        </Match>
+        <Match when={page() === 3}>
+          <Transfer {...p} settings />
+          <TimePage clock={p.clock} />
+        </Match>
+      </Switch>
     </div>
   )
 }
@@ -638,18 +680,6 @@ export function Dialog(p: Props) {
           </Show>
           <h2>{title()}</h2>
           <i />
-          <Show when={p.page === 'prefs'}>
-            <button
-              class="backup-link"
-              onClick={() => {
-                const area = body.querySelector<HTMLElement>('.exchange')
-                area?.focus({ preventScroll: true })
-                area?.scrollIntoView({ block: 'start' })
-              }}
-            >
-              存档与备份
-            </button>
-          </Show>
           <Show when={p.page === 'lab'}>
             <button
               type="button"
