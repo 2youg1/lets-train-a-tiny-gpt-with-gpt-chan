@@ -14,7 +14,7 @@
 
 **直接玩**　在[最新发行页](https://github.com/2youg1/lets-train-a-tiny-gpt-with-gpt-chan/releases/latest)的 **Assets** 中下载 `Raintrain-portable.zip`，或[直接下载 v0.2.1 便携版](https://github.com/2youg1/lets-train-a-tiny-gpt-with-gpt-chan/archive/refs/tags/portable-v0.2.1.zip)。完整解压后把 `Raintrain.html` 和 `media` 留在一起，用桌面浏览器打开网页。游戏支持竖屏阅读，实验可离线完成，无需账号、API Key 或外部编辑器。
 
-**剧情操作**　按 B 或向上滚动回看，按 H 或右键隐藏会话栏。A 自动播放，按住 Ctrl 快进，Q 快存，连按两次 W 确认快读。按 C 打开设置，可调不透明度、标点停顿、界面音量，或在「操作」里查看全部快捷键。
+**剧情操作**　标题页按 R 从自动档续读。按 B 回看，H 隐藏会话栏。触屏上滑回看，下滑隐藏。用 1、2、3 选答复，想改选就去回看里点「只看选择」。按 A 自动播放，按住 Ctrl 快进，轻点画面停在当前句。Q 快存，连按两次 W 确认快读。按 C 可试读、调整底色和音效，也能在「操作」里查看快捷键。
 
 **字体与排版**　游戏内置更纱等宽 SC。在「系统设置 → 字体与排版」可分别更换界面、正文和代码字体，调整对白大小、代码字号、行高与编程连字。支持浏览器字体、本机字体和自定义字体栈。
 

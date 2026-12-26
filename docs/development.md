@@ -52,9 +52,15 @@ bun run check
 bun test
 bun run offline
 node tests/title.mjs
+node tests/resumeTitle.mjs
 node tests/feedback.mjs
 node tests/interfaceFeedback.mjs
 node tests/shortcuts.mjs
+node tests/readingFlow.mjs
+node tests/navigation.mjs
+node tests/choiceLayout.mjs
+node tests/practiceResume.mjs
+node tests/labView.mjs
 node tests/firstNight.mjs
 node tests/fonts.mjs
 node tests/journey.mjs
@@ -75,6 +81,8 @@ node scripts/music/check-player.mjs
 ```
 
 `journey` 在正式构建上加速走完两个周目。独立实验测试还会操作控件解题。`portability` 在两个隔离浏览器会话间迁移存档，并检查损坏文件和存储写入失败。`keepsake` 比较训练页、练习本与独立 Python 的续写。`offline` 仅在本机提供一次 HTML，随后关闭浏览器网络，检查插画、音乐与 Python。当前受管 Chromium 限制直接打开 `file://`，尚未在该环境验证双击启动。
+
+`resumeTitle` 覆盖续读、插曲标题和多窗口存档。`readingFlow` 检查试读、暂停、快进和触屏手势。`navigation` 用真实存储重开页面，检查分支重选与回退。`choiceLayout` 遍历两种结局的全部选项，在最大字号下检查点击区域。`practiceResume` 覆盖两份实验暂存、查词和键盘确认，`labView` 检查 60 个实验的布局和交互。
 
 额外的 PyTorch 和数字音频检查分别见[练习本手册](python.md)与[原声手册](music.md)。
 
