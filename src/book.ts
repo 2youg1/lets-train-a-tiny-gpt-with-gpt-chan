@@ -224,12 +224,14 @@ export interface Journal {
     muted: boolean
     speed: number
     autoDelay: number
+    resumeAuto: boolean
     fx: boolean
     sounds: boolean
     hoverSounds: boolean
     uiVolume: number
     dialogueOpacity: number
     panelOpacity: number
+    artBrightness: number
     wheel: boolean
     swipes: boolean
     rightClickMenu: boolean
@@ -303,12 +305,14 @@ export function normalize(state: Partial<Journal>): Journal {
     muted: false,
     speed: 33,
     autoDelay: 2.5,
+    resumeAuto: true,
     fx: typeof matchMedia === 'undefined' || !matchMedia('(prefers-reduced-motion: reduce)').matches,
     sounds: true,
     hoverSounds: true,
     uiVolume: 65,
     dialogueOpacity: 84,
     panelOpacity: 90,
+    artBrightness: 100,
     wheel: true,
     swipes: true,
     rightClickMenu: false,
@@ -357,12 +361,14 @@ export function normalize(state: Partial<Journal>): Journal {
       muted: bool('muted'),
       speed: num('speed', 10, 100),
       autoDelay: num('autoDelay', 1, 8),
+      resumeAuto: bool('resumeAuto'),
       fx: bool('fx'),
       sounds: bool('sounds'),
       hoverSounds: bool('hoverSounds'),
       uiVolume: num('uiVolume', 0, 100),
       dialogueOpacity: num('dialogueOpacity', 65, 100),
       panelOpacity: num('panelOpacity', 65, 100),
+      artBrightness: num('artBrightness', 50, 100),
       wheel: bool('wheel'),
       swipes: bool('swipes'),
       rightClickMenu: bool('rightClickMenu'),

@@ -760,12 +760,27 @@
   font-size: 15px;
 }
 .settings [role='switch']:hover { color: var(--gold) }
+.settings:has(.opacity-sample) > label { padding-block: 5px }
 .opacity-sample {
+  position: relative;
   padding: 20px;
   background-size: cover;
   background-position: center;
   border-radius: 8px;
   margin: 10px 0 2px;
+}
+/* Tint the illustration and weather, leaving the text and controls at full
+   contrast. Hidden UI, the title, ending cards and the gallery show the art
+   at its original brightness. */
+.playing[data-full=false] .fx::after,
+.opacity-sample::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: black;
+  opacity: calc(1 - var(--art-brightness, 1));
 }
 .opacity-sample blockquote {
   position: relative;
@@ -826,6 +841,7 @@
 }
 @media (max-width: 380px) {
   .settings > label { grid-template-columns: 1fr auto; gap: 1px; padding-block: 4px }
+  .settings:has(.opacity-sample) > label { padding-block: 1px }
   .settings > label input { grid-column: 1 / -1; grid-row: 2 }
 }
 @media (forced-colors: active) {

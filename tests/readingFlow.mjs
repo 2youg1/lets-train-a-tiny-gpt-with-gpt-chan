@@ -140,6 +140,22 @@ try {
   await swipe(500, 315)
   assert.equal(await phone.locator('.panel').count(), 0)
   await at(phone, 1, 0)
+  await phone.close()
+
+  // The last CJK glyph and the mixed-width number on this report used to
+  // share the star's bounding box on the smallest phone at 135% text.
+  const mixed = await restore({ c: 8, i: 79, lap: 1 })
+  await mixed.setViewportSize({ width: 320, height: 568 })
+  await mixed.locator('.wait-icon').waitFor()
+  await mixed.evaluate(() => document.fonts.ready)
+  const clearance = await mixed.locator('.words').evaluate((el) => {
+    const star = document.querySelector('.wait-icon').getBoundingClientRect()
+    const range = document.createRange()
+    range.selectNodeContents(el)
+    const rows = [...range.getClientRects()].filter((r) => r.bottom > star.y && r.y < star.bottom)
+    return Math.min(...rows.map((r) => star.x - r.right))
+  })
+  assert(clearance > 2, 'The advance star needs clear space beside the last character.')
   assert.deepEqual(errors, [])
   console.log('Typewriter pause/resume, auto countdown, tap to stop, skip and mobile swipe gestures OK.')
 } finally {

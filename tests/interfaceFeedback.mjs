@@ -42,6 +42,14 @@ try {
   await shot('settings')
   await field('会话栏不透明度').press('Home')
   await field('菜单不透明度').press('End')
+  await field('插画亮度').press('Home')
+  const shade = () => p.locator('.fx').evaluate((el) => {
+    const layer = getComputedStyle(el, '::after')
+    return layer.content === 'none' ? 0 : Number(layer.opacity)
+  })
+  assert.equal(await shade(), .5)
+  assert.equal(await p.locator('.opacity-sample').evaluate((el) =>
+    Number(getComputedStyle(el, '::before').opacity)), .5)
   const opacity = () => p.locator('#stage').evaluate((el) => {
     const css = getComputedStyle(el)
     return ['--dialogue-opacity', '--panel-opacity'].map((prop) => Number(css.getPropertyValue(prop)))
@@ -74,6 +82,10 @@ try {
   assert.deepEqual(await sounds(), [])
   await p.keyboard.press('Escape')
   await shot('story')
+  await p.keyboard.press('h')
+  assert.equal(await shade(), 0)
+  await p.keyboard.press('h')
+  assert.equal(await shade(), .5)
   await p.keyboard.press('b')
   await shot('history')
   assert.deepEqual(errors, [])

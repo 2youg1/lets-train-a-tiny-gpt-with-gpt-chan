@@ -163,6 +163,7 @@
 }
 .wait-icon {
   position: absolute;
+  pointer-events: none;
   right: 3.6%;
   top: 57%;
   color: var(--gold);
@@ -171,6 +172,11 @@
 .wait-icon svg {
   fill: currentColor;
   filter: drop-shadow(0 0 5px #ffc5838c);
+}
+/* Leave the last character its full advance, even in mixed CJK and Latin
+   lines at 135% type. The indicator fits in the existing right gutter. */
+@media (max-width: 960px) {
+  .wait-icon { right: 1.6vw; font-size: clamp(11px, 3.4vw, 15px) }
 }
 .quick {
   display: flex;

@@ -212,13 +212,15 @@ function Settings(p: Props) {
           {slider('autoDelay', '自动停留', 1, 8, 0.5, ' 秒')}
           {slider('dialogueOpacity', '会话栏不透明度', 65, 100, 1, '%')}
           {slider('panelOpacity', '菜单不透明度', 65, 100, 1, '%')}
+          {slider('artBrightness', '插画亮度', 50, 100, 1, '%')}
           <ReadingSample prefs={config()} mark={p.currentMark} />
           <section>
             {toggle('pauses', '标点停顿')}
+            {toggle('resumeAuto', '作答后续播')}
             {toggle('fx', '动态演出')}
           </section>
-          <p>画面渲染　{config().fx ? p.engine : '静态插画'}　·　进度与手账保存在此浏览器中。</p>
-          <p>自动播放会按句长多停一会儿。试读时可查看这一句的停留时间。按 H 隐藏会话栏，B 回看对白。</p>
+          <p>长句会多停一会儿。关闭「作答后续播」，选完答复或完成实验后会停在下一句。</p>
+          <p>插画亮度只影响阅读，按 H 看原图。进度保存在当前浏览器。　·　{config().fx ? p.engine : '静态插画'}</p>
         </Match>
         <Match when={page() === 1}>
           <FontPicker prefs={config()} change={p.pref} />

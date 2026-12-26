@@ -22,6 +22,23 @@ function control(target: EventTarget | null) {
 
 export function feedback(prefs: () => Journal['prefs'], signal: AbortSignal) {
   let samples: Promise<AudioBuffer[]> | undefined
+  function load(ctx: BaseAudioContext) {
+    return samples ??= Promise.all([wood, bell].map(async (url) => {
+      const response = await fetch(url)
+      return ctx.decodeAudioData(await response.arrayBuffer())
+    })).catch((error) => {
+      samples = undefined
+      throw error
+    })
+  }
+  // Decode the two inline 24 kHz taps while the title paints. The offline
+  // decoder has no output device and needs no autoplay permission. On older
+  // browsers the first actual gesture can still decode on the shared bus.
+  if (typeof OfflineAudioContext !== 'undefined') {
+    try {
+      void load(new OfflineAudioContext(1, 1, 24000)).catch(() => {})
+    } catch { /* Decoder unavailable. Retry on interaction. */ }
+  }
   let bus: GainNode | undefined
   let lastSoft = -Infinity
   let lastDown = -Infinity
@@ -49,12 +66,8 @@ export function feedback(prefs: () => Journal['prefs'], signal: AbortSignal) {
       bus.gain.value = level()
       bus.connect(ctx.destination)
     }
-    samples ??= Promise.all([wood, bell].map(async (url) => {
-      const response = await fetch(url)
-      return ctx.decodeAudioData(await response.arrayBuffer())
-    }))
     const gap = kind === 'up' ? Math.max(0, 36 - (now - lastDown)) / 1000 : 0
-    void samples.then((buffers) => {
+    void load(ctx).then((buffers) => {
       if (!level() || signal.aborted || performance.now() - now > 120) return
       const when = ctx.currentTime + gap
       for (const [index, rate, amount, delay] of voices[kind]) {
@@ -66,7 +79,7 @@ export function feedback(prefs: () => Journal['prefs'], signal: AbortSignal) {
         note.connect(gain).connect(bus!)
         note.start(when + delay)
       }
-    }).catch(() => { samples = undefined })
+    }).catch(() => {})
   }
   const options = { capture: true, signal }
   document.addEventListener('pointerover', (e) => {

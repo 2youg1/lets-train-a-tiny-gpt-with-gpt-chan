@@ -475,6 +475,7 @@ function App() {
   }
   function progress() {
     const m = position()
+    if (line().lab && !prefs().resumeAuto) setAuto(false)
     read.add(tag(m))
     const exposures = rememberScreen(current.exposures, m)
     if (exposures !== current.exposures) change({ exposures })
@@ -490,6 +491,7 @@ function App() {
     visit(n)
   }
   function choose(index: number) {
+    if (!prefs().resumeAuto) setAuto(false)
     read.add(tag(position()))
     visit({ ...position(), choice: index })
   }
@@ -986,6 +988,7 @@ function App() {
         ...fontStyle(prefs()),
         '--dialogue-opacity': String(prefs().dialogueOpacity / 100),
         '--panel-opacity': String(prefs().panelOpacity / 100),
+        '--art-brightness': String(prefs().artBrightness / 100),
       }}
       data-shot={shot().art}
       data-line={position().c + '.' + position().i}
