@@ -43,7 +43,7 @@ for (const { name, folder } of editions) {
     )
     for (const path of files) {
       if (path.startsWith('/assets/') || path === '/index.html') continue
-      if (folder && /^\/(art|thumb|portrait|memory|audio)\//.test(path)) {
+      if (folder && /^\/(art|thumb|portrait|memory|audio|cg)\//.test(path)) {
         separate.push(path.slice(1))
         continue
       }

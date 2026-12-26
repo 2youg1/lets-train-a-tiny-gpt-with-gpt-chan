@@ -12,10 +12,17 @@ html = out / "Raintrain.html"
 portable = out / "_portable"
 folder_entry = portable / "Raintrain.html"
 manifest = json.loads((portable / "media.json").read_text())
+media = re.compile(
+    r"(?:art|thumb|memory|portrait)/[a-zA-Z0-9_.-]+\.webp"
+    r"|audio/[a-zA-Z0-9_.-]+\.mp3"
+    r"|cg/[a-zA-Z0-9_-]+\.(?:mp4|webp)"
+)
+
+
 def guide(folder):
     entry = folder_entry if folder else html
     size = round(entry.stat().st_size / 1024 ** 2)
-    how = (f"入口约 {size} MiB，插画和音乐会按需从 media 文件夹载入。\n请让 Raintrain.html 和 media 始终放在一起。" if folder
+    how = (f"入口约 {size} MiB，插画、音乐和短片会按需从 media 文件夹载入。\n请让 Raintrain.html 和 media 始终放在一起。" if folder
            else f"单个网页约 {size} MiB，首次打开请稍等。")
     return f"""《来和GPT酱训练小GPT吧！》
 
@@ -35,6 +42,8 @@ B 或上滑回看，H、右键或下滑隐藏会话栏。选「只看选择」�
 ← 回退，按 End 返回原处。回看或读档里也可以选「回到刚才」。
 A 自动播放，按住 Ctrl 快进，点画面暂停。Q 覆盖快速档，W 预览后再按 W 读取。
 D 查术语，Esc 打开菜单。按 C 进入系统设置，在「操作」里查看快捷键。
+短片会随剧情解锁，可在「特别鉴赏 → 特殊 CG」重映。空格暂停，H 隐藏控制条，Esc 退出。
+在设置里可以关闭剧情短片。浏览器无法播放影片时，仍可看静帧和继续阅读。
 实验中 H 看提示，Ctrl + Enter（Mac 用 ⌘ + Enter）确认当前步骤。
 Esc 可暂时合上实验。关闭或刷新网页前，请把完成的实验收进手账。
 在「存档」或「读档」里导出一格存档，就能发给另一位玩家。
@@ -51,7 +60,7 @@ def game_bundle(name, folder):
         game.write(folder_entry if folder else html, html.name)
         if folder:
             for f in manifest:
-                if not re.fullmatch(r"(?:art|thumb|memory|portrait|audio)/[a-zA-Z0-9_.-]+\.(?:webp|mp3)", f):
+                if not media.fullmatch(f):
                     raise ValueError(f)
                 game.write(root / "dist" / f, "media/" + f, compress_type=zipfile.ZIP_STORED)
         game.writestr("开始前请读我.txt", guide(folder).encode("utf-8-sig"))
@@ -63,7 +72,7 @@ game_bundle("Raintrain-portable.zip", True)
 if "--portable-only" in sys.argv:
     with zipfile.ZipFile(out / "Raintrain-portable.zip") as package:
         assert package.testzip() is None
-    print("Folder edition", len(manifest), "external recordings and prints")
+    print("Folder edition", len(manifest), "media files")
     raise SystemExit(0)
 
 game_bundle("Raintrain-play.zip", False)

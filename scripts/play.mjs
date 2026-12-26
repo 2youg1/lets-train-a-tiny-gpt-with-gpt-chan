@@ -56,6 +56,7 @@ const mime = {
   '.mjs': 'text/javascript',
   '.json': 'application/json',
   '.mp3': 'audio/mpeg',
+  '.mp4': 'video/mp4',
   '.py': 'text/plain; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.txt': 'text/plain; charset=utf-8',
