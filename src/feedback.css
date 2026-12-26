@@ -1,0 +1,54 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* Low specificity keeps each lab's own pressed, correct and error colours.
+   Never move the hit area on hover, including in dense grids. */
+:where(button, a[href], summary, select, input) {
+  transition: color 140ms, background-color 140ms, border-color 140ms, box-shadow 140ms, filter 120ms;
+}
+#stage :is(button, a[href], summary, select, textarea, input):focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+#stage :is(button, summary, input, select, a):disabled {
+  cursor: default;
+}
+@media (hover: hover) and (pointer: fine) {
+  :where(button:enabled, a[href], summary, input[type='range']:enabled, select:enabled):hover {
+    filter: brightness(1.12);
+  }
+  :where(.panel, .quick) :where(button:enabled, summary):hover {
+    background-color: rgb(137 219 255 / 10%);
+  }
+  :where(.panel) :where(input, textarea, select):enabled:hover {
+    border-color: var(--cyan);
+  }
+}
+#stage :where(button:enabled, a[href], summary):active {
+  filter: brightness(0.9);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #stage:not(.static) :where(button:enabled:not(.hand-action), summary, a[href]):active {
+    scale: 0.978;
+  }
+}
+:where(.st-lab, .fl-lab, .studio, .glossary, .atlas) :where(button, a, summary):focus-visible {
+  background-color: #26405b;
+}
+:is(.st-lab, .fl-lab) :is(.st-task, .fl-task) {
+  text-wrap: pretty;
+}
+:is(.st-lab, .fl-lab) :is(.st-feedback, .fl-feedback):not(:empty) {
+  animation: appear 180ms ease-out;
+}
+.st-lab, .fl-lab {
+  --fl-line: rgb(176 215 246 / 31%);
+  --st-line: rgb(176 215 246 / 31%);
+}
+.studio-editor:focus-within {
+  box-shadow: 0 0 0 2px #a3e5ff29;
+}
+@media (prefers-reduced-motion: reduce) {
+  #stage :is(button, a, input, summary, select, .st-feedback, .fl-feedback) {
+    transition: none;
+    animation: none;
+  }
+}

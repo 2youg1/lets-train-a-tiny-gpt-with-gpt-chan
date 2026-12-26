@@ -381,6 +381,7 @@ function audition(clips: readonly Cue[], rows: number[][], cursor: (i: number, a
 }
 
 export const ambience = {
+  uiContext: () => output(true),
   audition,
   set,
   strike,

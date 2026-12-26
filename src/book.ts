@@ -192,6 +192,7 @@ export const historyLimit = 512
 export type Slot = { mark: Mark; time: number; history: Mark[]; model?: string }
 export interface Journal {
   auto: Slot | null
+  quick: Slot | null
   saves: (Slot | null)[]
   firstModel?: string
   exposures: Record<string, Result>
@@ -211,8 +212,22 @@ export interface Journal {
     autoDelay: number
     fx: boolean
     sounds: boolean
+    hoverSounds: boolean
+    uiVolume: number
+    dialogueOpacity: number
+    panelOpacity: number
+    wheel: boolean
+    rightClickMenu: boolean
+    skipUnread: boolean
+    pauses: boolean
   }
 }
+type PreferenceKey<T> = {
+  [K in keyof Journal['prefs']]: Journal['prefs'][K] extends T ? K : never
+}[keyof Journal['prefs']]
+export type NumericPreference = PreferenceKey<number>
+export type TogglePreference = PreferenceKey<boolean>
+
 function cleanMark(m: Mark): Mark {
   const pos: Mark = { c: m.c, i: m.i, lap: m.lap }
   const trail = cleanTrail(m.trail)
@@ -275,17 +290,25 @@ export function normalize(state: Partial<Journal>): Journal {
     autoDelay: 2.5,
     fx: typeof matchMedia === 'undefined' || !matchMedia('(prefers-reduced-motion: reduce)').matches,
     sounds: true,
+    hoverSounds: true,
+    uiVolume: 65,
+    dialogueOpacity: 84,
+    panelOpacity: 90,
+    wheel: true,
+    rightClickMenu: false,
+    skipUnread: false,
+    pauses: true,
     ...fontDefaults,
   }
   const num = (
-    key: 'volume' | 'score' | 'room' | 'cues' | 'speed' | 'autoDelay' | 'size' | 'codeSize' | 'codeLeading',
+    key: NumericPreference,
     min: number,
     max: number,
   ) => {
     const n = state.prefs?.[key]
     return n != null && Number.isFinite(n) && n >= min && n <= max ? n : defaults[key]
   }
-  const bool = (key: 'muted' | 'fx' | 'sounds' | 'ligatures') =>
+  const bool = (key: TogglePreference) =>
     typeof state.prefs?.[key] === 'boolean' ? state.prefs[key] : defaults[key]
   const seen = Array.isArray(state.plates)
     ? state.plates.filter((k) => typeof k === 'string' && Object.hasOwn(plates, k))
@@ -320,6 +343,14 @@ export function normalize(state: Partial<Journal>): Journal {
       autoDelay: num('autoDelay', 1, 8),
       fx: bool('fx'),
       sounds: bool('sounds'),
+      hoverSounds: bool('hoverSounds'),
+      uiVolume: num('uiVolume', 0, 100),
+      dialogueOpacity: num('dialogueOpacity', 65, 100),
+      panelOpacity: num('panelOpacity', 65, 100),
+      wheel: bool('wheel'),
+      rightClickMenu: bool('rightClickMenu'),
+      skipUnread: bool('skipUnread'),
+      pauses: bool('pauses'),
       uiFont: cleanFont('uiFont', state.prefs?.uiFont),
       readingFont: cleanFont('readingFont', state.prefs?.readingFont),
       codeFont: cleanFont('codeFont', state.prefs?.codeFont),
@@ -329,6 +360,7 @@ export function normalize(state: Partial<Journal>): Journal {
       ligatures: bool('ligatures'),
     },
     auto,
+    quick: cleanSlot(state.quick, true),
     exposures: restoreScreens(state, read, auto),
     firstModel: [state.firstModel, codes.train].find((v) => typeof v === 'string' && isTrainingNote(v)),
     saves: Array.from({ length: 6 }, (_, i) => cleanSlot(state.saves?.[i], true)),
@@ -359,6 +391,7 @@ export function unpackJournal(parsed: { format?: string; progress?: Partial<Jour
     throw Error('format')
   const result = normalize(parsed.progress)
   if (parsed.progress.auto != null && !result.auto) throw Error('invalid mark')
+  if (parsed.progress.quick != null && !result.quick) throw Error('invalid quick save')
   const slots: unknown[] = parsed.progress.saves
   if (slots.length !== result.saves.length || slots.some((slot, i) => slot != null && !result.saves[i]))
     throw Error('invalid save slot')

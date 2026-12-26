@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { asset } from './media'
-import { createSignal, For, Show, Switch, Match, createEffect } from 'solid-js'
+import { createSignal, createMemo, For, Show, Switch, Match, createEffect } from 'solid-js'
 import { Atlas, Recap, type Coach } from './Learning'
 import { openedLedger } from './content/replays'
 import { foundTitles } from './content/lost/cards'
@@ -14,7 +14,7 @@ import { FontPicker } from './FontSettings'
 import { fontDefaults } from './fonts'
 import { TimePage } from './TimePage'
 import type { Stopwatch } from './readingTime'
-import { Transfer, type Transfers } from './Transfer'
+import { Postcard, Transfer, type Transfers } from './Transfer'
 import { PaperReader } from './PaperReader'
 import type { Copy } from './content/largePrint'
 import { Gallery } from './Gallery'
@@ -38,6 +38,8 @@ import {
   type Mark,
   type Slot,
   type Journal,
+  type NumericPreference,
+  type TogglePreference,
 } from './book'
 import { FirstLab, firstTitles } from './labs/first'
 import { SecondLab, secondTitles } from './labs/second'
@@ -59,6 +61,7 @@ const names = {
   extra: '特别鉴赏',
   load: '读取进度',
   save: '保存进度',
+  quickLoad: '快速读档',
 }
 export type Pane = keyof typeof names | ''
 export type LabState = { id: string; from: '' | 'library'; term?: string }
@@ -87,7 +90,7 @@ type Props = {
   home: () => void
   jump: (c: number, lap?: 1 | 2, carry?: boolean, i?: number) => void
   restore: (s: Slot) => void
-  record: (i: number) => void
+  record: (i: number | 'quick') => void
   query: string
   setQuery: (q: string) => void
   log: Mark[]
@@ -122,6 +125,21 @@ function Tabs(p: { select: (n: number) => void; active: number; items: string[] 
     </nav>
   )
 }
+const shortcuts = [
+  ['继续阅读', '空格 / Enter / → / Page Down'],
+  ['回到前一句', '←'],
+  ['对话回看', 'B / ↑ / Page Up'],
+  ['隐藏或恢复会话栏', 'H'],
+  ['自动播放', 'A'],
+  ['按住快进', 'Ctrl'],
+  ['切换快进', 'K'],
+  ['存档 / 读档', 'S / L'],
+  ['快速存档 / 快速读档', 'Q / W'],
+  ['术语 / 放大纸面', 'D / Z'],
+  ['静音 / 全屏', 'M / F'],
+  ['设置 / 菜单或返回', 'C / Esc'],
+]
+
 function Settings(p: Props) {
   const config = () => p.journal.prefs
   const [page, setPage] = createSignal(0)
@@ -132,14 +150,14 @@ function Settings(p: Props) {
     area?.scrollIntoView({ block: 'nearest' })
   }
   createEffect(page, (n) => {
-    if (n === 3) focusBackup()
+    if (n === 4) focusBackup()
   })
   function select(n: number) {
-    if (n === 3 && page() === n) focusBackup()
+    if (n === 4 && page() === n) focusBackup()
     else setPage(n)
   }
   function slider(
-    key: 'volume' | 'room' | 'score' | 'cues' | 'speed' | 'size' | 'autoDelay' | 'codeSize' | 'codeLeading',
+    key: NumericPreference,
     label: string,
     min: number,
     max: number,
@@ -156,6 +174,8 @@ function Settings(p: Props) {
           max={max}
           step={step}
           value={config()[key]}
+          aria-valuetext={key === 'speed' && config()[key] === 100 ? '即时' : config()[key] + unit}
+          style={{ '--filled': ((config()[key] - min) / (max - min)) * 100 + '%' }}
           onInput={(e) =>
             p.pref({ [key]: Number(e.currentTarget.value), ...(key === 'volume' ? { muted: false } : {}) })
           }
@@ -164,7 +184,7 @@ function Settings(p: Props) {
       </label>
     )
   }
-  function toggle(key: 'muted' | 'fx' | 'sounds' | 'ligatures', name: string) {
+  function toggle(key: TogglePreference, name: string) {
     return (
       <button
         role="switch"
@@ -178,17 +198,22 @@ function Settings(p: Props) {
   }
   return (
     <div class="settings" ref={settings}>
-      <Tabs items={['常规', '字体与排版', '声音', '存档与备份']} active={page()} select={select} />
+      <Tabs items={['常规', '字体与排版', '声音', '操作', '存档与备份']} active={page()} select={select} />
       <Switch>
         <Match when={page() === 0}>
           {slider('speed', '文字速度', 10, 100, 1, ' 字/秒')}
           {slider('autoDelay', '自动停留', 1, 8, 0.5, ' 秒')}
-          <section>{toggle('fx', '动态演出')}</section>
+          {slider('dialogueOpacity', '会话栏不透明度', 65, 100, 1, '%')}
+          {slider('panelOpacity', '菜单不透明度', 65, 100, 1, '%')}
+          <div class="opacity-sample" style={{ 'background-image': 'url("' + asset('/thumb/rainy.webp') + '")' }}>
+            <blockquote><strong>GPT酱</strong>第一段路石板滑。送到樟树那里。</blockquote>
+          </div>
+          <section>
+            {toggle('pauses', '标点停顿')}
+            {toggle('fx', '动态演出')}
+          </section>
           <p>画面渲染　{config().fx ? p.engine : '静态插画'}　·　进度与手账保存在此浏览器中。</p>
-          <p>
-            轻触画面、空格或回车推进，左方向键回到前一句，上方向键看历史。按 D 查术语，H 隐藏界面，F 切换全屏，Esc
-            打开或关闭菜单。纸页右上角出现「放大」时，点它或按 Z 看大字版，再按 Z 回到原句。
-          </p>
+          <p>按 H 隐藏会话栏，B 回看对白。更多快捷键见「操作」。</p>
         </Match>
         <Match when={page() === 1}>
           <FontPicker prefs={config()} change={p.pref} />
@@ -214,12 +239,33 @@ function Settings(p: Props) {
           {slider('score', '配乐', 0, 100, 1, '%')}
           {slider('room', '环境声', 0, 100, 1, '%')}
           {slider('cues', '动作与提示', 0, 100, 1, '%')}
+          {slider('uiVolume', '界面音效', 0, 100, 1, '%')}
           <section>
             {toggle('muted', '静音')}
             {toggle('sounds', '动作与提示音')}
+            {toggle('hoverSounds', '悬停提示')}
           </section>
+          <p>界面音效跟随「动作与提示」音量。关闭悬停提示后，按下和松开的声音仍会保留。</p>
         </Match>
         <Match when={page() === 3}>
+          <section class="reading-switches">
+            {toggle('wheel', '滚轮翻页')}
+            {toggle('rightClickMenu', '右键打开菜单')}
+            {toggle('skipUnread', '快进未读')}
+          </section>
+          <p>
+            {config().wheel ? '滚轮向上回看，向下推进。' : ''}
+            右键{config().rightClickMenu ? '打开菜单' : '隐藏会话栏'}，隐藏后轻触画面即可恢复。
+            {config().skipUnread ? '快进包含未读对白。' : '仅快进已读对白。'}遇到选择或实验就停下。
+          </p>
+          <dl class="shortcut-list" aria-label="剧情快捷键">
+            <For each={shortcuts}>{([action, keys]) => (
+              <div><dt>{action}</dt><dd>{keys.split(' / ').map((key) => <kbd>{key}</kbd>)}</dd></div>
+            )}</For>
+          </dl>
+          <p>回看时可用 Page Up 和 Page Down 翻页。Q 会覆盖独立快速档，W 需再次确认。纸面出现放大图标时可按 Z。</p>
+        </Match>
+        <Match when={page() === 4}>
           <Transfer {...p} settings />
           <TimePage clock={p.clock} />
         </Match>
@@ -322,19 +368,21 @@ function Extras(p: Props) {
   )
 }
 function Picker(p: Props) {
-  const [confirm, setConfirm] = createSignal(-1)
-  function row(slot: Slot | null, i: number) {
+  const [confirm, setConfirm] = createSignal<number | 'quick'>()
+  function row(slot: Slot | null, i: number | 'quick' | 'auto') {
     return (
       <button
         class="slot"
+        data-slot={i}
         disabled={p.page === 'load' && !slot}
         onClick={() => {
           if (p.page === 'load' && slot) p.restore(slot)
+          else if (i === 'auto') return
           else if (slot && confirm() !== i) setConfirm(i)
           else p.record(i)
         }}
       >
-        <span>{i < 0 ? '自动' : pad(i + 1)}</span>
+        <span>{i === 'auto' ? '自动' : i === 'quick' ? '快速' : pad(i + 1)}</span>
         {slot ? (
           <>
             <img alt="" src={asset('/thumb/' + cue(slot.mark).art + '.webp')} />
@@ -362,15 +410,17 @@ function Picker(p: Props) {
   }
   return (
     <Transfer {...p}>
-      <Show when={p.page === 'load' && !p.journal.auto && !p.journal.saves.some(Boolean)}>
+      <Show when={p.page === 'load' && !p.journal.auto && !p.journal.quick && !p.journal.saves.some(Boolean)}>
         <p class="intro">还没有存档。第一次翻开故事后，天文台会自动记住你的进度。</p>
         <button class="action" onClick={() => p.jump(0)}>
           开始故事
         </button>
       </Show>
       <div class="slots">
-        {p.page === 'load' && p.journal.auto ? row(p.journal.auto, -1) : null}
+        {p.page === 'load' && p.journal.auto ? row(p.journal.auto, 'auto') : null}
+        {p.page === 'load' && p.journal.quick ? row(p.journal.quick, 'quick') : null}
         {p.journal.saves.map(row)}
+        {p.page === 'save' ? row(p.journal.quick, 'quick') : null}
       </div>
     </Transfer>
   )
@@ -505,29 +555,51 @@ function ChapterList(p: Props) {
   )
 }
 function Log(p: Props) {
+  const [query, setQuery] = createSignal('')
+  const rows = p.log.map((m, index) => {
+    const { text, handset } = say(m)
+    const who = speaker(m)
+    const answer = m.choice != null && !m.echo ? source(m).choices?.[m.choice]?.text : undefined
+    const search = [who, text, handset, answer].join(' ').toLowerCase()
+    return { index, text, handset, who, answer, search }
+  })
+  const results = createMemo(() => {
+    const term = query().trim().toLowerCase()
+    return term ? rows.filter((r) => r.search.includes(term)) : rows
+  })
+  let search!: HTMLInputElement
+  function latest() {
+    setQuery('')
+    requestAnimationFrame(() => {
+      const panel = search.closest('.panel-body')
+      if (panel) panel.scrollTop = panel.scrollHeight
+    })
+  }
   return (
-    <div class="history">
-      <p>点对白会回到该句、更新自动档，并舍弃后面的回看。读档时最多保留最近 512 句。</p>
-      <For each={p.log}>
-        {(m, i) => (
-          <>
-            {m.choice != null && !m.echo ? (
-              <div>
-                <span>我</span>
-                {source(m).choices?.[m.choice]?.text}
-              </div>
-            ) : null}
-            <button onClick={() => p.rewind(i())}>
-              <Show when={say(m).handset}>
-                <span>等车小程序</span>{say(m).handset}<br/>
-              </Show>
-              <span>{speaker(m)}</span>
-              {say(m).text}
-            </button>
-          </>
-        )}
-      </For>
-    </div>
+    <>
+      <div class="log-tools">
+        <input type="search" ref={search} placeholder="搜索角色或对白" aria-label="搜索回看"
+          value={query()} onInput={(e) => setQuery(e.currentTarget.value)} />
+        <output aria-live="polite">{results().length} 句</output>
+        <button onClick={latest}>回到最新</button>
+      </div>
+      <div class="history">
+        <p>点对白会回到该句、更新自动档，并舍弃后面的回看。读档时最多保留最近 512 句。</p>
+        <Show when={!results().length}><p>没有找到这句话。试试角色名或更短的词。</p></Show>
+        <For each={results()}>
+          {({ index, text, who, handset, answer }) => (
+            <>
+              <Show when={answer}><div><span>我</span>{answer}</div></Show>
+              <button aria-current={index === rows.length - 1 ? 'true' : undefined}
+                onClick={() => p.rewind(index)}>
+                <span>{who}</span>
+                <div><Show when={handset}><small>等车小程序　{handset}</small></Show>{text}</div>
+              </button>
+            </>
+          )}
+        </For>
+      </div>
+    </>
   )
 }
 // Eye positions are in the 16:9 thumbnails. The portrait follows her
@@ -649,6 +721,7 @@ export function Dialog(p: Props) {
   }
   const title = () => (peek() ? '实验中查词' : p.page === 'lab' ? titles[p.lab.id] : names[p.page])
   let dialog!: HTMLDivElement, body!: HTMLDivElement
+  let pressedOutside = false
   createEffect(
     () => true,
     () => {
@@ -659,8 +732,12 @@ export function Dialog(p: Props) {
   return (
     <div
       class="shade"
+      onPointerDown={(e) => { pressedOutside = e.target === e.currentTarget }}
+      onPointerUp={(e) => { pressedOutside &&= e.target === e.currentTarget }}
+      onPointerCancel={() => { pressedOutside = false }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) cancel()
+        if (pressedOutside && e.target === e.currentTarget) cancel()
+        pressedOutside = false
       }}
     >
       <div
@@ -771,6 +848,16 @@ export function Dialog(p: Props) {
             </Match>
             <Match when={p.page === 'log'}>
               <Log {...p} />
+            </Match>
+            <Match when={p.page === 'quickLoad' && p.journal.quick}>
+              {(slot) => (
+                <div class="intermission">
+                  <Postcard slot={slot()} />
+                  <p>读档会替换当前自动存档。再按 W 确认，按 Esc 返回。</p>
+                  <button class="action" onClick={() => p.restore(slot())}>确认读取</button>
+                  <button class="action" onClick={p.close}>取消</button>
+                </div>
+              )}
             </Match>
             <Match when={p.page === 'save' || p.page === 'load'}>
               <Picker {...p} />

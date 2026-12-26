@@ -40,7 +40,9 @@ import { Gesture, handAt } from './Gesture'
 import { correspondence } from './content/messages'
 import { Title, type Entry } from './Title'
 import { Icon, Flourish } from './icons'
-import { atmosphere, chime } from './atmosphere'
+import { atmosphere } from './atmosphere'
+import { feedback } from './feedback'
+import { revealTimes } from './typing'
 import { weatherAt } from './weather'
 import { practice, evaluate, type Help, type Answer } from './study'
 import { earlierChoices } from './content/recollections'
@@ -84,6 +86,7 @@ import { stopwatch, timeKey, type Focus } from './readingTime'
 import { Dialog, titles, extraLab, type Pane, type LabState } from './panels'
 import './base.css'
 import './novel.css'
+import './feedback.css'
 
 function App() {
   let current = readJournal()
@@ -150,9 +153,6 @@ function App() {
   const soundLevel = () => (prefs().muted ? 0 : prefs().volume / 100)
   const cueLevel = () => (prefs().sounds ? (soundLevel() * prefs().cues) / 100 : 0)
   const scoreLevel = (v = current.prefs) => (v.muted ? 0 : (v.volume * v.score) / 10000)
-  function tone(notes?: number[]) {
-    if (prefs().sounds) chime(cueLevel(), notes)
-  }
   function notify(text: string) {
     window.clearTimeout(messageTimer)
     setToast(text)
@@ -178,7 +178,6 @@ function App() {
     if (!current.plates.includes(id)) return
     const f = current.favorites
     change({ favorites: f.includes(id) ? f.filter((k) => k !== id) : [...f, id] })
-    tone([988])
   }
   function pref(delta: Partial<Journal['prefs']>) {
     const v = { ...current.prefs, ...delta }
@@ -216,8 +215,8 @@ function App() {
     setAudioStarted(true)
   }
   function mute() {
-    pref({ muted: audioStarted() ? !prefs().muted : false })
-    if (!audioStarted()) music(shot().music, story() ? position() : undefined)
+    pref({ muted: !current.prefs.muted })
+    if (!audioStarted() && !current.prefs.muted) music(shot().music, story() ? position() : undefined)
   }
   function startMusic() {
     if (!audioStarted() && !prefs().muted) music(shot().music, story() ? position() : undefined)
@@ -243,7 +242,6 @@ function App() {
       // hold or show their titles by opening the menu at the wrong moment.
       if (song() === 19 || song() === 20) music(0)
     }
-    if (page !== 'lab') tone([784])
     // Menus pause the auto timer. Restore the mode when the player returns.
     setFast(false)
     window.clearTimeout(nextLine)
@@ -305,13 +303,17 @@ function App() {
   function slot(mark: Mark): Slot {
     return { mark, time: Date.now(), history: log.slice(-historyLimit), model: modelOnPage }
   }
-  function record(i: number) {
-    const slots = current.saves.slice()
-    slots[i] = slot(position())
-    change({ saves: slots })
+  function record(i: number | 'quick') {
+    const snapshot = slot(position())
+    if (i === 'quick') change({ quick: snapshot })
+    else {
+      const slots = current.saves.slice()
+      slots[i] = snapshot
+      change({ saves: slots })
+    }
     const written = save()
-    close()
-    if (written) notify('已写入存档 ' + String(i + 1).padStart(2, '0'))
+    if (pane()) close()
+    if (written) notify(i === 'quick' ? '已快速存档，按 W 读取。' : '已写入存档 ' + String(i + 1).padStart(2, '0'))
   }
   function finish() {
     const m = position()
@@ -336,6 +338,7 @@ function App() {
     setHidden(false)
     setPane('')
     setPart(volume(m.c))
+    if (fast() && skipBarrier(m)) setFast(false)
     const s = cue(m)
     music(s.music, m, !archive && !!passage(m))
     if (!archive || fast() || !m.i) ambience.clear()
@@ -352,20 +355,20 @@ function App() {
     if (archive) log.push(m)
     change({ auto: slot(m), plates: seen.includes(s.art) ? seen : [...seen, s.art] })
     const text = say(m).text
-    if (prefs().speed === 100 || (fast() && read.has(tag(m)))) {
+    if (prefs().speed === 100 || fast()) {
       setTyped(text.length)
     } else {
-      const rate = prefs().speed
+      const times = revealTimes(text, prefs().speed, prefs().pauses, m.i === 0)
+      let chars = 0
       const start = performance.now()
       setTyped(0)
       tick = window.setInterval(() => {
-        const chars = Math.floor(((performance.now() - start) * rate) / 1000)
-        setTyped(Math.min(chars, text.length))
+        const elapsed = performance.now() - start
+        while (chars < times.length && times[chars] <= elapsed) chars++
+        setTyped(chars)
         if (chars >= text.length) window.clearInterval(tick)
       }, 22)
     }
-    const ln = say(m)
-    if (!read.has(tag(m)) || ln.choices?.length || (ln.lab && !current.codes[ln.lab])) setFast(false)
   }
   function restore(s: Slot) {
     stop()
@@ -416,7 +419,6 @@ function App() {
   }
   function choose(index: number) {
     read.add(tag(position()))
-    tone()
     visit({ ...position(), choice: index })
   }
   function reveal() {
@@ -458,23 +460,26 @@ function App() {
     }
     progress()
   }
-  function toggleFast() {
-    if (fast()) {
-      stop()
-      return
+  function skipBarrier(m: Mark) {
+    const ln = say(m)
+    if (ln.lab || ln.choices?.length) return '请先完成当前选择或实验。'
+    if (!prefs().skipUnread && !read.has(tag(m))) return '已到未读内容。快进会在新对白前停下。'
+  }
+  function startFast() {
+    const reason = skipBarrier(position())
+    if (reason) {
+      notify(reason)
+      return false
     }
-    if (!read.has(tag(position()))) {
-      notify('已到未读内容。快进会在新对白前停下。')
-      return
-    }
-    const id = line().lab
-    if ((id && !current.codes[id]) || line().choices) {
-      notify('请先完成当前选择或实验。')
-      return
-    }
+    cancelBeat()
     reveal()
     setAuto(false)
     setFast(true)
+    return true
+  }
+  function toggleFast() {
+    if (fast()) stop()
+    else startFast()
   }
   function toggleAuto() {
     setAuto((x) => !x)
@@ -488,10 +493,10 @@ function App() {
   }
   function hide() {
     stop()
+    setToast('')
     setHidden(!hidden())
   }
   function enter(key: Entry) {
-    tone()
     if (key === 'start') {
       if (journal().auto || journal().endings.includes(1)) open('new')
       else jump(0)
@@ -505,12 +510,75 @@ function App() {
       open(key)
     }
   }
+  const reading = () => story() && !pane() && !complete() && !inactive()
+  // Allow a Control chord (copy, zoom, etc.) to finish before treating the
+  // modifier alone as a request to skip. Releasing it must not cancel K mode.
+  let holdTimer = 0
+  let holding = false
+  function releaseControl() {
+    clearTimeout(holdTimer)
+    if (holding) stop()
+    holding = false
+  }
+  function holdControl() {
+    if (!reading() || hidden() || fast()) return
+    clearTimeout(holdTimer)
+    holdTimer = window.setTimeout(() => {
+      if (!reading() || hidden() || fast()) return
+      holding = startFast()
+    }, 300)
+  }
+  function storySurface(target: EventTarget | null) {
+    return target instanceof Element && target.closest('.story-tap, .dialogue') &&
+      !target.closest('.quick, input, textarea, select, button, a, [contenteditable]')
+  }
+  function contextMenu(e: MouseEvent) {
+    if (!reading() || e.shiftKey || !storySurface(e.target)) return
+    e.preventDefault()
+    if (!hidden() && prefs().rightClickMenu) open('menu')
+    else hide()
+  }
+  // A trackpad emits a tail of small wheel events after one swipe. Require
+  // a pause before accepting a second gesture, even after closing the log.
+  let lastWheel = -Infinity
+  let deltas = 0
+  let turned = false
+  function wheel(e: WheelEvent) {
+    if (e.ctrlKey) releaseControl()
+    if (e.timeStamp - lastWheel > 160) {
+      deltas = 0
+      turned = false
+    }
+    lastWheel = e.timeStamp
+    if (
+      turned || !reading() || !prefs().wheel || !storySurface(e.target) ||
+      e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)
+    ) return
+    deltas += e.deltaY * (e.deltaMode === WheelEvent.DOM_DELTA_PIXEL ? 1 : 40)
+    if (Math.abs(deltas) < 32) return
+    turned = true
+    if (deltas < 0) open('log')
+    else advance()
+  }
   function keydown(e: KeyboardEvent) {
-    if (e.altKey || e.metaKey || e.ctrlKey || e.isComposing) return
+    if (e.key !== 'Control') releaseControl()
+    if (e.defaultPrevented || e.altKey || e.metaKey || e.isComposing) return
+    const key = e.key.toLowerCase()
+    const editing = e.target instanceof HTMLElement &&
+      (e.target.isContentEditable || e.target.matches('input, textarea, select'))
+    if (e.key === 'Control' && !e.repeat && !e.shiftKey && !editing) holdControl()
+    if (e.ctrlKey) return
     if (pane()) {
-      if (e.key === 'Escape' || (pane() === 'paper' && e.key.toLowerCase() === 'z' && !e.repeat)) {
+      const toggle = (pane() === 'paper' && key === 'z') || (pane() === 'log' && key === 'b')
+      if (key === 'escape' || (!editing && toggle)) {
         e.preventDefault()
-        close()
+        if (!e.repeat) close()
+      }
+      if (pane() === 'quickLoad' && key === 'w' && !e.repeat && current.quick) restore(current.quick)
+      if (pane() === 'log' && !editing && (key === 'pageup' || key === 'pagedown')) {
+        e.preventDefault()
+        const body = document.querySelector('.panel-body')
+        if (body) body.scrollTop += (key === 'pageup' ? -1 : 1) * body.clientHeight * 0.85
       }
       if (e.key === 'Tab') {
         const buttons = Array.from(
@@ -529,51 +597,36 @@ function App() {
       }
       return
     }
-    if (
-      e.target instanceof HTMLInputElement &&
-      (e.key.startsWith('Arrow') || ['Home', 'End', 'PageUp', 'PageDown', ' '].includes(e.key))
-    )
-      return
-    if (e.key.toLowerCase() === 'f' && !e.repeat) {
-      screen()
-      return
-    }
-    if (!story() || complete()) return
-    if (e.key === 'Escape') {
-      hidden() ? hide() : open('menu')
-      return
-    }
-    if (e.key.toLowerCase() === 'z' && !e.repeat && !hidden() && paperCopy()) {
+    if (e.repeat || editing) return
+    if (key === 'f') return void screen()
+    if (complete()) return
+    if (key === 'm') return mute()
+    if (key === 'c') return open('prefs')
+    if (!reading()) return
+    if (key === 'h' || (hidden() && key === 'escape')) return hide()
+    if (key === 'escape') return open('menu')
+    if (key === 'b' || key === 'arrowup' || key === 'pageup') {
       e.preventDefault()
-      open('paper')
-      return
+      return open('log')
     }
-    if (e.key.toLowerCase() === 'd') {
-      lookup()
-      return
-    }
-    if (e.key.toLowerCase() === 'h') {
-      hide()
-      return
-    }
-    if (e.key === 'ArrowUp') {
-      open('log')
-      return
-    }
-    if (e.key === 'ArrowLeft' && log.length > 1) {
-      rewind(log.length - 2)
-      return
-    }
-    if (
-      (e.key === 'Enter' || e.code === 'Space') &&
-      document.activeElement?.tagName === 'BUTTON' &&
-      document.activeElement.matches(':focus-visible')
-    )
-      return
-    if (['Enter', 'ArrowRight', ' '].includes(e.key)) {
+    if (key === 'enter' || key === ' ' || key === 'arrowright' || key === 'pagedown') {
+      if (
+        (key === 'enter' || key === ' ') &&
+        document.activeElement?.matches('button:focus-visible, a:focus-visible')
+      ) return
       e.preventDefault()
-      if (!e.repeat) advance()
+      return advance()
     }
+    if (hidden()) return
+    if (key === 'arrowleft' && log.length > 1) return rewind(log.length - 2)
+    if (key === 'z' && paperCopy()) return open('paper')
+    if (key === 'd') return lookup()
+    if (key === 'a') return toggleAuto()
+    if (key === 'k') return toggleFast()
+    if (key === 's') return open('save')
+    if (key === 'l') return open('load')
+    if (key === 'q') return record('quick')
+    if (key === 'w') return current.quick ? open('quickLoad') : notify('还没有快速存档。按 Q 保存当前进度。')
   }
   createEffect(
     () => [position(), auto(), fast(), ready(), pane(), complete(), hidden() || inactive()] as const,
@@ -581,10 +634,7 @@ function App() {
       clearTimeout(nextLine)
       const ln = say(m)
       if (dialog || finished || hideUI || !done || ln.choices?.length || (!playing && !skip)) return
-      if (ln.lab) {
-        if (skip && current.codes[ln.lab] && read.has(tag(m))) nextLine = window.setTimeout(progress, 72)
-        return
-      }
+      if (ln.lab) return
       const wait = automaticDelay(m, prefs().autoDelay, ln.text.length)
       nextLine = window.setTimeout(advance, skip ? 54 : wait)
     },
@@ -676,6 +726,7 @@ function App() {
     setInactive(document.hidden)
     player.background(document.hidden && pane() !== 'extra')
     if (document.hidden) {
+      releaseControl()
       cancelBeat()
       ambience.clear()
       save()
@@ -692,8 +743,10 @@ function App() {
       sky.update(value)
     },
   )
+  const events = new AbortController()
+  const mixFeedback = feedback(prefs, events.signal)
+  createEffect(prefs, mixFeedback)
   const setup = () => {
-    const events = new AbortController()
     const { signal } = events
     for (const event of ['pointerdown', 'keydown', 'input', 'wheel', 'touchmove'])
       window.addEventListener(event, clock.active, { passive: true, capture: true, signal })
@@ -704,7 +757,13 @@ function App() {
     const checkpoint = window.setInterval(clock.flush, 15000)
     document.addEventListener('visibilitychange', visibility)
     document.addEventListener('fullscreenchange', fullscreen)
-    window.addEventListener('keydown', keydown)
+    window.addEventListener('keydown', keydown, { signal })
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'Control') releaseControl()
+    }, { signal })
+    window.addEventListener('blur', releaseControl, { signal })
+    window.addEventListener('pointerdown', releaseControl, { signal })
+    window.addEventListener('wheel', wheel, { passive: true, signal })
     window.addEventListener('pagehide', save)
     window.addEventListener('pointerdown', startMusic)
     return () => {
@@ -717,7 +776,7 @@ function App() {
       window.removeEventListener('pointerdown', startMusic)
       window.removeEventListener('pagehide', save)
       document.removeEventListener('fullscreenchange', fullscreen)
-      window.removeEventListener('keydown', keydown)
+      clearTimeout(holdTimer)
     }
   }
   createEffect(
@@ -762,7 +821,11 @@ function App() {
   return (
     <div
       id="stage"
-      style={fontStyle(prefs())}
+      style={{
+        ...fontStyle(prefs()),
+        '--dialogue-opacity': String(prefs().dialogueOpacity / 100),
+        '--panel-opacity': String(prefs().panelOpacity / 100),
+      }}
       data-shot={shot().art}
       data-line={position().c + '.' + position().i}
       data-full={hidden() || complete() ? 'true' : 'false'}
@@ -772,23 +835,16 @@ function App() {
       <div id="backdrop" ref={back} />
       <div class="veil" />
       <div class="fx" aria-hidden="true" ref={particles} />
-      <div class="game-content" inert={!!pane()}>
+      <div class="game-content" inert={!!pane()} onContextMenu={contextMenu}>
         <Show when={!story()}>
           <Title
             enter={enter}
             replay={journal().endings.includes(1)}
-            hasSave={!!journal().auto || journal().saves.some(Boolean)}
+            hasSave={!!journal().auto || !!journal().quick || journal().saves.some(Boolean)}
           />
         </Show>
         <Show when={story() && !complete()}>
-          <div
-            class="story-tap"
-            onClick={advance}
-            onContextMenu={(e) => {
-              e.preventDefault()
-              hide()
-            }}
-          />
+          <div class="story-tap" onClick={advance} />
           {/* A temporary H view of the underlying art mustn't erase the selection on a trial. */}
           <Show when={position().c===1 && !position().echo && sampling(position().i)}>
             <EveningTray sound={(back) => {
@@ -957,27 +1013,37 @@ function App() {
                     <Icon name="book" />
                     术语
                   </button>
-                  <button onClick={() => open('log')}>
+                  <button title="对话回看 (B / ↑ / PageUp)" onClick={() => open('log')}>
                     <Icon name="log" />
                     回看
                   </button>
-                  <button class={auto() ? 'active' : ''} onClick={toggleAuto}>
+                  <button
+                    class={auto() ? 'active' : ''}
+                    aria-pressed={auto() ? 'true' : 'false'}
+                    title={auto() ? '暂停自动播放 (A)' : '自动播放 (A)'}
+                    onClick={toggleAuto}
+                  >
                     <Icon name={auto() ? 'pause' : 'auto'} />
                     {auto() ? '暂停' : '自动'}
                   </button>
-                  <button class={fast() ? 'active' : ''} onClick={toggleFast}>
+                  <button
+                    class={fast() ? 'active' : ''}
+                    aria-pressed={fast() ? 'true' : 'false'}
+                    title="切换快进 (K) · 按住 Ctrl 临时快进"
+                    onClick={toggleFast}
+                  >
                     <Icon name="forward" />
                     快进
                   </button>
-                  <button onClick={() => open('save')}>
+                  <button title="存档 (S) · 快速存档 (Q)" onClick={() => open('save')}>
                     <Icon name="save" />
                     存档
                   </button>
-                  <button onClick={() => open('load')}>
+                  <button title="读档 (L) · 快速读档 (W)" onClick={() => open('load')}>
                     <Icon name="load" />
                     读档
                   </button>
-                  <button aria-label="隐藏界面" onClick={hide}>
+                  <button title="隐藏界面 (H)" aria-label="隐藏界面" onClick={hide}>
                     <Icon name="eye" />
                   </button>
                 </div>
@@ -1025,7 +1091,7 @@ function App() {
             </Show>
             <button
               class="round"
-              title={prefs().muted ? '恢复全部声音' : '全部静音'}
+              title={prefs().muted ? '恢复全部声音 (M)' : '全部静音 (M)'}
               aria-label={prefs().muted ? '恢复全部声音' : '全部静音'}
               onClick={mute}
             >

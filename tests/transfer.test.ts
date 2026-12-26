@@ -4,6 +4,19 @@ import { normalize, say, firstPage, type Slot, type Mark } from '../src/book'
 import { parseTransfer, allSaves, singleSave, importSave } from '../src/savefiles'
 const bookmark: Mark = { c: 1, i: 10, lap: 2, trail: '1' }
 const slot: Slot = { mark: bookmark, time: 9876501, history: [{ ...firstPage, lap: 2 }, bookmark] }
+test('the quick slot is independent of the six manual slots and optional in older backups', () => {
+  const current = normalize({ quick: slot })
+  expect(current.auto).toBeNull()
+  expect(current.saves).toEqual(Array(6).fill(null))
+  expect(parseTransfer(allSaves(current))).toEqual({ kind: 'journal', journal: current })
+  const old = { ...current, quick: undefined }
+  const imported = parseTransfer(JSON.stringify({ format: 'raintrain-v1', progress: old }))
+  if (imported.kind !== 'journal') throw Error()
+  expect(imported.journal.quick).toBeNull()
+  expect(importSave(current, { slot, index: 2 }).quick).toEqual(slot)
+  const bad = { ...slot, mark: { ...bookmark, i: -1 } }
+  expect(() => parseTransfer(allSaves({ ...current, quick: bad }))).toThrow()
+})
 test('sharing keeps local choices, never bundles Python or other data', () => {
   const current = normalize({
     auto: slot,

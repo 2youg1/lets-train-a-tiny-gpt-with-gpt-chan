@@ -153,7 +153,7 @@ figure {
   opacity: 0;
   background:
     linear-gradient(90deg, #030f26aa, #0613297a 25%, #04132b48 44%, transparent 61%),
-    radial-gradient(ellipse 30% 39% at 26% 67%, #061636aa 11%, #06133000),
+    radial-gradient(ellipse 30% 42% at 26% 69%, #051432c4 12%, #06133000),
     linear-gradient(0deg, #050e248c 0%, transparent 18%);
 }
 .home .veil {
@@ -235,9 +235,7 @@ h1 {
   letter-spacing: 0.24em;
   font-family: var(--serif);
   font-size: clamp(18px, min(1.63vw, 2.86dvh), 38px);
-  transition:
-    color 0.3s,
-    transform 0.3s;
+  transition: color 0.14s, text-shadow 0.16s;
 }
 .routes button::before,
 .routes button::after {
@@ -246,12 +244,14 @@ h1 {
   inset: 0;
   z-index: -1;
   opacity: 0;
-  transition: opacity 0.3s;
+  transition: opacity 0.16s;
 }
 .routes button::before {
-  background: linear-gradient(90deg, transparent, #86c5fd29 20%, #66aeec45 48%, #76b4ee1f 80%, transparent);
+  background:
+    radial-gradient(ellipse at 42% 110%, #96dfff30, transparent 58%),
+    linear-gradient(90deg, #25528fa6, #24559469 48%, #20397382);
   mask-image: linear-gradient(90deg, transparent, #000 20%, #000 83%, transparent);
-  border-block: 1px solid #ffe7bba8;
+  border-block: 1px solid #ffe7bbbd;
 }
 .routes button::after {
   height: 1px;
@@ -266,9 +266,10 @@ h1 {
 }
 .routes span {
   font-family: var(--en);
-  font-size: 0.52em;
+  font-size: max(10px, 0.54em);
   letter-spacing: 0.2em;
-  color: #cee0f9;
+  color: #deebff;
+  transition: color 0.14s;
   align-self: center;
   margin-top: 0.39em;
 }
@@ -276,13 +277,13 @@ h1 {
   color: var(--gold);
   opacity: 0;
   transition:
-    opacity 0.4s,
-    transform 0.45s;
+    opacity 0.15s,
+    transform 0.23s cubic-bezier(0.2, 0.85, 0.35, 1.15);
 }
 .routes .flourish {
   width: 17%;
   margin-right: -1.5%;
-  transform: translateX(-12px);
+  transform: translateX(-9px);
 }
 .routes .ico {
   width: 0.73em;
@@ -290,6 +291,8 @@ h1 {
   right: 10%;
   fill: currentColor;
   stroke-width: 1;
+  transform: scale(0.55) rotate(-35deg);
+  filter: drop-shadow(0 0 6px #ffd79799);
 }
 .routes .highlight {
   color: var(--gold);
@@ -308,9 +311,6 @@ h1 {
 .routes .highlight:after {
   opacity: 0;
 }
-.routes button:active {
-  transform: scale(0.97);
-}
 .colophon {
   display: flex;
   align-items: center;
@@ -321,7 +321,8 @@ h1 {
   font: clamp(11px, 0.87vw, 16px) var(--serif);
   text-shadow: 0 1px 4px #081066;
   letter-spacing: 0.19em;
-  color: #e2ecffce;
+  color: #e2ecffeb;
+  transition: color 0.15s;
 }
 .colophon .ico {
   color: var(--gold);
@@ -332,8 +333,8 @@ h1 {
   width: 2em;
   background: #ffffffa1;
 }
-.colophon:hover {
-  color: white;
+.colophon:is(:hover, :focus-visible) {
+  color: var(--gold);
 }
 .tools {
   position: absolute;
@@ -351,20 +352,22 @@ h1 {
   aspect-ratio: 1;
   border-radius: 50%;
   color: #f6faff;
-  border: 1px solid #def0ff80;
-  box-shadow: 0 2px 14px #041d4722;
-  background: #0b1c398c;
+  border: 1px solid #def0ff8f;
+  box-shadow: inset 0 1px 6px #b6dfff18, 0 2px 12px #04153344;
+  background: #0b1c39b3;
   backdrop-filter: blur(9px);
   font-size: clamp(15px, 1.24vw, 21px);
   transition:
-    color 0.25s,
-    border-color 0.25s,
-    background 0.25s;
+    color 0.14s,
+    border-color 0.14s,
+    background-color 0.14s,
+    box-shadow 0.14s;
 }
-.round:hover {
-  background: #12213fd9;
+.round:enabled:is(:hover, :focus-visible) {
+  background-color: #173359eb;
   border-color: var(--gold);
   color: var(--gold);
+  box-shadow: inset 0 0 10px #fff3c622, 0 0 12px #ffe3a638;
 }
 @keyframes appear {
   from {
@@ -405,7 +408,7 @@ h1 {
     height: 82%;
   }
   .veil {
-    background: linear-gradient(0deg, #030d22 2%, #0b1d3b 18%, #081634ae 45%, transparent 70%);
+    background: linear-gradient(0deg, #030d22 2%, #0b1d3b 18%, #061333c4 45%, transparent 70%);
   }
   .main-title {
     left: 50%;
@@ -446,6 +449,9 @@ h1 {
     font-size: clamp(13px, 3.75dvh, 18px);
     height: 7dvh;
   }
+  .routes span {
+    font-size: 0.54em;
+  }
   .eng-title {
     font-size: 1.9dvh;
   }
@@ -460,9 +466,20 @@ h1 {
     font-size: 13px;
   }
 }
-:root:has(.static) * {
+:root:has(.static) *,
+#stage.static button::before,
+#stage.static button::after {
   transition: none !important;
   animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #stage :is(.routes, .tabs, .gallery, .decision, .menu-grid, .chapter-list, .trial-grid) :is(svg, .print-card),
+  #stage button::before,
+  #stage button::after,
+  #stage :is(.panel, .shade) {
+    transition: none;
+    animation: none;
+  }
 }
 /* The last portion of low-angle inserts recedes into the dialogue surround.
    With the dialogue hidden the full frame is restored. */

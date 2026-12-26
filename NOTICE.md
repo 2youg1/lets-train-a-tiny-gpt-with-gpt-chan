@@ -8,5 +8,5 @@
 - 游戏内置[更纱等宽 SC 1.0.44](https://github.com/be5invis/Sarasa-Gothic/releases/tag/v1.0.44) 的 Regular 与 SemiBold 字重，取自 SarasaMonoSC-TTF-Unhinted，使用 fontTools 转为 WOFF2。[字体许可（SIL OFL 1.1）](public/licenses/sarasa-mono-sc.txt)。
 - 标题 SVG 字稿使用 Noto Serif SC 与 Ma Shan Zheng。原字体分别附有 [Noto Serif SC](public/licenses/noto-serif-sc.txt) 和 [Ma Shan Zheng](public/licenses/ma-shan-zheng.txt) 的 SIL Open Font License 1.1 文本。
 - 练习本附带 Pyodide、CPython、Emscripten。上游源码入口和原许可见 [运行时声明](public/python/runtime/NOTICE.txt) 及同目录的许可文件。
-- 配乐使用 Versilian Studios / Sam Gossner 的 VSCO 2 Community Edition 乐器采样，含 Ivy Audio / Simon Dalzell 录制的立式钢琴，采样库采用 CC0 1.0。曲谱、渲染说明与音源链接见 [原声手册](docs/music.md)。场景音效由程序合成。
+- 配乐使用 Versilian Studios / Sam Gossner 的 VSCO 2 Community Edition 乐器采样，含 Ivy Audio / Simon Dalzell 录制的立式钢琴，采样库采用 CC0 1.0。曲谱、渲染说明与音源链接见 [原声手册](docs/music.md)。场景音效由程序合成。界面反馈使用 Sound 生成的木琴和拇指琴短音，经裁切、淡出、重采样后由 Web Audio 分层播放。
 - nanoGPT、NanoGPT Speedrun 与研究论文用作教学参考。见[竞速资料](docs/speedrun-reading.md)和[现代语言模型实验](docs/modern.md)。竞速关使用虚构的天文台模拟赛，未连接公开榜单。

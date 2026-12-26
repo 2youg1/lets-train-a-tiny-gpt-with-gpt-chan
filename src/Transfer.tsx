@@ -25,10 +25,10 @@ const date = (time: number) => new Date(time).toLocaleString('zh-CN', { hour12: 
 const where = (s: Slot) =>
   (s.mark.lap === 2 ? '重逢 · ' : '') + section(s.mark.c) + '　' + chapter(s.mark).title
 const filled = (journal: Journal) =>
-  [journal.auto, ...journal.saves].flatMap((s, n) =>
-    s ? [{ slot: s, name: n ? pad(n) : '自动', id: n }] : [],
+  [journal.auto, ...journal.saves, journal.quick].flatMap((s, n) =>
+    s ? [{ slot: s, name: n === 0 ? '自动' : n > journal.saves.length ? '快速' : pad(n), id: n }] : [],
   )
-function Postcard(p: { slot: Slot }) {
+export function Postcard(p: { slot: Slot }) {
   const art = () => cue(p.slot.mark).art
   return (
     <div class="postcard">
@@ -272,7 +272,7 @@ export function Transfer(p: Transfers & { settings?: boolean; children?: JSX.Ele
                       </p>
                       <Show when={pick()}>{(page) => <Postcard slot={page().slot} />}</Show>
                       <p>
-                        将替换自动存档、手动存档、已读记录、收藏、手账及设置，随后返回标题。恢复全部时请选择自己的备份。
+                        将替换自动存档、快速存档、手动存档、已读记录、收藏、手账及设置，随后返回标题。恢复全部时请选择自己的备份。
                       </p>
                     </>
                   )}

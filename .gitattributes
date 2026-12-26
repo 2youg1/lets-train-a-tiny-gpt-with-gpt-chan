@@ -2,6 +2,7 @@
 *.webp binary
 *.woff2 binary
 *.mp3 binary
+*.wav binary
 *.zip binary
 *.wasm binary
 public/python/runtime/** -text linguist-vendored

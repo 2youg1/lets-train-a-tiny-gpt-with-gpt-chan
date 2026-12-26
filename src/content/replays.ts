@@ -44,7 +44,7 @@ export function openedLedger(journal: Journal) {
     const leaf = route.extra(m)
     if (leaf) opened.add(leaf.episode.chapter)
   }
-  for (const s of [...journal.saves, journal.auto]) {
+  for (const s of [...journal.saves, journal.quick, journal.auto]) {
     if (!s) continue
     visit(s.mark)
     for (const m of s.history) visit(m)
@@ -75,6 +75,7 @@ export function witnesses(journal: Journal) {
     note(tag(s.mark), s.mark)
   }
   for (const s of journal.saves) slot(s)
+  slot(journal.quick)
   for (const key of journal.read) {
     const result = journal.exposures[key]
     if (result && Object.hasOwn(journal.exposures, key)) {
