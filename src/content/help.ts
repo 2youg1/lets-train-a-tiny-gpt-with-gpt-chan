@@ -50,7 +50,7 @@ const pointers: Record<string, string[]> = {
 }
 export const pointer = (id: string, step = 0) => pointers[id]?.[step] ?? leaves[id]?.hints[step] ?? lessons[id]?.[1] ?? ''
 const handoff: Record<string, string[]> = {
-  kv: ['「七」换成了「八」。记下最先变的地方。现在来看整份请求。'],
+  kv: ['「看」换成了「买」。后面那盏「灯」还在，它读到的前文却变了。再看一份完整的请求。'],
   leak: ['这张表的亲戚都找齐了。再看看日历，有人把明天的事写在今天了。'],
   metric: [
     '四格齐了。现在，车站只给了我一道发提醒的门槛。',

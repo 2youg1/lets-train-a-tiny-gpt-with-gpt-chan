@@ -4,6 +4,19 @@ import { normalize, say, firstPage, type Slot, type Mark } from '../src/book'
 import { parseTransfer, allSaves, singleSave, importSave } from '../src/savefiles'
 const bookmark: Mark = { c: 1, i: 10, lap: 2, trail: '1' }
 const slot: Slot = { mark: bookmark, time: 9876501, history: [{ ...firstPage, lap: 2 }, bookmark] }
+test('the quick slot is independent of the six manual slots and optional in older backups', () => {
+  const current = normalize({ quick: slot })
+  expect(current.auto).toBeNull()
+  expect(current.saves).toEqual(Array(6).fill(null))
+  expect(parseTransfer(allSaves(current))).toEqual({ kind: 'journal', journal: current })
+  const old = { ...current, quick: undefined }
+  const imported = parseTransfer(JSON.stringify({ format: 'raintrain-v1', progress: old }))
+  if (imported.kind !== 'journal') throw Error()
+  expect(imported.journal.quick).toBeNull()
+  expect(importSave(current, { slot, index: 2 }).quick).toEqual(slot)
+  const bad = { ...slot, mark: { ...bookmark, i: -1 } }
+  expect(() => parseTransfer(allSaves({ ...current, quick: bad }))).toThrow()
+})
 test('sharing keeps local choices, never bundles Python or other data', () => {
   const current = normalize({
     auto: slot,
@@ -79,4 +92,19 @@ test('added early decisions keep their positions after all old answers', () => {
   )
   expect(earlierChoices({ ...reader, trail: passed }, 3)).toBe('1002')
   expect(earlierChoices({ c: 3, i: 55, lap: 1, trail: passed }, 6)).toBe('1002')
+})
+test('a return point travels only in full backups and cannot replace a manual slot', () => {
+  const current = normalize({ previous: slot })
+  const data = JSON.parse(allSaves(current))
+  const copy = parseTransfer(JSON.stringify(data))
+  if (copy.kind !== 'journal') throw Error()
+  expect(copy.journal.previous).toEqual(slot)
+  expect(copy.journal.quick).toBeNull()
+  expect(copy.journal.saves).toEqual(Array(6).fill(null))
+  data.progress.previous.mark.i = -1
+  expect(() => parseTransfer(JSON.stringify(data))).toThrow()
+  delete data.progress.previous
+  const old = parseTransfer(JSON.stringify(data))
+  if (old.kind !== 'journal') throw Error()
+  expect(old.journal.previous).toBeNull()
 })

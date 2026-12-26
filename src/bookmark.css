@@ -1,0 +1,104 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.bookmark {
+  position: absolute;
+  bottom: max(4.1%, env(safe-area-inset-bottom));
+  right: max(3%, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  gap: .85em;
+  max-width: 45vw;
+  padding: .62em .9em .62em .62em;
+  text-align: left;
+  line-height: 1.45;
+  font-size: clamp(14px, 1.14vw, 20px);
+  overflow: hidden;
+  border: 1px solid #b3ddfa61;
+  border-radius: .7em;
+  background: linear-gradient(115deg, #0a1a36e8, #193558e8);
+  box-shadow: 0 6px 24px #000c2554, inset 0 1px #c3dbff13;
+  backdrop-filter: blur(10px);
+}
+.bookmark img {
+  flex: none;
+  width: 5.9em;
+  aspect-ratio: 16/10;
+  border-radius: .3em;
+  object-fit: cover;
+}
+.bookmark span { min-width: 0 }
+.bookmark b {
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  font-weight: 500;
+  color: var(--gold);
+  letter-spacing: .06em;
+}
+.bookmark kbd {
+  font-size: .8em;
+  line-height: 1.35;
+  padding: 0 .34em;
+  border: 1px solid #fce1a76b;
+  border-radius: 4px;
+}
+.bookmark small {
+  margin-left: auto;
+  padding-left: .8em;
+  color: var(--mist);
+  font-size: max(.78em, 12px);
+  letter-spacing: 0;
+}
+.bookmark em { font-style: normal }
+.bookmark strong {
+  display: block;
+  font-weight: 400;
+  margin-top: .32em;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.bookmark .ico {
+  flex: none;
+  color: var(--cyan);
+}
+.bookmark i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--gold);
+  box-shadow: 0 0 7px #ffdd88ab;
+}
+.bookmark:is(:hover, :focus-visible) {
+  border-color: var(--gold);
+  box-shadow: 0 6px 28px #000c256b, inset 0 0 18px #b2d9ff20;
+}
+.bookmark:is(:hover, :focus-visible) .ico { color: var(--gold) }
+@media (max-width: 850px), (max-height: 460px), (max-aspect-ratio: 4/5) {
+  .bookmark { font-size: 14px; padding: .6em .8em }
+  .bookmark img, .bookmark kbd { display: none }
+  .bookmark b { white-space: nowrap }
+  .bookmark small { padding-left: 0 }
+}
+@media (max-aspect-ratio: 4/5) {
+  .bookmark {
+    top: max(16px, env(safe-area-inset-top));
+    left: 16px;
+    bottom: auto;
+    right: auto;
+    max-width: calc(100vw - 138px);
+    min-height: 38px;
+    gap: .45em;
+    padding: .45em .75em;
+  }
+  .bookmark span { display: flex; align-items: center; gap: .6em }
+  .bookmark strong { margin: 0; font-size: 13px; color: var(--mist) }
+  .bookmark small { display: block }
+  .bookmark em { display: none }
+}
+@media (max-width: 550px) and (max-aspect-ratio: 4/5) {
+  .bookmark strong { display: none }
+}
+@media (max-width: 565px) and (aspect-ratio > 4/5) {
+  .bookmark small { display: none }
+}

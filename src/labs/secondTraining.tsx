@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MPL-2.0
 import {createSignal} from 'solid-js'
 import {formats as floatFormats,wordSize,tiny,near,rounded,digits} from '../content/precision'
-import {pairOfBuses} from '../content/parallelism'
 import {jobs,learningRate} from '../content/turning'
 import {answer,firstSum,nextSum,merge} from '../content/stream'
-import {tray,portions,perCard} from '../content/trays'
+import {tray,portions} from '../content/trays'
+import {TrayBudget} from './budgetDesk'
 import {serialProfile} from '../content/timings'
 import {practiceTimes,startingTime,threshold} from '../content/recordBook'
 import {footfalls,turningPath} from './adam'
@@ -53,6 +53,12 @@ print("基线（秒）", median(seconds))`
 
 export function rules():Trial {
   const s = picks()
+  const [mark,point] = createSignal(-1)
+  const violations = [
+    {row:1, column:1, note:'难题也得留下。训练和验证用的词元，都按原来的顺序放回去。'},
+    {row:2, column:3, note:'损失过线了。再看第三行，0.08 比 0.01 大。改了学法，这一栏也得过。'},
+    {row:4, column:0, note:'这组用了 H200。换硬件会改变赛道。'}
+  ]
   const examples = [
     ['8×H100','原样','3.274','0.005','算法'],
     ['8×H100','删难题','3.250','0.002','算法'],
@@ -62,18 +68,30 @@ export function rules():Trial {
   ]
   return {
     rounds:[{
-      task:'审核模拟提交。点亮所有通过这几项初筛的行。其他条件视为满足，表中的损失取验证集均值。',
+      task:'给所有符合条件的模拟提交盖章。只审核表中五栏，损失取验证集均值。',
       hint:'同为 8 张 H100，保留原词元流，平均损失 ≤ 3.28。改算法还需 p < 0.01 的统计证据。纯系统改动只豁免这一项。',
       view:()=> <>
         <div class="st-review">
-          <div><span>硬件</span><span>数据流</span><span>损失</span><span>p 值</span><span>改动</span></div>
-          {examples.map((row,i)=><button type="button" aria-pressed={s.has(i)?'true':'false'} onClick={()=>s.toggle(i)}>
-            {row.map(val=><span>{val}</span>)}</button>)}
+          <div><span>初审</span><span>硬件</span><span>数据流</span><span>损失</span><span>p 值</span><span>改动</span></div>
+          {examples.map((row,i)=><button type="button" aria-pressed={s.has(i)?'true':'false'}
+            aria-invalid={mark()===i?'true':undefined}
+            onClick={()=>{point(-1);s.toggle(i)}}>
+            <b aria-label={'第'+(i+1)+'行'}>{s.has(i)?'✓':i+1}</b>
+            {row.map((val,j)=><span data-error={mark()===i && violations.some(v=>v.row===i && v.column===j) ? '' : undefined}>{val}</span>)}
+          </button>)}
         </div>
         <p class="st-note">8 张 H100　·　原词元流　·　平均验证损失 ≤ 3.28<br/>算法改动须 p &lt; 0.01，纯系统改动免查 p 值。</p>
       </>,
-      solve:()=>s.set([0,3]),
-      check:()=>s.has(1)?'难题也得留下。训练和验证用的词元，都按原来的顺序放回去。':s.has(2)?'损失过线了。再看第三行，0.08 比 0.01 大。改了学法，这一栏也得过。':s.has(4)?'这组用了 H200。换硬件会改变赛道。':!s.has(0)?'第一组的损失与统计证据都足够。':!s.has(3)?'第四行只把原来的计算做快。这一行，p 值空着也能过。':''
+      solve(){point(-1);s.set([0,3])},
+      check(){
+        const fault = violations.find(v=>s.has(v.row))
+        const missing = [0,3].find(i=>!s.has(i))
+        point(fault?.row ?? missing ?? -1)
+        if (fault) return fault.note
+        if (missing===0) return '第一组的损失与统计证据都足够。'
+        if (missing===3) return '第四行只把原来的计算做快。这一行，p 值空着也能过。'
+        return ''
+      }
     }],
     result:()=>`通过初审　·　第一组与第四组`,
     insight:'第一、四组过了这几道门槛。p 值不能告诉你省了几秒，也不能直接当成结论出错的概率。评测课再看它是什么意思。',
@@ -142,9 +160,8 @@ export function batch():Trial {
       view:()=> <>
         <Select label="单卡微批量" choices={powers} value={micro()} set={setMicro}/>
         <Select label="累积轮数" choices={powers} value={steps()} set={setSteps}/>
-        <Bar label="单卡显存" max={perCard} scale={40} value={memory()} text={memory()+' / 20 GiB'} hot={!result().fits}/>
-        <Bar label="全局批量" max={128} scale={2048} value={globalBatch()} text={globalBatch()+' / 128 条'} hot={globalBatch()!==128}/>
-        <p class="st-note">白线分别标出显存上限和目标批量。<br/>单卡显存估算　8 + 2 × {size()} = {memory()} GiB<br/>全局批量　{size()} 条 × {accum()} 轮 × 8 卡 = {globalBatch()} 条。每轮释放激活值，保留累积梯度。</p>
+        <TrayBudget size={size()} memory={memory()} count={globalBatch()}/>
+        <p class="st-note">单卡显存估算　8 + 2 × {size()} = {memory()} GiB<br/>全局批量　{size()} 条 × {accum()} 轮 × 8 卡 = {globalBatch()} 条。每轮释放激活值，保留累积梯度。</p>
       </>,
       solve(){setMicro(2);setSteps(2)},
       check:()=>!result().fits?'这一档装不下。把单卡微批调小一些，累积可以补回来。':globalBatch()!==128?'重新数一遍。微批 × 累积轮数 × 卡数需要恰好是 128。':accum()>4?'已经能跑了。还有余量，试着把微批翻倍，把累积轮数减半。':''
@@ -292,16 +309,16 @@ export function muon():Trial {
   const s = picks()
   return {
     rounds:[{
-      task:'按早期 Muon 的常见分工，把适合交给它的参数点亮。剩下的沿用 AdamW。别只看维数，也看看它在网络中的角色。',
+      task:'按早期常见分工，点亮交给 Muon 的参数。其余留给 AdamW。',
       hint:'只选隐藏层的二维权重矩阵。输入词表、输出层、偏置和归一化向量仍交给 AdamW。',
       view:()=> <>
-        <p class="st-note">这次线性层的权重按「输出宽度 × 输入宽度」列出，和上回数参数时横竖换了，个数不变。</p>
         <Tiles labels={jobs.map(([job,shape])=>job+' ['+shape.replace(' × ',', ')+']')}
           selected={s.has} toggle={s.toggle}/>
         <div class="st-metrics">
           <Readout label="Muon" value={s.items().length+' 项'}/>
           <Readout label="AdamW" value={jobs.length-s.items().length+' 项'}/>
         </div>
+        <p class="st-note">线性层按「输出宽度 × 输入宽度」列出。和上回横竖换了，参数个数不变。</p>
       </>,
       solve:()=>s.set(jobs.flatMap(([, ,who],k)=>who==='Muon'?[k]:[])),
       check:()=>s.has(0)||s.has(5)?'输入输出也是二维，但我们复刻的这版配方把它们单独处理。':s.has(2)||s.has(4)?'偏置和归一化增益都是一列数。先把它们留在 AdamW 那边。':s.items().length<2?'注意力和前馈层里都藏着一块二维权重。':''
@@ -389,38 +406,4 @@ for rank in range(4):
   }
 }
 
-export function comm():Trial {
-  const [start,setStart]=createSignal(10)
-  const [mean,setMean]=createSignal(0)
-  const trip=()=>pairOfBuses(start())
-  const end=()=>trip().done
-  return {
-    rounds:[{
-      task:'换两桶大小不同的任务。第一桶梯度在第 4 毫秒就绪，通信耗时 5 毫秒。第二桶在第 10 毫秒就绪，通信耗时 2 毫秒。选定第一桶的发送时刻，让同步在第 12 毫秒完成。两张卡各读两条等权样本，局部平均梯度是 2 和 6。合在一起，平均梯度多大？',
-      hint:'第一桶只能在第 4 毫秒或之后发送。最好在第二桶就绪前传完。两卡梯度 2 和 6 的平均是 4。',
-      view:()=> <>
-        <div class="st-time" role="img" aria-label="计算与通信时间线，满格为17毫秒">
-          <div><i style={{width:frac(4/17)}}>计算 1</i><i style={{width:frac(6/17)}}>计算 2</i></div>
-          <div><i style={{'margin-left':frac(start()/17),width:frac(5/17)}}>同步 1</i>
-            <i style={{'margin-left':frac((trip().startSecond-start()-5)/17),width:frac(2/17)}}>2</i></div>
-        </div>
-        <Slider label="首桶发出" min={0} max={10} value={start()} text={start()+' ms'} set={setStart}/>
-        <Slider label="梯度 2、6 合并" min={0} max={8} value={mean()} set={setMean}/>
-        <p class="st-note">{!trip().possible?'梯度尚未算好，无法发送':`总计 ${end()} ms，较串行节省 ${trip().saved} ms`}</p>
-      </>,
-      solve(){setStart(4);setMean(4)},
-      check:()=>!trip().possible?'数据还在计算，先等等第一桶。':end()!==12?'同步 1 挡住了同步 2。试着让它早点出发。':mean()!==4?'这两张卡分到的样本一样多。合计之后还要除以二。':''
-    }],
-    result:()=>`首桶在第 ${start()} ms 发出　·　总用时 ${end()} ms`,
-    insight:'先就绪的梯度可以一边传、一边继续算别的层。最后一桶的通信仍露在计算之后。缩小分桶有助于更早发送，也会增加启动次数。',
-    log:'2025.05.24 至 05.30　更快的梯度归约、通信计算重叠、改用 reduce-scatter 相继登榜。这里模拟单条通信通道。',
-    python:()=>`ready = [4, 10]
-duration = [5, 2]
-first_start = ${start()}
-assert first_start >= ready[0]
-first_done = first_start + duration[0]
-finish = max(first_done, ready[1]) + duration[1]
-print("梯度均值", (2 + 6) / 2)
-print("用时", finish, "ms")`
-  }
-}
+export { comm } from './dispatch'

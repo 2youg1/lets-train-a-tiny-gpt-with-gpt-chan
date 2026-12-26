@@ -28,13 +28,14 @@ export function candidates(prefix: string, temperature: number) {
 export function sampleLetter(seed: number, temperature: number) {
   let text = '晚安',
     state = seed
-  const trace: { ch: string; prob: number }[] = []
+  const trace: { ch: string; prob: number; draw: number }[] = []
   while (!text.endsWith('。')) {
     const options = candidates(text, temperature)
     state = (1664525 * state + 1013904223) >>> 0
-    let p = state / 2 ** 32
+    const draw = state / 2 ** 32
+    let p = draw
     const choice = options.find((v) => (p -= v.prob) < 0) ?? options.at(-1)!
-    trace.push(choice)
+    trace.push({ ...choice, draw })
     text += choice.ch
   }
   return { text, trace }

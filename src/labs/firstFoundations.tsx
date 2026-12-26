@@ -1,52 +1,11 @@
 // SPDX-License-Identifier: MPL-2.0
 import { createSignal } from 'solid-js'
-import { eveningSlips } from '../content/monitor'
-import { asset } from '../media'
 import { letterIDs, ticketWords } from '../content/seaside'
-import { type Lab, Meter, Options, Slider, pct, py, seq, swapAt, vector } from './firstKit'
+import { type Lab, Options, Slider, py, seq, swapAt, vector } from './firstKit'
 
-export function branch(): Lab {
-  const amounts = [2.4, 0, 0.1, 0]
-  const [plans, setPlans] = createSignal(amounts.map(() => -1))
-  const answer = amounts.map(rain => Number(rain <= 0))
-  const actions = ['带伞', '不带']
-  return {
-    task: '四张气象卡，四次出门。一小时的雨量大于 0 毫米就带伞，否则不带。每次该怎么选？',
-    hint: '「大于」不包括等于。哪怕只有 0.1 毫米，我也会把伞递给你。',
-    view: () => <div class="fl-weather">
-      {amounts.map((rain, i) =>
-        <section>
-          <small>观测 0{i + 1}</small>
-          <div class="fl-rain" aria-hidden="true">
-            {plans()[i] < 0 ? <span>?</span> : !plans()[i] ? seq(6).map(j => <i style={{ height: 8 + j % 3 * 5 + 'px' }} />)
-              : <i class="fl-sun" />}
-          </div>
-          <strong>{rain} <small>mm</small></strong>
-          <Options name={`第 ${i + 1} 张`} items={actions} selected={plans()[i]}
-            set={choice => setPlans(a => swapAt(a, i, choice))} />
-        </section>)}
-    </div>,
-    demo: () => setPlans(answer),
-    check() {
-      const i = plans().findIndex((choice, j) => choice !== answer[j])
-      if (i === -1) return ''
-      if (plans()[i] < 0) return `第 ${i + 1} 张还没选好。带伞，还是不带？`
-      return amounts[i] ? `第 ${i + 1} 张，${amounts[i]} 大于零。……伞在左边。`
-        : `第 ${i + 1} 张正好是零。再读一遍 if 后面的「大于」？`
-    },
-    result: () => plans().map(i => actions[i]).join(' · '),
-    note: '条件成立，程序执行 if 里的缩进部分。条件不成立就走 else。你刚才写了一条能反复用的规则。',
-    code: () => `def plan(rain_mm):
-    if rain_mm > 0:
-        return "带伞"
-    else:
-        return "不带"
+import { PaperStrip, ReturnTickets } from './perforation'
 
-for rain in ${py(amounts)}:
-    print(plan(rain))`,
-  }
-}
-
+export { branch } from './weatherDesk'
 export { loop } from './rainTape'
 
 export function token(): Lab {
@@ -62,20 +21,9 @@ export function token(): Lab {
   }
   const toggle = (i: number) => setCuts(a => a.includes(i) ? a.filter(j => j !== i) : [...a, i])
   return {
-    task: '我们做一个按字符读信的模型。点字与字之间的缝，加上或取下分隔线。每片只放一个字符，标点也要保留。',
+    task: '点剪刀把收据剪成一字一片，标点也算。再点可以接回。',
     hint: '「晚安」读起来是一声招呼，但这里要给「晚」和「安」各留一格。数一数，最后共有七片。',
-    view: () => <>
-      <div class="fl-cuts">
-        {[...text].map((ch, i) => <>
-          <span>{ch}</span>
-          {i < text.length - 1 &&
-            <button type="button" aria-label={`在「${ch}」后切分`} aria-pressed={cuts().includes(i) ? "true" : "false"}
-              onClick={() => toggle(i)}>{cuts().includes(i) ? '│' : '·'}</button>}
-        </>)}
-      </div>
-      <div class="fl-pair"><span>分出的 token</span><strong>{parts().length} 片</strong></div>
-      <div class="fl-output">{parts().join('　')}</div>
-    </>,
+    view: () => <PaperStrip text={text} cuts={cuts()} toggle={toggle} parts={parts()} />,
     demo: () => setCuts(seq(text.length - 1)),
     check: () => {
       const long = parts().find(t => t.length > 1)
@@ -97,16 +45,16 @@ export function dict(): Lab {
   const answer = [...text].map(ch => vocab.indexOf(ch))
   const decode = () => ids().map(i => vocab[i] ?? '□').join('')
   return {
-    task: '按抽屉上的字表给「雨停了」填上 ID。下方会把数字翻译回汉字，试试能不能原样读回来。',
+    task: '按字表给三张票打孔。能读回「雨停了」吗？点别的号可以改票。',
     hint: '第 0 格写着「停」，所以读到「停」就填 0。给「雨」和「了」也找找抽屉。',
-    view: () => <>
-      <div class="fl-strip">{vocab.map((v, i) => <span><small>{i}</small>{v}</span>)}</div>
-      {[...text].map((ch, i) => <Options name={ch + ' 的 ID'} items={seq(3)} selected={ids()[i]}
-        set={v => setIds(a => swapAt(a, i, v))} />)}
-      <div class="fl-output">{ids().map(n => n < 0 ? '?' : n).join(' · ')}　→　{decode()}</div>
-    </>,
+    view: () => <ReturnTickets text={text} vocab={vocab} ids={ids()}
+      pick={(i, n) => setIds(list => swapAt(list, i, n))} />,
     demo: () => setIds(answer),
-    check: () => decode() !== text ? '读回来的句子不一样。看看第一个不同的字，在抽屉上找它的编号。' : '',
+    check: () => {
+      const wrong = ids().findIndex((n, i) => n !== answer[i])
+      return wrong < 0 ? '' : ids()[wrong] < 0 ? '「' + text[wrong] + '」那张票还空着。找找字表里是哪一号。'
+        : '第' + (wrong + 1) + '张票送去的是「' + text[wrong] + '」，读回来的却是「' + decode()[wrong] + '」。看看字表。'
+    },
     result: () => `${text} → ${vector(ids())} → ${decode()}`,
     note: '编码时，字典从字符查 ID。解码时，列表按 ID 查字符。ID 只是固定编号，彼此的大小不代表意思远近。',
     code: () => `vocab = ${py(vocab)}
@@ -117,40 +65,7 @@ print("".join(vocab[i] for i in ids))`,
   }
 }
 
-export function bigram(): Lab {
-  const data = eveningSlips
-  const [counts, setCounts] = createSignal([0, 0])
-  const labels = ['安', '风']
-  const total = () => counts()[0] + counts()[1]
-  const prob = (i: number) => counts()[i] / (total() || 1)
-  return {
-    task: '四张纸条都以「晚」开头。数一数接在后面的字，拨动计数器，看看下一个字的概率怎么变。',
-    hint: '重样的也算一张。「安」占几成，就拿「安」的张数除以已经登记的总张数。四张都记完了吗？',
-    view: () => <>
-      <div class="fl-evening">
-        <img src={asset('/art/revealed.webp')} alt={'摊开的四张纸条，' + data.join('，')} />
-      </div>
-      {labels.map((ch, i) => <div class="fl-count">
-        <Slider name={ch + ' 的次数'} min={0} max={4} step={1} n={counts()[i]}
-          set={v => setCounts(a => swapAt(a, i, v))} />
-        <Meter label={'晚 → ' + ch} value={prob(i)} text={total() ? pct(prob(i)) : '待计数'} gold={i === 1} />
-      </div>)}
-      <div class="fl-pair"><span>按已登记的张数算</span><strong>{total()} / 4</strong></div>
-    </>,
-    demo: () => setCounts([3, 1]),
-    check: () => total() > 4 ? '纸条一共四张。你多记了' + (total() - 4) + '张。每张只读一次。'
-      : total() < 4 ? '还差 ' + (4 - total()) + ' 张。写着同样的字，也得一张张记。'
-      : counts()[0] !== 3 ? '晚风只来了一次。剩下的，都是我说的晚安。' : '',
-    result: () => `晚 → 安  ${pct(prob(0))}　·　风  ${pct(prob(1))}`,
-    note: '二元模型只看前一个 token，用相邻两字的出现次数估计条件概率。它也会写「晚风」，即便「晚安」更常见。',
-    code: () => `from collections import Counter
-
-pairs = ${py(data)}
-next_char = Counter(s[1] for s in pairs if s[0] == "晚")
-for ch, n in next_char.items():
-    print(ch, n / sum(next_char.values()))`,
-  }
-}
+export { bigram } from './slips'
 
 export function list(): Lab {
   const [word, setWord] = createSignal('明天件')

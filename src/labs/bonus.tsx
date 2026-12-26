@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { CodeSheet } from '../CodeSheet'
-import { LabPage, LabReply, readFromTop } from './LabPage'
+import { LabPage, LabReply, readFromTop, hintKey, confirmKey } from './LabPage'
 import type { Coach } from '../Learning'
 import { createSignal, Show } from 'solid-js'
 import type { JSX } from '@solidjs/web'
@@ -75,6 +75,7 @@ function Scene(props: Props & { restart: () => void }) {
                   <button
                     type="button"
                     class="fl-confirm"
+                    {...confirmKey}
                     onClick={() => {
                       setReview(true)
                       readFromTop(root)
@@ -86,6 +87,7 @@ function Scene(props: Props & { restart: () => void }) {
               >
                 <button
                   type="button"
+                  {...hintKey}
                   onClick={() => {
                     props.coach?.help('hint')
                     setFeedback(task.hint())
@@ -127,7 +129,7 @@ function Scene(props: Props & { restart: () => void }) {
           <button type="button" class="fl-quiet" onClick={props.restart}>
             再试一试
           </button>
-          <button type="button" class="fl-confirm" onClick={() => props.complete(task.code)}>
+          <button type="button" class="fl-confirm" {...confirmKey} onClick={() => props.complete(task.code)}>
             收进手账
           </button>
         </div>

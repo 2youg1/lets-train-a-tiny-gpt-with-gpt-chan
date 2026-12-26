@@ -19,6 +19,17 @@ test('changing temperature alters the distribution but never invents a prefix', 
     const temp = [0.5, 0.9, 1.5, 2][j % 4],
       seed = 1782961 * j
     const { text, trace } = sampleLetter(seed, temp)
+    // Each visible needle lands in precisely the interval the model used.
+    let prefix = '晚安'
+    for (const step of trace) {
+      const list = candidates(prefix, temp)
+      const index = list.findIndex(v => v.ch === step.ch)
+      expect(index).toBeGreaterThanOrEqual(0)
+      const left = list.slice(0, index).reduce((sum, v) => sum + v.prob, 0)
+      expect(step.draw).toBeGreaterThanOrEqual(left)
+      expect(step.draw).toBeLessThan(left + step.prob)
+      prefix += step.ch
+    }
     outcomes.add(text)
     expect('晚安' + trace.map((draw) => draw.ch).join('')).toBe(text)
     expect(phrases).toContain(text)

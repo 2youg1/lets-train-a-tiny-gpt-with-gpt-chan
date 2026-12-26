@@ -16,6 +16,7 @@ import {
 import { ambience } from '../../ambience'
 import { asset } from '../../media'
 import { Select, replace, type Trial } from '../secondKit'
+import './windbells.css'
 
 const instruments = ['金燕', '蓝浪', '粉燕', '绿浪']
 const beat = ['第一拍', '第二拍', '第三拍', '第四拍']
@@ -25,106 +26,173 @@ const tickets = [0, 2, 4]
 const lyric = ['原谱', '新增', '合奏']
 const equal = (a: number[], b: number[]) => a.every((v, i) => v === b[i])
 const names = (row: number[]) => instruments.filter((_, i) => row[i]).join('、') || '休止'
-function Table(props: { notes: number[][]; label: string; row?: number }) {
+type Rack = {
+  flip?: (j: number) => void
+  mask?: number[]
+  notes: number[][]
+  row: number
+  label: string
+  weight?: number[]
+  tick: (i: number) => void
+}
+
+function Rack(props: Rack) {
+  const ringing = (j: number) => props.row >= 0 && !!props.notes[props.row]?.[j]
+  const tag = (s: string, j: number) => (
+    <>
+      <i class="chime-tail" aria-hidden="true" />
+      <span>{s}<b>{props.mask ? props.mask[j] : ''}</b></span>
+    </>
+  )
   return (
-    <table class="fd-rack" aria-label={props.label}>
-      <thead>
-        <tr>
-          <th scope="col">{props.label}</th>
-          {instruments.map((s) => (
-            <th scope="col">{s}</th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {beat.map((name, t) => (
-          <tr data-beat={String(t === props.row)}>
-            <th scope="row">{name}</th>
-            {bells.map((_, j) => (
-              <td data-strength={props.notes[t][j]}>{props.notes[t][j]}</td>
-            ))}
-          </tr>
+    <div class="chime-score">
+      <div class="fd-instrument" style={{ '--chimes': 'url("' + asset('/art/summerchime.webp') + '")' }}>
+        {instruments.map((s, j) => props.flip ? (
+          <button type="button" class="chime-key" data-own-sound=""
+            aria-label={s} aria-pressed={props.mask?.[j] ? 'true' : 'false'}
+            onClick={() => {
+              ambience.touch(chimes[j], props.mask?.[j] ? 0.34 : 0.81)
+              props.flip?.(j)
+            }}>
+            {tag(s, j)}
+          </button>
+        ) : (
+          <div class="chime-key" data-ringing={String(ringing(j))} aria-hidden="true">
+            {tag(s, j)}
+          </div>
         ))}
-      </tbody>
-    </table>
+      </div>
+      <table class="fd-rack" aria-label={props.label}>
+        <thead>
+          <tr>
+            <th scope="col">{props.label}</th>
+            {instruments.map((s) => <th scope="col">{s}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {beat.map((name, t) => (
+            <tr data-beat={String(t === props.row)}>
+              <th scope="row">
+                <button type="button" aria-label={props.weight ? name : '单听' + name}
+                  aria-description={props.weight ? props.weight[t] + ' 份力气，点按切换 0、1、2' : undefined}
+                  data-audition={props.weight ? undefined : ''}
+                  data-own-sound={props.weight ? undefined : ''}
+                  aria-current={props.row === t ? 'step' : undefined}
+                  onClick={() => props.tick(t)}>
+                  <span>{name}</span>
+                  <b aria-hidden="true">{props.weight ? props.weight[t] : '▷'}</b>
+                </button>
+              </th>
+              {bells.map((_, j) => (
+                <td data-strength={props.notes[t][j]}>{props.notes[t][j]}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }
-function Listen(props: { a: number[]; b: number[] }) {
+
+function Listen(props: {
+  a: number[]; b: number[]
+  sum: number; setSum: (i: number) => void
+  shape: number; setShape: (i: number) => void
+}) {
   let release: (() => void) | undefined
   const [now, set] = createSignal(-1)
+  const [solo, select] = createSignal(-1)
   const [mode, change] = createSignal(2)
   const [sound, on] = createSignal(true)
   const music = (i: number) =>
     i === 2 ? arrange(props.a, props.b) : i === 1 ? backup(props.a, props.b) : score
   const sheet = () => music(mode())
-  function play(i: number) {
+  const current = () => now() < 0 ? solo() : now()
+  function stop() {
     release?.()
-    change(i)
+    release = undefined
     set(-1)
-    release = ambience.audition(chimes, music(i), (k, audible) => {
-      set(k)
+  }
+  function play(i: number, only = -1) {
+    stop()
+    change(i)
+    select(only)
+    const data = music(i)
+    release = ambience.audition(chimes, only < 0 ? data : [data[only]], (k, audible) => {
+      set(k < 0 || only < 0 ? k : only)
       on(audible)
     })
   }
   onCleanup(() => release?.())
   return (
-    <>
-      <Table notes={sheet()} label={lyric[mode()]} row={now()} />
-      <div class="fd-trio">
-        {['听原谱', '听新增', '听合奏'].map((name, i) => (
-          <button type="button" aria-pressed={mode() === i ? 'true' : 'false'} onClick={() => play(i)}>
-            {name}
-          </button>
-        ))}
-      </div>
-      <p class="st-note" role="status">
-        {now() < 0 ? '选一张谱，逐拍试听。' : beat[now()] + '　' + names(sheet()[now()])}
-        {sound() ? '' : '　仅显示节拍，试听需开启音效。'}
-      </p>
-    </>
-  )
-}
-function Composer(props: { a: number[]; b: number[]; next: (i: number) => void; flip: (j: number) => void }) {
-  return (
-    <div class="fd-editor">
-      <div class="fd-instrument">
-        <img src={asset('/art/summerchime.webp')} alt="从左往右，金燕、蓝浪、粉燕、绿浪" />
-        {instruments.map((name, i) => (
-          <button
-            type="button"
-            aria-label={name}
-            aria-pressed={props.b[i] ? 'true' : 'false'}
-            onClick={() => {
-              ambience.touch(chimes[i], props.b[i] ? 0.34 : 0.81)
-              props.flip(i)
-            }}
-          >
-            <span>
-              {name} {props.b[i]}
-            </span>
-          </button>
-        ))}
-      </div>
-      <div class="fd-parts">
-        <div class="fd-rhythm">
-          {beat.map((name, t) => (
-            <button type="button" aria-label={name} onClick={() => props.next(t)}>
-              {name} <strong>{props.a[t]}</strong>
+    <div class="chime-listen" data-transport="" ref={(el) => el.addEventListener('worksheetpause', stop)}>
+      <Rack notes={sheet()} label={lyric[mode()]} row={current()} tick={(i) => play(mode(), i)} />
+      <div class="chime-controls">
+        <div class="fd-trio">
+          {['听原谱', '听新增', '听合奏'].map((name, i) => (
+            <button type="button" data-audition="" data-own-sound=""
+              aria-pressed={mode() === i ? 'true' : 'false'} onClick={() => play(i)}>
+              {name}
             </button>
           ))}
         </div>
-        <div class="fd-written">
-          {beat.map((name, i) => (
-            <div>
-              <span>{name}</span>
-              <b>{phrase(backup(props.a, props.b)[i])}</b>
-            </div>
-          ))}
+        <p class="chime-line">
+          {current() < 0 ? '点左侧拍名，可以单独听一拍。' : beat[current()] + '　' + names(sheet()[current()])}
+          {sound() ? '' : '　仅显示节拍'}
+        </p>
+        <span class="chime-announce" role="status">
+          {now() < 0 ? lyric[mode()] + (solo() < 0 ? '' : '，' + beat[solo()] + '，' + names(sheet()[solo()])) : ''}
+        </span>
+        <Select label="第四拍的金燕" choices={tickets} value={props.sum} set={props.setSum} />
+        <Select label="只用这一套" choices={['能', '不能']} value={props.shape} set={props.setShape} />
+      </div>
+    </div>
+  )
+}
+
+function Composer(props: { a: number[]; b: number[]; next: (i: number) => void; flip: (j: number) => void }) {
+  const [row, choose] = createSignal(1)
+  const notes = () => backup(props.a, props.b)
+  return (
+    <div class="chime-compose">
+      <Rack flip={props.flip} mask={props.b} weight={props.a} notes={notes()} row={row()}
+        label="新增" tick={(i) => { choose(i); props.next(i) }} />
+      <div class="chime-math">
+        <p>点铃选音色，点拍名换力气。每拍共用一排铃。</p>
+        <div class="chime-formula" aria-live="polite" aria-atomic="true">
+          <span>{beat[row()]}　{props.a[row()]} 份力气</span>
+          <b>{props.a[row()]} × {phrase(props.b)}</b>
+          <b>＝ {phrase(notes()[row()])}</b>
+          <span>{names(notes()[row()])}</span>
         </div>
       </div>
     </div>
   )
 }
+
+function Grids(props: { width: number }) {
+  const width = () => props.width < 0 ? 0 : 2 ** props.width
+  function part(name: string, rows: () => number, cols: () => number) {
+    return (
+      <div>
+        <span>{name}</span>
+        <div class="chime-fold" aria-hidden="true">
+          <i style={{ '--cols': String(cols() || 1), '--rows': String(rows() || 1) }}
+            data-blank={String(!rows() || !cols())} />
+        </div>
+        <b>{rows() || '？'} × {cols() || '？'}</b>
+      </div>
+    )
+  }
+  return (
+    <div class="fd-papers">
+      {part('原权重', () => 12, () => 12)}
+      {part('竖条并排', () => 12, width)}
+      {part('横条摞起', width, () => 12)}
+    </div>
+  )
+}
+
 export function windbells(): Trial {
   const [a, setA] = createSignal(ripples),
     [b, setB] = createSignal(tide)
@@ -139,21 +207,12 @@ export function windbells(): Trial {
         task: '把两道浪点暗，换成两只燕子。第二拍各添 1，第四拍各添 2，别的拍子不添。',
         hint: '横着看，只有金和粉要选中。竖着看，轮到你走的两拍是第二、第四。其余两拍，把力气转回零。',
         view: () => (
-          <>
-            <div class="fd-mixing fd-edit-grid">
-              <Composer
-                a={a()}
-                b={b()}
-                flip={(j) => setB(replace(b(), j, 1 - b()[j]))}
-                next={(t) => setA(replace(a(), t, (a()[t] + 1) % 3))}
-              />
-              <div>
-                <p class="st-note">横条选风铃。竖条点一下换一档，0、1、2 循环。右边列出每拍要添的数。</p>
-                <p class="fd-equation">横条　{phrase(b())}</p>
-                <p class="fd-equation">第四拍　{a()[3]} × 横条</p>
-              </div>
-            </div>
-          </>
+          <Composer
+            a={a()}
+            b={b()}
+            flip={(j) => setB(replace(b(), j, 1 - b()[j]))}
+            next={(t) => setA(replace(a(), t, (a()[t] + 1) % 3))}
+          />
         ),
         solve: () => {
           setA(footsteps)
@@ -172,19 +231,10 @@ export function windbells(): Trial {
         },
       },
       {
-        task: '看看刚才写的伴奏。第四拍，金燕合起来有几份力气？如果只许改两张纸条，能让第二拍只添金燕、第四拍只添粉燕吗？',
+        task: '第四拍金燕合起来几份？共用一排铃，能让第二拍只添金燕、第四拍只添粉燕吗？',
         hint: '金燕原来就有二，第四拍又添了二。只用一套纸条，第二拍和第四拍拿到的是同一排数，能变的只有倍数。',
         view: () => (
-          <div class="fd-mixing">
-            <div>
-              <Listen a={a()} b={b()} />
-            </div>
-            <div>
-              <p class="st-note">每格写的是力气。单看新增，再与合奏对照。静音也可以看每拍的数字。</p>
-              <Select label="第四拍的金燕" choices={tickets} value={sum()} set={setSum} />
-              <Select label="只用这一套" choices={['能', '不能']} value={shape()} set={setShape} />
-            </div>
-          </div>
+          <Listen a={a()} b={b()} sum={sum()} setSum={setSum} shape={shape()} setShape={setShape} />
         ),
         solve: () => {
           setSum(tickets.indexOf(answer[3][0]))
@@ -198,24 +248,11 @@ export function windbells(): Trial {
         },
       },
       {
-        task: '再加一套，让两个花样各走各的。换到原模型里，给一张 12 × 12 的矩阵用上两套。只训练两张小表，一共更新几个数？',
+        task: '两套花样，各选一排铃。给 12 × 12 的原矩阵加两套，只训练两张小表。要更新几个数？',
         hint: '每套一条竖的、一条横的，各十二个数。两套就把竖条并成两列、横条摞成两行。原矩阵照旧参与计算。',
         view: () => (
           <>
-            <div class="fd-papers">
-              <div>
-                <span>原权重</span>
-                <b>12 × 12</b>
-              </div>
-              <div>
-                <span>竖条并排</span>
-                <b>12 × {r() < 0 ? '？' : 2 ** r()}</b>
-              </div>
-              <div>
-                <span>横条摞起</span>
-                <b>{r() < 0 ? '？' : 2 ** r()} × 12</b>
-              </div>
-            </div>
+            <Grids width={r()} />
             <Select label="中间宽度" choices={[1, 2, 4]} value={r()} set={setR} />
             <Select
               label="原权重"

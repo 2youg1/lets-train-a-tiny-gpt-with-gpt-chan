@@ -1,0 +1,362 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.fl-lab[data-id=branch] .fl-board {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.fl-lab[data-id=branch] .lab-leaf { gap: 9px }
+.weather-work {
+  width: min(100%, 113dvh);
+  position: relative;
+  justify-self: center;
+  color: #312442;
+  --paper: #faf0cd;
+}
+.weather-frame {
+  position: relative;
+  aspect-ratio: 1672/740;
+  border-radius: 7px;
+  box-shadow: 0 4px 10px #0003;
+  isolation: isolate;
+  overflow: hidden;
+}
+.fl-weather, .weather-fork {
+  position: absolute;
+  top: -10.8%;
+  width: 100%;
+  aspect-ratio: 1672/941;
+}
+.fl-weather { pointer-events: none; z-index: 1 }
+.weather-fork {
+  background: #f1cfad var(--weather-art) center / 100% 100% no-repeat;
+}
+.weather-fork svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+.weather-ink {
+  position: absolute;
+  top: 63%;
+  left: 32.5%;
+  font: 520 clamp(16px, 2.65cqi, 23px)/1.2 var(--serif);
+  color: #473342;
+  transform: rotate(-5deg);
+  letter-spacing: .07em;
+}
+.weather-pencil {
+  fill: none;
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  filter: drop-shadow(0 0 9px #fff7ba);
+}
+.fl-lab .weather-frame button:is(.weather-ticket, .weather-seal) {
+  position: absolute;
+  padding: 0;
+  min-height: 0;
+  color: #382732;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  text-shadow: none;
+  transition: filter .18s;
+  font-weight: 560;
+  pointer-events: auto;
+}
+.fl-lab button.weather-ticket {
+  left: var(--x);
+  top: var(--y);
+  width: 22.2%;
+  height: 11.7%;
+  touch-action: none;
+  transform: translate(-77%, -50%) rotate(-6deg);
+  transform-origin: 77% 50%;
+  display: grid;
+  grid-template-columns: 39% 1fr;
+  grid-template-rows: 40% 60%;
+  align-items: center;
+  cursor: grab;
+  font-variant-numeric: tabular-nums;
+}
+.weather-ticket:active { cursor: grabbing }
+.weather-ticket::before, .weather-ticket::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+.weather-ticket::before {
+  inset: 3% 59% 3% 0;
+  background: linear-gradient(120deg, #fff7d8, #e3b98b);
+  border-radius: 3px;
+  box-shadow: 2px 3px 3px #3e20167a, inset 0 0 0 1px #f6dca5;
+}
+.weather-ticket::after {
+  inset: -2% -3% -2% 45%;
+  border-radius: 8px;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: box-shadow .18s, outline-color .18s;
+}
+.weather-ticket:hover::after { outline-color: #85563299; box-shadow: 0 2px 9px #6c270f80 }
+.weather-ticket[data-current=true]::after {
+  outline-color: #70420d;
+  box-shadow: 0 0 0 6px #ffefa990, 0 0 14px 7px #ffdf7769, inset 0 0 0 2px #fff4bd;
+}
+.weather-ticket[data-current=true]::before {
+  background: linear-gradient(110deg, #162d48, #23486b);
+  box-shadow: 0 2px 6px #35190aa6, inset 0 0 0 1px #fed98b;
+}
+.weather-ticket .ticket-amount { display: none }
+@media (min-height: 461px) {
+  @container first (width > 590px) {
+    .weather-work[data-illustrated=false] .ticket-amount {
+      display: block; grid-area: 1/2/3/3; font-size: 17px; color: #222942;
+      padding-left: .4em; background: #f9e8c1;
+    }
+    .weather-ticket .ticket-amount small { color: inherit }
+    .weather-work[data-illustrated=false] .weather-seal {
+      outline: 2px solid var(--ink);
+      background: #fff2c5;
+    }
+    .weather-work[data-illustrated=false] .weather-seal span { top: 40% }
+  }
+}
+@media (forced-colors: active) {
+  .weather-ticket .ticket-amount { display: block; grid-area: 1/2/3/3 }
+  .weather-work :is(.weather-fork,.weather-frame) { background-image: none }
+  .weather-work .weather-frame button { outline: 1px solid ButtonText }
+  .weather-work .weather-frame button[aria-pressed=true] { outline: 3px double Highlight }
+  .weather-work .weather-seal span { top: 40%; text-shadow: none }
+}
+.weather-ticket .ticket-serial {
+  font: 12px/1 var(--mono);
+  letter-spacing: .08em;
+  color: #684c43;
+}
+.weather-ticket .ticket-plan {
+  grid-column: 1;
+  line-height: 1.15;
+  font-family: var(--serif);
+  letter-spacing: .05em;
+  font-size: clamp(13px, 2.2cqi, 18px);
+  color: #725249;
+}
+.weather-ticket[data-action="-1"] .ticket-plan { font-size: 13px; opacity: .8 }
+.weather-ticket[data-action="0"] .ticket-plan { color: #164275 }
+.weather-ticket[data-action="1"] .ticket-plan { color: #933827 }
+.weather-ticket[data-current=true] :is(.ticket-serial, .ticket-plan) { color: #fff4d6 }
+.weather-ticket[data-review=true]::after { outline-color: #a02727; box-shadow: 0 0 0 7px #fffbd5c2 }
+.fl-lab .weather-fork button.weather-seal {
+  width: 12.8%;
+  height: 17.6%;
+  transform: translate(-50%, -50%) rotate(-4deg);
+  border-radius: 50%;
+  --ink: #15386c;
+}
+.fl-lab .weather-fork .weather-seal[data-destination="1"] { --ink: #91360e }
+.weather-seal::after, .weather-seal::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid transparent;
+  pointer-events: none;
+  transition: border-color .22s, box-shadow .22s;
+}
+.weather-seal:is(:hover, :focus-visible, [data-drop=true])::after {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 5px #fffce975, inset 0 0 18px #fffcbe, 0 0 22px #ffec72;
+}
+.weather-seal[data-path=true]::before {
+  border-color: var(--ink);
+  border-style: double;
+  border-width: 4px;
+  inset: -4%;
+  box-shadow: 0 0 16px #fff88b;
+}
+.weather-seal span {
+  font: 600 clamp(15px, 2.6cqi, 23px)/1.15 var(--serif);
+  color: var(--ink);
+  position: absolute;
+  left: 50%;
+  top: 106%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  text-shadow: 0 0 7px #fff0c5, 0 0 3px #fffadd;
+}
+.weather-seal[aria-pressed=true] span { text-decoration: underline; text-underline-offset: 4px }
+.weather-copy {
+  position: absolute;
+  pointer-events: none;
+  color: #183f68;
+  left: var(--paper-x);
+  top: var(--paper-y);
+  padding: .35em .9em;
+  background: linear-gradient(145deg, #fffbe8, #c6d2e3);
+  outline: 1px solid #6846485e;
+  outline-offset: -5px;
+  border-radius: 3px;
+  z-index: 2;
+  box-shadow: 0 9px 18px #140d2069;
+  transform: translate(-50%, -90%) rotate(-6deg);
+  font-family: var(--serif);
+}
+.fl-path, .fl-path > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--fl-dim);
+  gap: .9em;
+}
+.fl-path {
+  min-height: 38px;
+  padding-top: .6em;
+  padding-inline: 2px;
+}
+.fl-path > div:first-child { flex: 1; justify-content: start }
+.fl-path strong { color: var(--fl-moon); font-weight: 520 }
+.fl-path b { color: #ddfbff }
+.fl-path[data-wrong=true] span:first-child b { color: #ffb9a6 }
+.fl-path code { color: var(--fl-sky); font-family: var(--mono) }
+@media (prefers-reduced-motion:no-preference) {
+  #stage:not(.static) .weather-pencil { animation: pencil-run .22s ease-out both }
+  #stage:not(.static) .weather-seal[data-path=true]::before { animation: pencil-print .26s .1s ease-out both }
+  #stage:not(.static) .weather-ticket:active::before { translate: 0 2px }
+}
+@keyframes pencil-run { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+@keyframes pencil-print { from { scale: 1.25; opacity: 0 } 65% { scale: .96 } to { scale: 1; opacity: 1 } }
+
+/* The folded edition brings the handwritten fork closer. Readings remain
+   text on the four perforated stubs. Both stamps stay within thumb reach. */
+@container first (max-width: 590px) {
+  .weather-work { width: min(100%, 386px) }
+  .weather-frame {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 1fr;
+    aspect-ratio: auto;
+    background: #f2cdab var(--weather-art) 41% 96% / 340% auto;
+    padding-top: 8px;
+  }
+  .fl-weather {
+    position: relative;
+    inset: auto;
+    width: auto;
+    margin-inline: 8px;
+    aspect-ratio: auto;
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 6px;
+  }
+  .fl-lab .fl-weather button.weather-ticket {
+    inset: auto;
+    display: grid;
+    position: relative;
+    width: 100%;
+    height: 44px;
+    grid-template-columns: 1.6em 1fr 2.65em;
+    grid-template-rows: 1fr;
+    transform: none;
+    isolation: isolate;
+    padding: 0 5px;
+    background: linear-gradient(105deg, #fff9e2, #d9e1e5);
+    border-radius: 4px;
+    box-shadow: 1px 2px 3px #2c12185c;
+  }
+  .weather-ticket::before { display: none }
+  .weather-ticket::after { inset: 2px; border-radius: 3px; outline: 1px dashed #72443380; outline-offset: 0 }
+  .weather-ticket[data-current=true]::after { outline: 2px solid #203959; box-shadow: none }
+  .fl-lab .fl-weather button.weather-ticket[data-current=true] {
+    background: linear-gradient(110deg, #18334e, #244e71);
+    box-shadow: inset 0 0 0 2px #f6d99d, 1px 3px 5px #281d2666;
+  }
+  .weather-ticket[data-current=true]::after { outline-color: #efddb260; outline-offset: -2px; outline-width: 1px }
+  .weather-ticket .ticket-amount { display: block; font-size: 17px; font-weight: 600; color: #253555 }
+  .weather-ticket .ticket-amount small { display: none }
+  .weather-ticket .ticket-plan { grid-column: auto; font-size: 13px }
+  .weather-ticket[data-current=true] :is(.ticket-serial,.ticket-amount,.ticket-plan) { color: #fff1ca }
+  .weather-ticket .ticket-serial { font-size: 11px }
+  .weather-fork {
+    position: relative;
+    inset: auto;
+    width: 244%;
+    margin-left: -75%;
+    margin-top: -29%;
+    margin-bottom: -56%;
+    mask-image: linear-gradient(transparent 21%, black 28%);
+  }
+  .weather-ink { display: none }
+  .fl-path, .fl-path > div { flex-wrap: wrap; gap: .28em .9em; font-size: 14px }
+  .fl-path > div { width: 100%; justify-content: space-between }
+  .fl-path > div:first-child small:last-child { margin-left: auto }
+  .fl-path > div + div { font-size: 13px; gap: 2px; justify-content: space-between }
+  .fl-path > div + div code { letter-spacing: -.04em }
+}
+@media (max-height: 630px) and (min-width: 615px) {
+  .weather-work { width: min(100%, max(445px, 95dvh)) }
+  .fl-lab[data-id=branch] .fl-task { font-size: 14px; line-height: 1.4 }
+  .fl-lab[data-id=branch] .lab-leaf { gap: 3px }
+  .fl-path { padding-top: 0; min-height: 24px; font-size: 13px }
+}
+@media (max-height: 640px) and (max-width: 614px) {
+  .fl-lab[data-id=branch] .fl-task { font-size: 14px; line-height: 1.5 }
+  .fl-lab[data-id=branch] .lab-leaf { gap: 5px }
+  .fl-path { padding-top: .24em; line-height: 1.33 }
+}
+@media (max-height: 460px) and (min-width: 480px) {
+  .fl-lab[data-id=branch] .lab-leaf { gap: 4px }
+  .fl-lab[data-id=branch] .fl-task { line-height: 1.4; font-size: 13px }
+  .weather-work { width: min(100%, 565px) }
+  .fl-path, .fl-path > div { min-height: 0; width: auto; font-size: 13px; padding-top: 0; flex-wrap: nowrap; gap: .5em }
+  .fl-path > div small:last-child { display: none }
+  .fl-path > div + div { gap: 1em }
+  .weather-ink { display: none }
+  .weather-work .weather-frame {
+    background: #eed3ae var(--weather-art) 58% 93% / 350%;
+    display: block;
+    aspect-ratio: auto;
+    padding: 0;
+    height: clamp(115px, 42dvh, 164px);
+  }
+  .weather-work .weather-fork {
+    position: absolute;
+    width: 118%;
+    margin: 0;
+    left: 12%;
+    top: 50%;
+    transform: translateY(-34%);
+    mask-image: linear-gradient(90deg, transparent 26%, black 31%);
+  }
+  .weather-work .fl-weather {
+    position: absolute;
+    width: 43%;
+    left: 1.5%;
+    top: 50%;
+    transform: translateY(-50%);
+    margin: 0;
+    gap: 4px;
+    grid-template-columns: repeat(2,1fr);
+    display: grid;
+    aspect-ratio: auto;
+  }
+  .fl-lab .fl-weather button.weather-ticket {
+    inset: auto;
+    transform: none;
+    display: grid;
+    position: relative;
+    width: 100%;
+    height: 47px;
+    grid-template-columns: 20% 43% 37%;
+    grid-template-rows: 1fr;
+    isolation: isolate;
+    padding: 0 3px;
+    border-radius: 4px;
+    background: linear-gradient(105deg, #fff9e2, #d9e1e5);
+  }
+  .weather-ticket::before, .weather-ticket::after, .weather-ticket .ticket-amount small { display: none }
+  .weather-ticket .ticket-amount { display: block; font-size: 16px }
+  .weather-ticket .ticket-plan { grid-column: auto; font-size: 13px }
+  .weather-ticket .ticket-serial { font-size: 11px }
+  .fl-lab .fl-weather button.weather-ticket[data-current=true] { background: #18334e; color: #fff1ca }
+  .weather-ticket[data-current=true] :is(.ticket-serial,.ticket-amount,.ticket-plan) { color: #fff1ca }
+}

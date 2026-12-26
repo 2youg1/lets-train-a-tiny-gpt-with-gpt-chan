@@ -25,19 +25,34 @@ export function secondAnswers(page) {
     muon:[()=>tap(3,1)],
     schedule:[async()=>{await set(3,9);await contains('恒定 8 步')}],
     parallel:[()=>tap(2,3,4,4,5,5,6,6,6,7,7,7)],
-    comm:[async()=>{await set(5,4);await contains('总计 12 ms')}],
-    kv:[()=>tap(0,1,2,3),async()=>{await set(5,4);await contains('5+6+7+8 = 26')}],
+    comm:[async()=>{
+      await set(5,4)
+      await contains('12 ms')
+      await contains('不用等')
+      assert.equal(await console.locator('.dispatch-second').count(),1)
+    }],
+    kv:[async()=>{
+      const keys=console.locator('.prefix-new button')
+      for (let i=0;i<4;i++) await keys.nth(i).click()
+    },async()=>{
+      await set(5,4)
+      await contains('5 + 6 + 7 + 8 = 26')
+      assert.equal(await console.locator('[data-key="kept"]').count(),18)
+    }],
     gqa:[async()=>{await pick(2,2);await contains('64 / 64 MiB')}],
     decode:[async()=>{await pick(2,0);await contains('120.5')}],
     leak:[()=>tap(2,5,0),async()=>{await set(4);await tap(2,0)}],
     metric:[async()=>{await tap(6,7,4,5);await contains("4 / 4")},async()=>{await set(60);await contains('75%')},async()=>{await set(40);await contains('100%')}],
     variance:[()=>pick(1,2,0),()=>pick(1),()=>pick(0)],
     benchmark:[()=>tap(5,4,2,0),()=>pick(2,1),()=>tap(4,2),async()=>{await tap(1,2,0);await pick(1);await contains('25 个百分点')},async()=>{await set(5);await pick(0);await contains('85%')},()=>pick(2)],
-    speedrun:[()=>tap(3,1,4,0,2),async()=>{
+    speedrun:[async()=>{
+      const labels=console.locator('.st-stickers button')
+      for (const i of [3,1,4,0,2]) await labels.nth(i).click()
+    },async()=>{
       assert.equal(await console.locator('input').inputValue(),'1000')
       await tap(0,1,3,4)
       await set(800)
-      await tap(5)
+      await console.locator('.race-record').click()
       await contains('89.60 s')
       await contains('赶上了')
     }]

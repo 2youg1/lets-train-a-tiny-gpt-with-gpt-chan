@@ -1,0 +1,88 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+input.reading-rail {
+  --knob: 16px;
+  --rail: var(--fl-sky,var(--st-cool,#9ae4ef));
+  --other: #56708f;
+  --hub: #162f4a;
+  --glow: #a7f6fe30;
+  --ring: #ffe1aa;
+  --join: calc((100% - var(--knob)) * var(--fraction) + var(--knob) / 2);
+  --track: linear-gradient(90deg,var(--rail) 0 var(--join),var(--other) var(--join) 100%);
+  --centre: radial-gradient(circle at 50% 50%,var(--rail) 0 2px,var(--hub) 2.5px 100%);
+  appearance: none;
+  border:0;
+  min-height: 24px;
+  background:none;
+  padding:0;
+  color:var(--rail);
+  cursor:pointer;
+  touch-action:pan-y;
+  border-radius:8px;
+}
+input.reading-rail::-webkit-slider-runnable-track {
+  height:5px;
+  border-radius:5px;
+  background:var(--track);
+  box-shadow:0 1px 1px #06132d55;
+}
+input.reading-rail::-moz-range-track {
+  height:5px;
+  border-radius:5px;
+  background:var(--track);
+  box-shadow:0 1px 1px #06132d55;
+}
+input.reading-rail::-webkit-slider-thumb {
+  appearance:none;
+  box-sizing:border-box;
+  width:var(--knob);
+  height:var(--knob);
+  margin-top:calc((5px - var(--knob)) / 2);
+  border-radius:50%;
+  background:var(--centre);
+  border:2px solid var(--rail);
+  box-shadow:0 0 0 3px var(--glow),0 2px 3px #08142a93;
+}
+input.reading-rail::-moz-range-thumb {
+  box-sizing:border-box;
+  width:var(--knob);
+  height:var(--knob);
+  border-radius:50%;
+  background:var(--centre);
+  border:2px solid var(--rail);
+  box-shadow:0 0 0 3px var(--glow),0 2px 3px #08142a93;
+}
+input.reading-rail:is(:focus-visible,:active):enabled {
+  --centre: radial-gradient(circle at 50% 50%,var(--hub) 0 2px,var(--ring) 2.5px 100%);
+  --glow:#ffdc9e38;
+}
+@media(hover:hover) and (pointer:fine) {
+  input.reading-rail:hover:enabled {
+    --centre:radial-gradient(circle at 50% 50%,var(--hub) 0 2px,var(--ring) 2.5px 100%);
+  }
+}
+@media(prefers-reduced-motion:no-preference) {
+  #stage:not(.static) .reading-rail::-webkit-slider-thumb {transition:box-shadow .17s,transform .15s}
+  #stage:not(.static) .reading-rail:active::-webkit-slider-thumb {transform:scale(.93)}
+  #stage:not(.static) .reading-rail::-moz-range-thumb {transition:box-shadow .17s,transform .15s}
+  #stage:not(.static) .reading-rail:active::-moz-range-thumb {transform:scale(.93)}
+}
+@media(forced-colors:active) {
+  input.reading-rail { appearance:auto; forced-color-adjust:auto }
+  input.reading-rail::-webkit-slider-thumb {appearance:auto;margin-top:0}
+}
+/* Ink and brass for controls over the light story paper. */
+:is(.sea-paper,.report-tape) input.reading-rail {
+  --rail:#853e2b;
+  --other:#a28265;
+  --hub:#fff3d5;
+  --glow:#94472433;
+  --ring:#a64927;
+  --focus-ink:#773522;
+}
+:is(.glass-walk,.raw-scan,.four-places) input.reading-rail {
+  --rail:#ffdc97;
+  --other:#86748e;
+  --hub:#182543;
+  --glow:#fcd58938;
+  --ring:#c5f6ff;
+}

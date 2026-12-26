@@ -5,11 +5,31 @@ import { whaleMap } from '../../whaleInk'
 import { Readout, type Trial } from '../secondKit'
 
 type State = Parameters<typeof whaleMap>[0]
-function MapPage(props: { state: () => State }) {
+function MapPage(props: { state: () => State; disabled: (i: number) => boolean }) {
   let mount!: HTMLDivElement
-  createEffect(props.state, (view) => {
-    mount.replaceChildren(whaleMap(view))
-  })
+  createEffect(
+    () => ({ view: props.state(), disabled: stops.map((_, i) => props.disabled(i)) }),
+    ({ view, disabled }) => {
+      const map = whaleMap(view)
+      map.querySelectorAll('[data-stop]').forEach((node, i) => {
+        if (!disabled[i]) node.setAttribute('data-touch-control', '')
+      })
+      const old = mount.querySelector('[data-paper-whale]')
+      const whale = map.querySelector('[data-paper-whale]')
+      const motion = !mount.closest('.static') && !matchMedia('(prefers-reduced-motion: reduce)').matches
+      const waiting = new Set(Array.from(mount.querySelectorAll('[data-queued]'), (node) => node.getAttribute('data-queued')))
+      mount.replaceChildren(map)
+      if (!motion) return
+      if (old && whale && old.getAttribute('data-paper-whale') !== whale.getAttribute('data-paper-whale')) {
+        const at = (node: Element) => node.getAttribute('transform')!.replace(/(\d+) (\d+)/, '$1px,$2px')
+        whale.animate([{ transform: at(old) }, { transform: at(whale) }], { duration: 330, easing: 'ease-in-out' })
+      }
+      map.querySelectorAll('[data-queued]').forEach((mark) => {
+        if (!waiting.has(mark.getAttribute('data-queued')))
+          mark.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 230 })
+      })
+    },
+  )
   // The illustrated stops mirror the actual, keyboard-operable controls.
   // A tap must use the same disabled state, focus and error feedback.
   return (
@@ -45,6 +65,7 @@ export function bfs(): Trial {
   const correct = () => (prefixError() >= 0 ? prefixError() : asked().length)
   const reached = () => (correct() ? tour.rows[correct() - 1].known : [0])
   const waiting = () => (correct() ? tour.rows[correct() - 1].waiting : [0])
+  const unavailable = (i: number) => asked().includes(i)
   const last = () => route().at(-1)!
   const pick = (i: number) => {
     if (last() === 5) return setBlocked('已经到海里了。想换条路，先退一步。')
@@ -60,7 +81,7 @@ export function bfs(): Trial {
         hint: '沿樟树伸出的每一条线，停在碰到的第一个图案上。除了风车、沙滩，别忘了山顶。',
         view: () => (
           <>
-            <MapPage state={() => ({ first: 1, next: chosen() })} />
+            <MapPage state={() => ({ first: 1, next: chosen(), links: chosen() })} disabled={(i) => i === 1} />
             <div class="fd-places" role="group" aria-label="樟树的邻居">
               {stops.map((s, i) => (
                 <button
@@ -92,14 +113,15 @@ export function bfs(): Trial {
         },
       },
       {
-        task: '从山顶开始，依次点名出队。每次点队头，我把没来过的邻居排到队尾。同时来的，按图中从上到下排。让每个地方都出队一回。',
+        task: '依次点队头出队。新邻居从上到下排进队尾，每站只来一次。',
         hint: '先点山顶，再点樟树。风车和沙滩后来才排上，不能抢在茶棚前。谁等得最久，下一回就轮到谁。',
         view: () => (
           <>
             <MapPage
               state={() => ({ seen: reached(), first: asked()[correct() - 1], next: waiting(), steps: true })}
+              disabled={unavailable}
             />
-            <p class="st-note">打勾的还在排队。红点里的数，是从山顶到这里最少要睡几觉。</p>
+            <p class="st-note">绿勾在排队，红点是最少的夜数。</p>
             <div class="fd-queue" aria-live="polite">
               <span>队头</span> <strong>{names(waiting())}</strong> <span>队尾</span>
             </div>
@@ -107,18 +129,18 @@ export function bfs(): Trial {
               {stops.map((s, i) => (
                 <button
                   type="button"
-                  disabled={asked().includes(i) || prefixError() !== -1}
-                  onClick={() => setAsked((x) => [...x, i])}
+                  disabled={unavailable(i)}
+                  onClick={() => setAsked([...asked().slice(0, correct()), i])}
                 >
                   {s}
                 </button>
               ))}
             </div>
-            <div class="fd-inline">
-              <span>
+            <div class="fd-inline" data-wrong={String(prefixError() !== -1)}>
+              <span aria-live="polite">
                 {prefixError() === -1
                   ? '已出队　' + names(asked())
-                  : '「' + stops[asked().at(-1)!] + '」没轮到。撤回再试试。'}
+                  : stops[asked().at(-1)!] + '还得等。改叫' + stops[waiting()[0]] + '。'}
               </span>
               <button
                 type="button"
@@ -136,8 +158,8 @@ export function bfs(): Trial {
             return (
               '先问队头的' +
               stops[waiting()[0]] +
-              '。你叫到的那个地方' +
-              (waiting().includes(asked().at(-1)!) ? '还在排队呢。' : '还没进队呢。')
+              '。' + stops[asked().at(-1)!] +
+              (waiting().includes(asked().at(-1)!) ? '还在排队。' : '还没进队。')
             )
           return asked().length === stops.length
             ? ''
@@ -145,11 +167,11 @@ export function bfs(): Trial {
         },
       },
       {
-        task: '换一道题。每条线上的数字是分钟。从山顶出发，沿线逐个点出下一站。用时不超过四分钟，送小红回到大海。可以退回试别的路。',
+        task: '线上的数字是分钟。沿线点出下一站，四分钟内送小红回到大海。',
         hint: '直接从樟树去沙滩要六分钟。经风车绕一圈，两段相加倒只要两分钟。',
         view: () => (
           <>
-            <MapPage state={() => ({ weights: true, path: route() })} />
+            <MapPage state={() => ({ weights: true, path: route(), whale: last() })} disabled={(i) => last() === i} />
             <div class="st-metrics">
               <Readout label="已走" value={route().length - 1 + ' 步'} />
               <Readout label="用时" value={cost(route()) + ' 分钟'} good={cost(route()) <= 4} />

@@ -87,7 +87,7 @@ function Caption(props: { s: string; write: (s: string) => void }) {
         </button>
       </div>
       <div class="fd-utf" aria-live="polite" aria-label="每格一个字节">
-        <For each={fill()} fallback={<span>敲字模，看看这里要用几格。</span>}>
+        <For each={fill()} fallback={<span>敲字模，格内显示字节值。</span>}>
           {(b) => (
             <span data-glyph={b.i}>
               <b>{props.s[b.i]}</b>
@@ -112,7 +112,7 @@ export function byteprice(): Trial {
   return {
     rounds: [
       {
-        task: '用字模排出原稿「小红!」。最后是半角叹号。下面每格装一个字节，格子里的数字是它的值。这句按 UTF-8 存，要几格？',
+        task: '排出「小红!」，叹号用半角。按 UTF-8 存，每个字节占一格。要几格？',
         hint: '先排小、红，再挑半角。小和红各占三格，最后的半角叹号只占一格。',
         view: () => (
           <>

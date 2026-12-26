@@ -1,11 +1,16 @@
 // SPDX-License-Identifier: MPL-2.0
 import { CodeSheet } from '../CodeSheet'
-import { LabPage, LabReply, readFromTop } from './LabPage'
+import { LabPage, LabReply, readFromTop, hintKey, confirmKey } from './LabPage'
 import type { Coach } from '../Learning'
-import { createMemo, createSignal, For, Show } from 'solid-js'
-import { type Lab, Meter, Slider, py, seq, swapAt } from './firstKit'
+import { createSignal, For, Show } from 'solid-js'
+import { type Lab, Slider, py, seq, swapAt } from './firstKit'
 import './first.css'
 import './today.css'
+import { rag } from './admission'
+import { asset } from '../media'
+import { TeaTray } from './TeaTray'
+
+const art = (name: string) => ({ '--writing': 'url("' + asset('/art/' + name + '.webp') + '")' })
 
 export const todayTitles: Record<string, string> = {
   'today-sft': '监督微调 · 回信的第一笔',
@@ -14,7 +19,7 @@ export const todayTitles: Record<string, string> = {
   'today-verify': '推理验证 · 失踪的茶杯',
 }
 
-type Lesson = Lab & {
+export type Lesson = Lab & {
   opening: string
   intro: string
   ending: () => string
@@ -35,32 +40,36 @@ function sft(): Lesson {
   const [target, setTarget] = createSignal(1)
   const kept = seq(answer.length).map(i => i + question.length)
   const average = () => marked().reduce((loss, i) => loss - Math.log(probability[i]), 0) / marked().length
-  const context = () => '来信　' + question.slice(0, target()).join('') +
-    (target() >= question.length ? '　回信　' + answer.slice(0, target() - question.length).join('') : '')
+  const context = () => '来信「' + question.slice(0, target()).join('') + '」' +
+    (target() > question.length ? '　回信「' + answer.slice(0, target() - question.length).join('') + '」' : '')
   return {
-    opening: '我看见你写「茶凉了」，知道该去换壶水。可那个小家伙又回了句「茶凉了」。来，教它回信。',
-    intro: '给已经会续写的模型看一组问答示范，接着训练，叫监督微调（SFT）。这里让它读来信，只给回信打分。每一格都是一个要猜的目标。',
-    task: '点格子切换计分。只点亮回信和「停笔」，再把滑块移到回信的第一个字，看看它读到了什么。',
+    opening: '我倒了杯新茶，它却把「茶凉了」又念了一遍。来，教它回封信。',
+    intro: '给已经会续写的模型看一组问答示范，接着训练，叫监督微调（SFT）。这里让它读来信，只给回信打分。每格是一个要猜的目标。示例概率是假设的，分数低也可能只是漏掉了该学的字。',
+    task: '只给回信和「停笔」计分。把滑块移到回信的第一个字，看看它能读到什么。',
     hint: '关掉来信的四格。回信五格都亮着，再把「要猜的字」调到第 5 格「我」。',
     view: () => <>
-      {[question, answer].map((group, row) => <div class="today-mask">
-        <small>{row ? '回信' : '来信'}</small>
-        {group.map((ch, j) => {
-          const i = j + row * question.length
-          return <button type="button" aria-label={`第 ${i + 1} 格 ${ch}`} aria-pressed={pressed(marked().includes(i))}
-            data-chosen={pressed(target() === i)} onClick={() => setMarked(a => toggle(a, i))}>
-            {ch}<small>{marked().includes(i) ? '计分' : '略过'}</small>
-          </button>
-        })}
-      </div>)}
+      <div class="today-page" style={art('saucerpage')}>
+        {[question, answer].map((group, row) => <div class="today-mask">
+          <span>{row ? '回信' : '来信'}</span>
+          {group.map((ch, j) => {
+            const i = j + row * question.length
+            return <button type="button" aria-label={`第 ${i + 1} 格 ${ch}`} aria-pressed={pressed(marked().includes(i))}
+              aria-description={marked().includes(i) ? '计分' : '略过'}
+              data-chosen={pressed(target() === i)} onClick={() => setMarked(a => toggle(a, i))}>
+              {ch}<small>{marked().includes(i) ? '计分' : '略过'}</small>
+            </button>
+          })}
+        </div>)}
+        <div class="today-context" aria-live="polite">
+          <span>读到这里</span>　{target() ? context() : '还没有前文'}
+        </div>
+      </div>
       <Slider name="要猜的字" n={target() + 1} min={1} max={tokens.length} step={1}
         text={`${target() + 1} · ${tokens[target()]}`} set={v => setTarget(v - 1)} />
-      <div>可见前文　<strong>{context()}</strong></div>
-      <div class="fl-pair">
-        <small>计分 {marked().length} 格　·　示例平均损失</small>
-        <em>{marked().length ? average().toFixed(3) : '未计分'}</em>
+      <div class="today-amount">
+        <span>计分 {marked().length} / {tokens.length} 格</span>
+        <span>平均损失　<em>{marked().length ? average().toFixed(3) : '未计分'}</em></span>
       </div>
-      <small>分数用一组假设的猜中概率计算。保留哪些格子由训练目标决定，数字小也可能漏掉该学的字。</small>
     </>,
     demo: () => { setMarked(kept); setTarget(question.length) },
     check: () => marked().some(i => i < question.length) ? '信要读完。只把来信上的分数关掉，字还会留在前文里。'
@@ -96,26 +105,43 @@ function dpo(): Lesson {
   const loss = () => Math.log1p(Math.exp(-0.5 * Math.log(gain())))
   return {
     opening: '我可没在草稿箱里写两遍晚安。只是想知道……你更想收到哪一封？',
-    intro: '同一句「今晚的观测结束了」，有两封回信。直接偏好优化（DPO）用人更喜欢哪一封来训练。先留一份旧模型做参照，看新模型把两封信的概率比改了多少。',
-    task: '任意选一封喜欢的回信。调节新模型给 A 的概率，让「喜欢的 ÷ 另一封」至少变成原来的两倍。这里假设只会写这两封。',
+    intro: '直接偏好优化（DPO）用人更喜欢哪一封来训练。旧模型做参照，比较新旧模型的概率比。这里假定只写这两封，只模拟计分，不改变实际权重。',
+    task: '挑一封喜欢的回信。调节新模型给 A 的概率，让「喜欢的 ÷ 另一封」至少变成原来的两倍。',
     hint: '两封都可以选。喜欢 A，试试给 A 90%。喜欢 B，给 A 60% 就够了，哪怕此时 A 仍更常见。',
     view: () => <>
-      <div class="today-replies">
-        {replies.map((s, i) => <button type="button" aria-pressed={pressed(favorite() === i)}
-          onClick={() => setFavorite(i)}><em>{i ? 'B' : 'A'}</em>{s}</button>)}
-      </div>
-      <Meter label="旧模型 A" value={0.75} text="75%" />
-      <Slider name="新模型 A" min={5} max={95} step={5} n={a()} text={a() + '%'} set={setA} />
-      <Meter label="新模型 B" value={1 - a() / 100} gold />
-      <Show when={favorite() >= 0} fallback={<small>点一封信，看看自己选的那封和另一封的概率比。</small>}>
-        <div class="fl-pair">
-          <span>{favorite() === 0 ? 'A ÷ B' : 'B ÷ A'}　{odds(75).toFixed(2)} → {odds(a()).toFixed(2)}</span>
-          <strong>原来的 {gain().toFixed(2)} 倍</strong>
+      <div class="today-pair" style={art('writetop')}>
+        <p>来信　「今晚的观测结束了。」</p>
+        <div class="today-replies">
+          {replies.map((s, i) => <button type="button" aria-pressed={pressed(favorite() === i)}
+            onClick={() => setFavorite(i)}>
+            <span>{i ? 'B' : 'A'}<small>{favorite() === i ? '我想收到这封' : '回信'}</small></span>
+            <b>{s}</b>
+          </button>)}
         </div>
-        <small>这对回复的 DPO 损失　0.693 → {loss().toFixed(3)}　·　只演示计分，模型权重不会改变。</small>
-      </Show>
+      </div>
+      <div class="today-odds">
+        {[() => 75, a].map((v,i) => (
+          <div>
+            <span>{i ? '新模型' : '旧模型'}</span>
+            <b data-picked={pressed(favorite() === 0)}>A {v()}%</b>
+            <div class="today-shares" aria-hidden="true"><i style={{width:v()+'%'}}/></div>
+            <b data-picked={pressed(favorite() === 1)}>B {100-v()}%</b>
+          </div>
+        ))}
+      </div>
+      <Slider name="新模型 A" min={5} max={95} step={5} n={a()} text={a() + '%'} set={setA} />
+      <div class="today-amount" role="status">
+        <Show when={favorite() >= 0} fallback={<span>先选一封，看看概率比变了多少。</span>}>
+          <span>喜欢 {favorite() === 0 ? 'A　A ÷ B' : 'B　B ÷ A'}　{odds(75).toFixed(2)} → {odds(a()).toFixed(2)}</span>
+          <strong>原来的 {gain().toFixed(2)} 倍</strong>
+          <small>偏好损失　0.693 → {loss().toFixed(3)}</small>
+        </Show>
+      </div>
     </>,
-    demo: () => { setFavorite(1); setA(60) },
+    demo: () => {
+      if (favorite() < 0) setFavorite(1)
+      setA(favorite() === 0 ? 90 : 60)
+    },
     check: () => favorite() < 0 ? '先挑一封。这里听你的，两封都能过关。'
       : gain() < 2 ? `你选了 ${favorite() ? 'B' : 'A'}。把 A 的滑块往${favorite() ? '左' : '右'}推一点，再看概率比。` : '',
     result: () => `你选择了 ${favorite() ? 'B' : 'A'}　·　概率比变为 ${gain().toFixed(2)} 倍`,
@@ -138,89 +164,6 @@ print("偏好损失", round(loss, 3))`,
   }
 }
 
-const records = [
-  ['A', '上周六观星，19:00 停止入馆。'],
-  ['B', '本周六观星，20:00 开始。'],
-  ['C', '茶室本周六 19:00 打烊。'],
-  ['D', '观星当晚，开始前 15 分钟停止入馆。'],
-  ['E', '本周五观星，18:00 开始。'],
-]
-const clock = (minute: number) => Math.floor(minute / 60) + ':' + String(minute % 60).padStart(2, '0')
-
-function rag(): Lesson {
-  const words = ['入馆', '本周六', '观星', '茶室']
-  const [keys, setKeys] = createSignal(['入馆'])
-  const [selected, setSelected] = createSignal<string[]>([])
-  const [minute, setMinute] = createSignal(19 * 60)
-  const results = createMemo(() => records
-    .map(([id, text]) => ({ id, text, score: keys().filter(k => text.includes(k)).length }))
-    .filter(r => r.score > 0).sort((a, b) => b.score - a.score).slice(0, 3))
-  function query(k: string) {
-    setKeys(a => toggle(a, k))
-    setSelected([])
-  }
-  return {
-    opening: '这张写着七点。另一张写着八点。你若只看见其中一张，我就在山门口白等你一小时了。',
-    intro: '检索增强生成（RAG）先到资料库找线索，再把有用的内容放进模型能读到的前文。今天你来替模型回答「本周六的观星活动，几点停止入馆？」',
-    task: '点关键词查档案，点两张资料放进前文，再调出截止时间。每次换词都会重新选资料。每命中一词得一分，只列得分最高的三张。',
-    hint: '一起查「入馆」「本周六」「观星」。一张要找到本周六的开场时间，另一张要找到提前多久停收。20:00 往前数 15 分钟。',
-    view: () => <>
-      <div class="fl-row">{words.map(word => <button type="button" aria-pressed={pressed(keys().includes(word))}
-        onClick={() => query(word)}>{word}</button>)}</div>
-      <div class="today-records">
-        <For each={results()} fallback={<small>没找到资料。至少选一个关键词。</small>}>
-          {r => <button type="button" aria-pressed={pressed(selected().includes(r.id))}
-            disabled={selected().length === 2 && !selected().includes(r.id)}
-            onClick={() => setSelected(a => toggle(a, r.id))}>
-            <em>{r.id}</em><span>{r.text}</span><small>{r.score} 分</small>
-          </button>}
-        </For>
-      </div>
-      <div class="fl-pair"><span>前文　<strong>{selected().join(' ＋ ') || '待选择'}</strong></span>
-        <small>{selected().length} / 2 张　·　再点可撤下</small></div>
-      <Slider name="停止入馆" min={18 * 60 + 45} max={20 * 60 + 15} n={minute()} step={15} set={setMinute} text={clock(minute())} />
-    </>,
-    demo: () => { setKeys(words.slice(0, 3)); setSelected(['B', 'D']); setMinute(1185) },
-    check() {
-      const wrong = selected().find(s => s !== 'B' && s !== 'D')
-      if (wrong === 'A') return 'A 的确提到了观星和入馆。可那是上周六。再点一下就能撤掉。'
-      if (wrong) return `前文只装得下两张。先撤下 ${wrong}，再看哪张说的是本周六的观星活动。`
-      const visible = (id:string) => results().some(r=> r.id === id)
-      if (!visible('B') || !visible('D')) {
-        if (keys().includes('茶室')) return '先撤掉「茶室」。今晚查的是观星。再一起查「入馆」「本周六」「观星」。'
-        if (!keys().includes('观星')) return '加上「观星」再查。换了查法，前文里的两张资料也要重新选。'
-        return '一起查「入馆」「本周六」「观星」，再挑同一场活动的通知和入馆规则。'
-      }
-      if (!selected().includes('B')) return '有张本周六的观星通知。把它放进前文。'
-      if (!selected().includes('D')) return '开场时间找到了。再放进一张写着提前多久停收的入馆规则。'
-      return minute() !== 1185 ? '开始以前就要停收。把大钟从 20:00 往回拨一刻钟。' : ''
-    },
-    result: () => '根据 B、D，本周六 19:45 停止入馆。',
-    note: '检索得分高的旧公告也可能过期。只有两张纸的篇幅，就把开场时间和入馆规则一起交给回答者。这里用关键词检索，你来读证据并作答，整个过程都无需改动模型参数。',
-    ending: () => '票收好。我会在门外多站一会儿。万一你路上碰见想拍的晚霞呢。',
-    papers: [['RAG', '2005.11401'], ['REPLUG', '2301.12652']],
-    code: () => `import re
-
-records = {
-${records.map(([id, s]) => `    "${id}": "${s}",`).join('\n')}
-}
-words = ${py(keys())}
-def score(key):
-    return sum(word in records[key] for word in words)
-
-hits = [k for k in records if score(k)]
-top = sorted(hits, key=score, reverse=True)[:3]
-print("检索结果", top)
-picked = ${py(selected())}
-context = {k: records[k] for k in picked if k in top}
-# 按游戏中选好的两份证据做一次简单的时间换算
-hour, minute = re.search(r"(\\d+):(\\d+)", context["B"]).groups()
-early = int(re.search(r"(\\d+) 分钟", context["D"]).group(1))
-end = int(hour) * 60 + int(minute) - early
-print(f"根据 B、D，{end // 60}:{end % 60:02d} 停止入馆")`,
-  }
-}
-
 function verify(): Lesson {
   const sets = [[18, 13, 18, 11, 18], [18, 11, 18, 23, 18]]
   const [book, setBook] = createSignal(0)
@@ -232,39 +175,62 @@ function verify(): Lesson {
   const votes = (value: number) => samples().filter(x => x === value).length
   const hold = (value: number) => setChosen(a => swapAt(a, book(), value))
   const label = (x: number) => x === -1 ? '待判' : x === 0 ? '退回' : x + ' 只'
+  const [looking, look] = createSignal([0, 0])
+  const proposal = () => samples()[looking()[book()]] ?? samples()[0]
+  const compare = (i: number) => look(values => swapAt(values, book(), i))
+  function read(next: number) {
+    setCount(values => swapAt(values, book(), next))
+    compare(next - 1)
+  }
+  function decide(x: number) {
+    if (x !== 0) compare(samples().indexOf(x))
+    hold(x)
+  }
   return {
-    opening: '三层茶盘，每层六只杯。端去给客人五只。小家伙算了五遍，三遍都说还剩十八只。……要不你去数数？',
-    intro: '让模型答同一道题多次，叫多次采样。可以选票数最多的答案，也可以用独立规则检查。这里固定两组模拟样本，方便你对照。',
-    task: '把送出去的杯数加回每个答案，看看能否凑齐 18 只。看完甲乙两组，每组选一个通过验算的答案。都不通过就全部退回。',
+    opening: '三层茶盘，每层六只杯。送出去五只，它算了五遍，三遍说还剩十八只。……你帮我数数？',
+    intro: '让模型答同一道题多次，叫多次采样。可以选票数最多的答案，也可以用独立规则检查。这里固定两组模拟样本，方便你对照。蓝杯是答案里剩下的，金杯是你加回来的。',
+    task: '加回送走的 5 只杯。甲乙两组各选能凑齐 18 只的答案，没有就退回。',
     hint: '把送出去的数调到 5。甲组只有 13 加 5 能回到 18。乙组没有 13，别勉强交卷。',
-    view: () => <>
-      <Slider name="加回杯数" min={0} max={8} step={1} n={served()} set={v => { setServed(v); setChosen([-1, -1]) }} />
-      <div class="fl-row">
-        {['甲', '乙'].map((s, i) =>
-          <button type="button" aria-pressed={pressed(book() === i)} onClick={() => setBook(i)}>
-            {s}组 · {label(chosen()[i])}
-          </button>)}
-      </div>
-      <div class="fl-strip">
-        {seq(5).map(i => <span>{samples()[i] ?? '·'}</span>)}
-      </div>
-      <Show when={n() < 5} fallback={<small>多数票选 18 只。再从下方挑一份能通过验算的结果。</small>}>
-        <div class="fl-row">
-          <button type="button" onClick={() => setCount(a => swapAt(a, book(), n() + 1))}>再看一份</button>
-          <button type="button" onClick={() => setCount(a => swapAt(a, book(), 5))}>看完本组</button>
+    view: () => (
+      <div class="tea-audit">
+        <TeaTray left={proposal()} returned={served()} />
+        <div class="tea-judge">
+          <Slider name="加回杯数" min={0} max={8} step={1} n={served()} set={v => { setServed(v); setChosen([-1, -1]) }} />
+          <div class="tea-books">
+            {['甲', '乙'].map((s, i) =>
+              <button type="button" aria-pressed={pressed(book() === i)} onClick={() => setBook(i)}>
+                {s}组 · {label(chosen()[i])}
+              </button>)}
+          </div>
+          <div class="tea-samples" role="group" aria-label="五份答卷，点一份看茶盘">
+            {seq(5).map(i => (
+              <button type="button" disabled={i >= n()} data-inspect=""
+                aria-pressed={pressed(looking()[book()] === i)}
+                aria-label={'第 ' + (i + 1) + ' 份，' + (samples()[i] ?? '未拆')}
+                onClick={() => compare(i)}>{samples()[i] ?? '·'}</button>
+            ))}
+          </div>
+          <Show when={n() < 5} fallback={<small>多数票选了 18 只。能对上吗？</small>}>
+            <div class="tea-books">
+              <button type="button" onClick={() => read(n() + 1)}>再看一份</button>
+              <button type="button" onClick={() => read(5)}>看完本组</button>
+            </div>
+          </Show>
         </div>
-      </Show>
-      <div class="today-votes">
-        <For each={[...new Set(samples())]}>
-          {x => <button type="button" disabled={n() !== 5} aria-pressed={pressed(chosen()[book()] === x)} onClick={() => hold(x)}>
-            <span>{x} 只　·　{votes(x)} 票</span>
-            <small>{x} ＋ {served()} {x + served() === 18 ? '＝' : '≠'} 18</small>
-          </button>}
-        </For>
-        <button type="button" disabled={n() !== 5} aria-pressed={pressed(chosen()[book()] === 0)} onClick={() => hold(0)}>全部退回</button>
+        <Show when={n() === 5}>
+          <div class="today-votes">
+            <For each={[...new Set(samples())]}>
+              {x => <button type="button" aria-pressed={pressed(chosen()[book()] === x)} onClick={() => decide(x)}>
+                <span>{x} 只<i>　·　</i><span>{votes(x)} 票</span></span>
+                <small>{x} ＋ {served()} {x + served() === 18 ? '＝' : '≠'} 18</small>
+              </button>}
+            </For>
+            <button type="button" aria-pressed={pressed(chosen()[book()] === 0)} onClick={() => decide(0)}>全部退回</button>
+          </div>
+        </Show>
       </div>
-    </>,
-    demo: () => { setServed(5); setCount([5, 5]); setChosen([13, 0]); setBook(1) },
+    ),
+    demo: () => { setServed(5); setCount([5, 5]); look([1, 0]); setChosen([13, 0]); setBook(1) },
     check: () => {
       if (served() !== 5) return '客人端走的是五只。先把这五只加回来，再判两组。'
       for (const i of [0, 1]) {
@@ -317,11 +283,16 @@ function TodayScene(props: Props) {
               <p class="today-line">
                 <em>GPT酱</em>　{task.opening}
               </p>
-              <p class="today-intro">{task.intro}</p>
               <p class="fl-task">{task.task}</p>
-              <div class="fl-board" onInput={() => setFeedback('')} onClick={() => setFeedback('')}>
+              <div class="fl-board" onInput={() => setFeedback('')} onClick={e => {
+                if ((e.target as Element).closest('button:not([data-inspect])')) setFeedback('')
+              }}>
                 {task.view()}
               </div>
+              <details class="today-method">
+                <summary>为什么这样做</summary>
+                <p class="today-intro">{task.intro}</p>
+              </details>
             </LabPage>
             <LabReply class="fl-feedback" message={feedback() || (showHint() ? 'hint' : '')}>
               <Show when={showHint() || feedback()}>
@@ -341,6 +312,7 @@ function TodayScene(props: Props) {
                 type="button"
                 class="fl-quiet"
                 aria-expanded={pressed(showHint())}
+                {...hintKey}
                 onClick={() => {
                   if (!showHint()) props.coach?.help('hint')
                   setHint((v) => !v)
@@ -360,7 +332,7 @@ function TodayScene(props: Props) {
               >
                 请她示范
               </button>
-              <button type="button" class="fl-confirm" onClick={check}>
+              <button type="button" class="fl-confirm" {...confirmKey} onClick={check}>
                 检查结果
               </button>
             </div>
@@ -372,6 +344,7 @@ function TodayScene(props: Props) {
             <small>实验完成</small>
             <strong>{task.result()}</strong>
           </div>
+          {task.imprint?.(false)}
           <p class="fl-task">{task.note}</p>
           <p class="today-line">
             <em>GPT酱</em>　{task.ending()}
@@ -397,6 +370,7 @@ function TodayScene(props: Props) {
           <button
             type="button"
             class="fl-confirm"
+            {...confirmKey}
             onClick={() => props.complete(`# ${todayTitles[props.id]}\n# ${task.note}\n${task.code()}`)}
           >
             收进手账

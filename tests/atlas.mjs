@@ -108,13 +108,10 @@ try {
   await p.locator('[data-group="0"]').click()
   const openBranch = () => p.locator('[data-concept=branch] .atlas-actions button').first().click()
   const manual = async () => {
-    for (const n of [0, 1, 2, 3])
-      await p
-        .locator('.fl-weather section')
-        .nth(n)
-        .locator('button')
-        .nth(n % 2)
-        .click()
+    for (const n of [0, 1, 2, 3]) {
+      await p.locator('.weather-ticket').nth(n).click()
+      await p.locator('.weather-seal').nth(n % 2).click()
+    }
     await click('检查结果')
   }
   for (const [index, tag] of ['demo', 'hint', 'solo', 'demo'].entries()) {

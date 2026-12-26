@@ -3,6 +3,11 @@ import { createEffect, createSignal } from 'solid-js'
 import type { JSX } from '@solidjs/web'
 import './labPage.css'
 
+// Only mark actions that review the player's own work. In a bonus story the
+// highlighted button may run a demonstration, which must remain opt-in.
+export const hintKey = { 'aria-keyshortcuts': 'H', title: '提示 (H)' }
+export const confirmKey = { 'aria-keyshortcuts': 'Control+Enter Meta+Enter', title: '确认这一步 (Ctrl / ⌘ + Enter)' }
+
 // A worksheet, feedback and a row of actions share the height of the dialog.
 // Only the first two are scrollports. No floating button can cover an answer.
 export function LabPage(props: { children: JSX.Element }) {

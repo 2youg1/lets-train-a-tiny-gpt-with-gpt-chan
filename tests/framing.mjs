@@ -913,18 +913,15 @@ try {
     await p.locator('#stage[data-picture=true]').waitFor()
     await p.locator('.dialogue').waitFor({state:'detached'})
     await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
-    const clean = p.locator('.shot-layer:last-child .photo')
-    await clean.waitFor()
-    assert(
-      await clean.evaluate((image) => {
-        const css = getComputedStyle(image)
-        return (
-          css.objectFit === 'contain' &&
-          css.objectPosition === '50% 50%' &&
-          !document.querySelector('.dialogue')
-        )
-      }),
-    )
+    // The last horizontal node can be replaced during decode. Inspect the
+    // current, decoded portrait and its layout together on the same frame.
+    await p.waitForFunction(({ key, portrait }) => {
+      const image = document.querySelector('.shot-layer:last-child .photo')
+      if (!image?.isConnected || !image.complete || !image.naturalWidth || image.dataset.art !== key) return false
+      if (portrait && image.getAttribute('src') !== '/portrait/' + key + '.webp') return false
+      const css = getComputedStyle(image)
+      return css.objectFit === 'contain' && css.objectPosition === '50% 50%' && !document.querySelector('.dialogue')
+    }, { key, portrait })
     await p.keyboard.press('h')
     await p.locator('.dialogue').waitFor()
     await p.close()

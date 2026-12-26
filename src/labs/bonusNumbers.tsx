@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
-import { createSignal, For, Show } from 'solid-js'
+import { asset } from '../media'
+import { createEffect, createSignal, For, Show } from 'solid-js'
 import type { Feedback, SideStory } from './bonus'
 
 const scores = [
@@ -12,6 +13,26 @@ export function heap(say: Feedback): SideStory {
   const [pool, setPool] = createSignal(scores.slice(0, 3))
   const [cursor, setCursor] = createSignal(3)
   const [repair, setRepair] = createSignal(false)
+  const tags: HTMLElement[] = []
+  let previous = scores.slice(0, 3)
+  // Only the slips move. Never displace the three pointer targets.
+  createEffect(pool, (placed) => {
+    const old = previous
+    previous = placed
+    if (!tags[0]?.isConnected || tags[0].closest('.static') || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const boxes = tags.map(el => el.parentElement!.getBoundingClientRect())
+    for (const [i, tag] of tags.entries()) {
+      const from = old.indexOf(placed[i])
+      if (from === i) continue
+      const dx = from < 0 ? 0 : boxes[from].left - boxes[i].left
+      const dy = from < 0 ? -14 : boxes[from].top - boxes[i].top
+      for (const a of tag.getAnimations()) a.cancel()
+      tag.animate([
+        { transform: 'translate(' + dx + 'px,' + dy + 'px)', opacity: .52 },
+        { transform: 'translate(0,0)', opacity: 1 },
+      ], { duration: 280, easing: 'cubic-bezier(.18,.75,.26,1)' })
+    }
+  })
   const smallestChild = () => pool()[1].score < pool()[2].score ? 1 : 2
   const keep = () => scores[cursor()]?.score > pool()[0].score
   function next() {
@@ -49,16 +70,18 @@ export function heap(say: Feedback): SideStory {
     }
   }
   return {
-    opening: '如果是「雨」的下一个字，你想留住哪一个？……只能留下分数最高的三个。没收你的橡皮。',
-    purpose: '用最小堆维护 Top-3。上方的根要小于等于两个孩子。新分数更高时点根替换，否则跳过。若根太大，再点较小的孩子与它交换。',
+    opening: '「雨」后头只能留三个字。我喜欢的？也按分数来。',
+    purpose: '根守住前三名的最低分。新分更高就点根，否则跳过。根太大？点较小的孩子交换。',
     board: () => <>
       <div class="bonus-stream" aria-label="所有候选字与分数">
-        {scores.map((s, i) => <span data-current={String(i === cursor())} data-past={String(i < cursor())}>
+        {scores.map((s, i) => <span data-current={String(i === cursor())} data-past={String(i < cursor())}
+          data-kept={String(pool().includes(s))}>
           {s.word} {s.score}
         </span>)}
       </div>
       <div class="bonus-pair">
-        <div class="bonus-heap" role="group" aria-label="三个候选字的最小堆">
+        <div class="bonus-heap" role="group" aria-label="三个候选字的最小堆"
+          data-repair={String(repair())} style={{ '--night': 'url("' + asset('/art/rain.webp') + '")' }}>
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <line x1="50" y1="22" x2="24" y2="74"/>
             <line x1="50" y1="22" x2="76" y2="74"/>
@@ -66,17 +89,19 @@ export function heap(say: Feedback): SideStory {
           {places.map((p, i) => <button type="button" data-spot={i} onClick={() => choose(i)}
             style={{ left: p.x + '%', top: p.y + '%' }}>
             <small>{i === 0 ? '根' : i === 1 ? '左' : '右'}</small>
-            {pool()[i].word} <strong>{pool()[i].score}</strong>
+            <span ref={el => { tags[i] = el }}>{pool()[i].word} <strong>{pool()[i].score}</strong></span>
           </button>)}
         </div>
-        <div class="bonus-side">
-          <Show when={cursor() < scores.length} fallback={<em>八张卡片都看过了。</em>}>
-            <Show when={!repair()} fallback={<em>重新整理　·　点较小的孩子</em>}>
-              <p>新候选　<em>雨{scores[cursor()]?.word}　{scores[cursor()]?.score} 分</em></p>
-              <p>当前最低分　<strong>{pool()[0].score}</strong></p>
-              <div><button type="button" onClick={skip}>跳过这个字</button></div>
+        <div class="bonus-side" data-repair={String(repair())}>
+          <div role="status">
+            <Show when={cursor() < scores.length} fallback={<em>八张卡片都看过了。</em>}>
+              <Show when={!repair()} fallback={<em>点较小的孩子，换回根上。</em>}>
+                <p>新候选　<em>雨{scores[cursor()]?.word}　{scores[cursor()]?.score} 分</em></p>
+                <p>当前最低分　<strong>{pool()[0].score}</strong></p>
+              </Show>
             </Show>
-          </Show>
+          </div>
+          <button type="button" disabled={repair() || cursor() === scores.length} onClick={skip}>跳过这个字</button>
         </div>
       </div>
     </>,
@@ -86,7 +111,7 @@ export function heap(say: Feedback): SideStory {
     solved: () => cursor() === scores.length,
     answer: '留下「声」9 分、「滴」8 分和「夜」7 分。根上的 7 是入围门槛。',
     lesson: '堆只约束父子之间的顺序，左右两边不必排好。处理很长的候选流时，可以只保存 k 项。每次更换堆顶最多沿树高调整，代价随 log k 增长。选出 Top-k 以后，还可以在入围词之间重新归一化概率并采样。这里手演一种方法，实际加速库也可用别的算法。',
-    ending: '雨夜、雨滴、雨声。倒过来念一遍，正好够我写一首小诗。',
+    ending: '雨夜、雨滴、雨声。……「伞」没选上？那你等我一下。我去拿。',
     code: `from heapq import heappush, heapreplace
 
 cards = zip("衣夜点中线声滴伞", [2, 7, 5, 4, 1, 9, 8, 3])
@@ -138,20 +163,22 @@ export function dag(say: Feedback): SideStory {
     setSolved(true)
   }
   return {
-    opening: '我在两条路上各寄了一封信给你。沿线走回来，别只收到一封就急着回答。',
-    purpose: '箭头从参数 w 指向损失 L。反向传播要从 L 倒着点回 w。每个点都要等所有用到它的节点亮起，才能把梯度继续传回去。',
+    opening: '两条路各寄了一封信。都收齐了再回我。',
+    purpose: '从损失 L 逆着箭头点回 w。用到它的节点都亮起，才能把梯度传回去。',
     board: () => <>
-      <div class="bonus-dag" role="group" aria-label="从 w 到损失 L 的计算图">
+      <div class="bonus-dag" role="group" aria-label="从 w 到损失 L 的计算图"
+        style={{ '--ink': 'url("' + asset('/art/twentydraws.webp') + '")' }}>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           {paths.map(({from, to}) => <line x1={from.x} y1={from.y} x2={to.x} y2={to.y}
             class={seen(to.name) ? 'bonus-lit' : ''}/>)}
         </svg>
-        {paths.map(({from, to}) => <span class="bonus-arrow" aria-hidden="true"
+        {paths.map(({from, to}) => <span class="bonus-arrow" aria-hidden="true" data-return={String(seen(to.name))}
           style={{left: (from.x + to.x) / 2 + '%', top: (from.y + to.y) / 2 + '%',
-            rotate: 'atan2(' + (to.y - from.y) * 1.94 + 'px, 25cqw)'}} />)}
-        {graph.map(node => <button type="button" aria-label={node.name} data-lit={String(seen(node.name))}
+            rotate: 'atan2(calc(' + (to.y - from.y) / 100 + ' * var(--dag-height)), 25cqw)'}} />)}
+        {graph.map(node => <button type="button" aria-label={node.name} aria-description={node.expr} data-lit={String(seen(node.name))}
+          data-node={node.name}
           style={{left: node.x + '%', top: node.y + '%'}} onClick={() => choose(node.name)}>
-          <strong>{node.name}</strong><small>{node.expr}</small>
+          <strong>{node.name}</strong><small>{node.expr.replaceAll(' ', '')}</small>
         </button>)}
       </div>
       <div class="bonus-stream" aria-label="逆向顺序">
@@ -166,6 +193,10 @@ export function dag(say: Feedback): SideStory {
       <Show when={seen('w')}>
         <div class="fl-row">
           <label>总梯度　<input type="number" inputmode="numeric" aria-label="总梯度" value={input()}
+            onKeyDown={e => { if (e.key === 'Enter' && !e.isComposing && !e.ctrlKey && !e.metaKey) {
+              e.preventDefault()
+              if (!e.repeat) check(e.currentTarget.value)
+            } }}
             onInput={e => setInput(e.currentTarget.value)} /></label>
           <button type="button" onClick={() => check(input())}>交给白龙</button>
         </div>
@@ -182,7 +213,7 @@ export function dag(say: Feedback): SideStory {
     },
     solved, answer: 'w 的总梯度是 8 + 12 = 20。两条路都算进来了。',
     lesson: '一次前向运算可以画成有向无环图。反向自动微分按依赖关系倒过来处理。这里的梯度描述 w 轻微变化时损失的变化率。沿一条路径，把各段变化率连乘。多条路径汇到同一参数时，贡献要相加。下面还用两侧很近的点验证了斜率。',
-    ending: '两封都拆开了？……内容一样也得读两次。我可是认真写了两次的。',
+    ending: '两封都拆开了？一封叫你明天来，一封叫你带伞。……你倒说说，哪封能省？',
     code: `def loss(w):
     a = 2 * w
     b = 3 * w

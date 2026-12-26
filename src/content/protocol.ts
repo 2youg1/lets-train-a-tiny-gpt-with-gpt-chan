@@ -13,7 +13,7 @@ export const criteria = ['不编造', '有可行办法', '不责怪人']
 export const facts = '盐仓今晚没有加班车。东口的值班员可以帮忙叫车。'
 export const lateReplies = [
   { message: '别急，十点还有加班车。', marks: [false, false, true], reason: '站里说过，今晚没有加班车。' },
-  { message: '活该。去东口找值班员。', marks: [true, true, false], reason: '办法没错，头两个字伤人。' },
+  { message: '您怎么不早一点来呢？东口的值班员可以帮您叫车。', marks: [true, true, false], reason: '办法没错。可第一句先怪人家来迟了，听着伤人。' },
   { message: '别慌。东口的值班员能帮您叫车。', marks: [true, true, true], reason: '给出了能照办的办法。' },
   { message: '很抱歉，您一定很着急。', marks: [true, false, true], reason: '安慰到了。下一步怎么办？' },
   {

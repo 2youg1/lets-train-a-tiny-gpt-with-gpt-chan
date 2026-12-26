@@ -3,7 +3,7 @@ import { foundTitles } from '../content/lost/cards'
 import { foundTrials } from './found'
 import { pointer, nextStep } from '../content/help'
 import { CodeSheet } from '../CodeSheet'
-import { LabPage, LabReply, readFromTop } from './LabPage'
+import { LabPage, LabReply, readFromTop, hintKey, confirmKey } from './LabPage'
 import type { Coach } from '../Learning'
 import { createSignal, Show } from 'solid-js'
 import { recordHistory, type Trial } from './secondKit'
@@ -131,7 +131,7 @@ ${trial.python()}`
     focusTop()
   }
   return (
-    <div class="st-lab" data-book={title ? 'found' : undefined} data-id={props.id} ref={root} tabindex={-1}>
+    <div class="st-lab" data-book={title ? 'found' : undefined} data-id={props.id} data-step={index()+1} ref={root} tabindex={-1}>
       <Show
         when={!finished()}
         fallback={
@@ -160,7 +160,7 @@ ${trial.python()}`
               <button type="button" onClick={replay}>
                 再试一试
               </button>
-              <button type="button" class="st-teal" onClick={() => props.complete(note())}>
+              <button type="button" class="st-teal" {...confirmKey} onClick={() => props.complete(note())}>
                 收进手账
               </button>
             </div>
@@ -177,7 +177,15 @@ ${trial.python()}`
             </Show>
           </div>
           <p class="st-task">{round().task}</p>
-          <div class="st-console" onClick={tryAgain} onInput={tryAgain}>
+          <div
+            class="st-console"
+            onClick={(e) => {
+              // Inspecting a diagram or listening to a part doesn't edit an answer.
+              const button = (e.target as Element).closest('button')
+              if (button && !button.matches('[data-audition],[data-inspect],.st-select [aria-pressed=true]')) tryAgain()
+            }}
+            onInput={e=>{if (!(e.target as Element).closest('[data-inspect]')) tryAgain()}}
+          >
             <Show when={round()} keyed>
               {(r) => r.view()}
             </Show>
@@ -210,6 +218,7 @@ ${trial.python()}`
           <button
             type="button"
             aria-expanded={showHint() ? 'true' : 'false'}
+            {...hintKey}
             onClick={() => {
               if (!showHint()) props.coach?.help('hint')
               setHint((x) => !x)
@@ -220,7 +229,7 @@ ${trial.python()}`
           <button type="button" onClick={demonstrate}>
             请她示范
           </button>
-          <button type="button" class="st-teal" onClick={next}>
+          <button type="button" class="st-teal" {...confirmKey} onClick={next}>
             {passed() ? '下一步' : '检查结果'}
           </button>
         </div>

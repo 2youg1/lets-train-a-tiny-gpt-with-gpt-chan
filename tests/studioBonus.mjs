@@ -47,7 +47,11 @@ try {
       await page.locator('.bonus-letters button').first().click()
       assert.match(await page.locator('.fl-feedback').innerText(), /最右/)
       for (let i = 0; i < 4; i++) await page.locator('.bonus-letters button').last().click()
-      await play('再', '来', '吧', '。', '3', '2')
+      await play('再', '来', '吧', '。', '保留 3 个字')
+      assert.match(await page.locator('.fl-feedback').innerText(), /夹到「别」/)
+      await page.keyboard.press('ArrowLeft')
+      await page.keyboard.press('Enter')
+      assert.match(await page.locator('.fl-feedback').innerText(), /用了 8 步/)
     },
     trie: async () => {
       await play('雨', '雨夜', '雨夜茶', '收下这个词', '退一格', '收下这个词', '茶', '茶馆', '收下这个词')

@@ -1,14 +1,28 @@
 // SPDX-License-Identifier: MPL-2.0
+import pkg from '../package.json' with { type: 'json' }
 import { readdir, readFile, mkdir } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { writePage } from './pageWriter'
+import { films } from '../src/cinema'
 const dist = resolve(import.meta.dir, '../dist')
-const output = resolve(import.meta.dir, '../release/v0.2.1')
+const output = resolve(import.meta.dir, `../release/v${pkg.version}`)
 await mkdir(output, { recursive: true })
 const files = (await readdir(dist, { recursive: true, withFileTypes: true }))
   .filter((f) => f.isFile())
   .map((f) => join(f.parentPath, f.name).substring(dist.length).replaceAll('\\', '/'))
   .sort()
+// Missing assets silently degrade to paintings in the browser. Catch a
+// partial checkout (or an unresolved Git LFS pointer) before packaging it.
+for (const film of ['letter', ...films.map(f => f.id)]) {
+  for (const ext of ['mp4', 'webp']) {
+    const name = '/cg/' + film + '.' + ext
+    const file = Bun.file(join(dist, name))
+    if (!files.includes(name) || file.size < 1024) throw Error('Missing film asset: ' + name)
+    const header = new TextDecoder('latin1').decode(await file.slice(0, 12).arrayBuffer())
+    if (ext === 'mp4' ? header.slice(4, 8) !== 'ftyp' : header.slice(8) !== 'WEBP')
+      throw Error('Invalid film asset: ' + name)
+  }
+}
 const read = (path: string) => readFile(join(dist, path), 'utf8')
 const single = (end: string) => {
   const picks = files.filter((x) => x.startsWith('/assets/') && x.endsWith(end))
@@ -43,7 +57,7 @@ for (const { name, folder } of editions) {
     )
     for (const path of files) {
       if (path.startsWith('/assets/') || path === '/index.html') continue
-      if (folder && /^\/(art|thumb|portrait|memory|audio)\//.test(path)) {
+      if (folder && /^\/(art|thumb|portrait|memory|audio|cg)\//.test(path)) {
         separate.push(path.slice(1))
         continue
       }

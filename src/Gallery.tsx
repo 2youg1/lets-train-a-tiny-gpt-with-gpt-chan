@@ -10,11 +10,11 @@ import {
   type Journal,
   type Mark,
   say,
-  speaker,
 } from './book'
 import { portraitScreen, verticals } from './content/frames'
 import { edition } from './content/memoryArt'
 import { Lens } from './Lens'
+import { visibleSender } from './content/messages'
 import { catalogue, leaves, prints as slots } from './content/catalogue'
 import { contactSheet, printMark } from './galleryPrint'
 import { Icon } from './icons'
@@ -432,7 +432,7 @@ export function Gallery(p: Props) {
                 <div>
                   <div class="quote-place">
                     <small>
-                      {label(m())} · 第 {route.ordinal(m()) + 1} 句　{speaker(m())}
+                      {label(m())} · 第 {route.ordinal(m()) + 1} 句　{visibleSender(m())}
                     </small>
                     <Show
                       when={scenes().length > 4}

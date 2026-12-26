@@ -59,6 +59,7 @@ export function Studio(props: { codes: Record<string, string>; trainingNote?: st
       ['第一封回信', props.journal.firstModel],
       ['最近一次', trained()],
       ['自动档', props.journal.auto?.model],
+      ['快速档', props.journal.quick?.model],
       ...props.journal.saves.map((s, i): [string, string | undefined] => [
         '存档 ' + String(i + 1).padStart(2, '0'),
         s?.model,

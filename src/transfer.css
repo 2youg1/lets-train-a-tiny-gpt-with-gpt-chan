@@ -29,6 +29,7 @@
   border: 1px solid var(--rule);
   font-size: 14px;
   padding: 0.62em 1em;
+  transition: color 0.14s, background-color 0.14s, border-color 0.14s;
 }
 .exchange .transfer-btn:disabled {
   opacity: 0.5;
@@ -44,13 +45,17 @@
   color: var(--mist);
   font-size: 14px;
 }
-.exchange .transfer-btn:enabled:hover,
-.exchange-mode [aria-pressed='true'],
-.exchange-controls button:not(.action):hover,
-.exchange-mode button:hover,
-.transfer-quiet:hover {
+.exchange .transfer-btn:enabled:is(:hover, :focus-visible),
+.exchange-controls button:enabled:not(.action):is(:hover, :focus-visible),
+.exchange-mode button:is(:hover, :focus-visible),
+.transfer-quiet:is(:hover, :focus-visible) {
   color: var(--gold);
   border-color: var(--gold);
+}
+.exchange-mode [aria-pressed='true'] {
+  color: var(--gold);
+  border-color: #efd19baf;
+  background-color: #ffe5a21a;
 }
 .exchange .exchange-note,
 .settings .exchange .exchange-note {
@@ -115,6 +120,13 @@
   gap: 18px;
   align-items: center;
   min-width: 0;
+  overflow-wrap: anywhere;
+}
+.intermission .postcard {
+  width: 100%;
+  background: #8abdec0e;
+  border-radius: 8px;
+  padding: 14px;
 }
 .postcard img {
   align-self: stretch;
@@ -127,7 +139,7 @@
 .postcard b {
   font: 600 17px/1.5 var(--serif);
 }
-.exchange .postcard p {
+.postcard p {
   margin: 0.45em 0;
   color: #ceddf5;
   font-family: var(--serif);

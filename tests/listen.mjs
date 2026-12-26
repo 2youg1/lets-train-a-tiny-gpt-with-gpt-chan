@@ -29,7 +29,8 @@ async function story(r, i, muted = false) {
         'test-seed',
         JSON.stringify({
           auto: { mark: m, history: [m], time: 1000 },
-          prefs: { fx: false, speed: 100, muted },
+          // Isolate the story samples from the two short sounds on button down/up.
+          prefs: { fx: false, speed: 100, muted, uiVolume: 0 },
         }),
       ),
     { m, muted },

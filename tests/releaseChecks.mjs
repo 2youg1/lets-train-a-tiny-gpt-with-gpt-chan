@@ -1,0 +1,88 @@
+// SPDX-License-Identifier: MPL-2.0
+// Short reproductions for story panels and in-progress lab feedback.
+import assert from 'node:assert/strict'
+import { sceneTools } from './sceneTools.mjs'
+
+const { restore, close, errors } = await sceneTools(4897, process.env.RELEASE_CHECK_URL)
+try {
+  const script = await restore({ c: 0, i: 54, lap: 1 })
+  assert.equal(await script.locator('.byline span').first().textContent(), '候车室.py')
+  await script.keyboard.press('b')
+  for (const name of ['候车室.py', '终端']) {
+    await script.getByLabel('搜索回看').fill(name)
+    const byline = script.locator('.history button[aria-current=true] > span')
+    assert.equal(await byline.textContent(), '候车室.py')
+  }
+  await script.close()
+
+  const page = await restore({ c: 11, i: 128, lap: 1 })
+  const find = (name) => page.getByText(name, { exact: true }).first()
+  const hit = (name) => find(name).click()
+  const key = (name) => page.keyboard.press(name)
+  const lab = (name) => page.locator('.trial-grid button').filter({ hasText: name }).click()
+  const blank = (selector) => page.locator(selector).click({ position: { x: 4, y: 4 } })
+  await hit('流水线')
+  const slider = page.locator('.game-content input[type=range]').first()
+  const initial = await slider.inputValue()
+  await slider.press(initial === await slider.getAttribute('max') ? 'ArrowLeft' : 'ArrowRight')
+  const chosen = await slider.inputValue()
+  assert.notEqual(chosen, initial)
+  await key('h')
+  await page.locator('.dialogue').waitFor({ state: 'detached' })
+  assert(!await slider.isVisible())
+  await key('Escape')
+  await slider.waitFor()
+  assert.equal(await slider.inputValue(), chosen)
+  assert.equal(await page.locator('#stage').getAttribute('data-line'), '11.128')
+  await key('Escape')
+  await hit('自由研究')
+  await hit('上篇')
+
+  await lab('出门带伞吗')
+  const stamp = page.locator('.weather-seal')
+  for (const [i, answer] of [0, 0, 1, 1].entries()) {
+    await page.locator('.weather-ticket').nth(i).click()
+    await stamp.nth(answer).click()
+  }
+  await hit('检查结果')
+  const correction = page.locator('.fl-feedback p')
+  assert.match(await correction.innerText(), /第 2 张/)
+  await blank('.fl-board')
+  await stamp.nth(0).click()
+  assert.match(await correction.innerText(), /第 2 张/)
+  await stamp.nth(1).click()
+  await correction.waitFor({ state: 'detached' })
+  await key('Escape')
+
+  await lab('小红回家')
+  const point = (n) => page.locator('.fd-route [data-stop="' + n + '"]').click()
+  for (const n of [0, 3, 4]) await point(n)
+  await hit('检查结果')
+  await find('下一步').waitFor()
+  await blank('.st-console')
+  assert(await find('下一步').isVisible())
+  await point(0)
+  await find('检查结果').waitFor()
+  await key('Escape')
+
+  await hit('下篇')
+  await lab('首词延迟与吞吐量')
+  const pick = (name) => page.locator('.st-select').getByText(name, { exact: true }).click()
+  await pick('8')
+  await pick('75 ms')
+  await hit('检查结果')
+  const message = page.locator('.st-error')
+  const reason = await message.innerText()
+  await pick('75 ms')
+  const clock = page.getByLabel('查看第几毫秒')
+  const before = Number(await clock.inputValue())
+  await clock.press('ArrowRight')
+  assert(Number(await clock.inputValue()) > before)
+  assert.equal(await message.innerText(), reason)
+  await pick('4')
+  await message.waitFor({ state: 'detached' })
+  assert.deepEqual(errors, [])
+  console.log('Sender search, hidden lesson state, stamps, map and timing feedback OK')
+} finally {
+  await close()
+}

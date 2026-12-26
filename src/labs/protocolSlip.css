@@ -1,0 +1,96 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.agreement {
+  --focus-ink:#4c2422;
+  font-size:.96em;
+  color:#322336;
+  border-radius:3px;
+  background:linear-gradient(110deg,#fff0cf,#f4dbad 66%,#dfb48d);
+  border-block:1px solid #efbc7b;
+  box-shadow:0 2px 3px #07182d70,inset 0 -2px #9a784e40;
+  padding:3px 12px;
+}
+.agreement summary {
+  display:flex;
+  position:relative;
+  align-items:center;
+  min-height:38px;
+  cursor:pointer;
+  list-style:none;
+  gap:12px;
+}
+.agreement summary::-webkit-details-marker{display:none}
+.agreement summary::after {
+  content:'';
+  width:7px;
+  height:7px;
+  margin-left:2px;
+  flex:none;
+  border:2px solid currentColor;
+  border-top:0;
+  border-left:0;
+  transform:translateY(-2px) rotate(45deg);
+}
+.agreement[open] summary::after {transform:translateY(2px) rotate(225deg)}
+.agreement summary svg {
+  height:36px;
+  width:36px;
+  color:#534565;
+  filter:drop-shadow(0 2px 1px #62373177);
+  transform:rotate(-7deg);
+}
+.agreement[data-sealed=true] svg {color:#a53929}
+.agreement strong {font-weight:600;color:#57202a;letter-spacing:.08em}
+.st-lab .agreement summary .st-note {color:#58393d;font-size:1em}
+.agreement summary .agreement-stage {margin-left:auto}
+.agreement>div {
+  padding:9px 5px;
+  border-top:1px dashed #8c5939;
+}
+.agreement ol {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  list-style-position:inside;
+  gap:3px 10px;
+  padding:0;
+  margin:6px 0 0;
+}
+.eval-ranks {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  font-variant-numeric:tabular-nums;
+}
+.eval-ranks>div {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:5px;
+  padding:6px;
+  color:var(--st-soft);
+  border-block:1px solid var(--st-line);
+}
+.eval-ranks>div:last-child {color:var(--st-gold);border-color:#efc47d80}
+.eval-ranks small {font-size:.95em}
+@container st-lab (max-width:720px) {
+  .eval-ranks>div {flex-direction:column;gap:0}
+}
+@container st-lab (max-width:528px) {
+  .agreement {padding-inline:6px}
+  .agreement summary {gap:5px}
+  .agreement summary .agreement-stage {display:none}
+  .agreement summary::after {margin-left:auto;margin-right:4px}
+  .agreement summary svg {width:29px;height:29px}
+  .agreement ol {grid-template-columns:1fr}
+}
+@container st-lab (max-width:360px) {
+  .agreement summary{font-size:13px}
+  .agreement summary strong{display:none}
+  .st-lab .agreement summary .st-note{font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #stage:not(.static) .agreement summary svg {transition:transform .21s ease-out}
+  #stage:not(.static) .agreement summary:is(:hover,:focus-visible) svg {transform:rotate(2deg)}
+  #stage:not(.static) .agreement[open] summary svg {transform:rotate(10deg)}
+  #stage:not(.static) .st-lab[data-step="2"] .agreement svg {animation:seal-slip .32s}
+}
+@keyframes seal-slip{0%{opacity:.15;scale:1.22}40%{opacity:1;scale:.9}}

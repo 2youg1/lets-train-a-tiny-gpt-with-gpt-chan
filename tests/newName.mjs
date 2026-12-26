@@ -122,7 +122,8 @@ try {
   await at(c, 208, 5)
   await sheet(c, 'name0')
   for (const [n, word] of ['Generative', 'Pre-trained', 'Transformer'].entries()) {
-    await c.clock.runFor(n === 0 ? 200 : 600)
+    // The default pauses put G, P and T at 100, 890 and 1680 ms.
+    await c.clock.runFor(n === 0 ? 200 : 800)
     await sheet(c, 'name' + (n + 1))
     assert.equal(await c.locator('[data-initial][data-read=true]').count(), n + 1)
     assert.ok((await c.locator(ink).textContent()).includes(word))

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { railProps } from './range'
 import { createSignal, For, Show } from 'solid-js'
 import './glass.css'
 
@@ -87,11 +88,9 @@ function Curve(p: Props) {
           </button>
           <input
             type="range"
-            min="-3"
-            max="9"
             step="1"
             aria-label="移动玻璃上的点"
-            value={value()}
+            {...railProps(-3, 9, value())}
             onInput={(e) => {
               p.quiet()
               remember(undefined)

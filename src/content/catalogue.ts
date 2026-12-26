@@ -7,9 +7,11 @@ import {
   plates,
   section,
   say,
+  speaker,
   type Journal,
   type Mark,
 } from '../book'
+import { visibleSender } from './messages'
 import { appearancesIn, witnesses } from './replays'
 
 export const prints = galleryOrder.map((id, i) => ({ id, ordinal: String(i + 1).padStart(2, '0') }))
@@ -69,7 +71,10 @@ export function catalogue(journal: Journal, part: number, shelf: string) {
     })
   const words = new WeakMap<Mark, string>()
   const text = (m: Mark) => {
-    if (!words.has(m)) words.set(m, clean(say(m).text))
+    if (!words.has(m)) {
+      const line = say(m)
+      words.set(m, [line.text, line.handset ?? '', visibleSender(m), speaker(m)].map(clean).join('\n'))
+    }
     return words.get(m)!
   }
   const sections = new WeakMap<Mark, string>()

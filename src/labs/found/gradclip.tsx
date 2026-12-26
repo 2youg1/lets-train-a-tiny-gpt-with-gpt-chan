@@ -31,7 +31,7 @@ function Dial(props: { location: number[]; turn: (k: number, n: number) => void 
     <div class="fd-deck fd-short">
       <div ref={graph} class="fd-lamp" />
       <div>
-        <p class="st-note">红虚线指向原位置。方框内的点，不一定在圆里。</p>
+        <p class="st-note">留意方框内、圆外的地方。</p>
         {['往右', '往上'].map((label, j) => (
           <Slider label={label} min={0} max={8} value={props.location[j]} set={(v) => props.turn(j, v)} />
         ))}
@@ -83,7 +83,7 @@ export function gradclip(): Trial {
   return {
     rounds: [
       {
-        task: '这回看红虚线。往右 8、往上 6。把珠子移到这条虚线与半径为 5 的圆相交的地方。',
+        task: '沿着红虚线，把 (8, 6) 的珠子移到半径为 5 的圆上。',
         hint: '原来的长度为 10。要缩到 5，右、上都减半。注意这次往右多，往上少。',
         view: () => (
           <Dial

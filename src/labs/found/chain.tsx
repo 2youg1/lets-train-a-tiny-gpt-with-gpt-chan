@@ -41,7 +41,7 @@ export function chain(): Trial {
   return {
     rounds: [
       {
-        task: '从零开始，拖动白扣，直到燕子吃到月亮。看看幕上两边的高度。每往右推一毫米，高差增加几毫米？',
+        task: '拖白扣让燕子吃到月亮。每右移一毫米，高差增加几毫米？',
         hint: '嘴尖从 66 升到 72，月亮从 70 升到 72。高差是嘴尖减月亮，从 −4 变成了几？',
         view: () => (
           <>
@@ -55,7 +55,7 @@ export function chain(): Trial {
               set={setButton}
               text={button() + ' 毫米'}
             />
-            <p class="st-note">嘴尖高度 − 月亮最左端的高度 = 高差。扣子在零时，两边是 66 和 70 毫米。</p>
+            <p class="st-note">高差 = 嘴尖 − 月亮左端。起初是 66 − 70。</p>
             <Select label="高差增加" choices={choose} value={gap()} set={setGap} />
           </>
         ),

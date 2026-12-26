@@ -15,12 +15,12 @@
   display: none;
 }
 .dialogue[data-record] .quick {
-  background: linear-gradient(100deg, #061732bc, #102348ef);
+  background: rgb(8 26 55 / var(--dialogue-opacity, 0.84));
   border: 1px solid #929ec680;
   padding: 0.5em min(4vw, 60px);
   border-radius: 7px;
   align-self: stretch;
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px) brightness(78%);
 }
 .dialogue[data-record] .wait-icon {
   right: 1.5%;
@@ -29,13 +29,17 @@
 }
 .message-frame {
   font: 400 min(calc(clamp(17px, 1.35vw, 24px) * var(--font-factor)), 5.3vw)/1.56 var(--reading);
-  background: linear-gradient(135deg, #102142ea, #142444c9 60%, #16244ced);
+  background: linear-gradient(
+    135deg,
+    rgb(16 33 66 / var(--dialogue-opacity, 0.84)),
+    rgb(22 36 76 / var(--dialogue-opacity, 0.84))
+  );
   color: #f0f1ff;
   width: min(24em, 100%);
   box-shadow:
     0 18px 64px #020d2c70,
     inset 0 1px 1px #bccae443;
-  backdrop-filter: blur(19px);
+  backdrop-filter: blur(16px) brightness(78%);
   border: 1px solid #bdd9ff69;
   border-radius: 17px;
   padding: 0.9em 1.15em 1.3em;

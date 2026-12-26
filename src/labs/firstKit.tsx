@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { railProps } from '../range'
 import type { JSX } from '@solidjs/web'
 
 export type Lab = {
@@ -10,7 +11,10 @@ export type Lab = {
   note: string
   code: () => string
   result: () => string
+  imprint?: (motion: boolean) => JSX.Element
   busy?: () => boolean
+  // Only answer changes clear a correction while inspecting a paper or dragging it.
+  answer?: () => string
 }
 
 export const seq = (n: number) => Array.from({ length: n }, (_, i) => i)
@@ -37,7 +41,7 @@ export function Slider(p: {
 }) {
   return <label class="fl-slider">
     <span>{p.name}</span>
-    <input type="range" min={p.min} max={p.max} step={p.step} value={p.n}
+    <input type="range" step={p.step} {...railProps(p.min, p.max, p.n)}
       disabled={p.disabled} onInput={e => p.set(+e.currentTarget.value)} />
     <strong>{p.text ?? p.n}</strong>
   </label>

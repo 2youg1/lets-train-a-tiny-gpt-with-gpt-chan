@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import { createSignal, Show, For, onCleanup, createMemo } from 'solid-js'
 import type { JSX } from '@solidjs/web'
+import { damagedSave } from './journalStorage'
 import { asset } from './media'
 import { Icon } from './icons'
 import { chapter, route, cue, section, say, type Slot, type Journal } from './book'
@@ -17,7 +18,8 @@ import './transfer.css'
 export type Transfers = {
   journal: Journal
   backup: () => void
-  recover: (plan: ImportPlan) => boolean
+  damaged?: string | null
+  recover: (plan: ImportPlan) => boolean | 'conflict'
   restore: (s: Slot) => void
 }
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -25,10 +27,10 @@ const date = (time: number) => new Date(time).toLocaleString('zh-CN', { hour12: 
 const where = (s: Slot) =>
   (s.mark.lap === 2 ? '重逢 · ' : '') + section(s.mark.c) + '　' + chapter(s.mark).title
 const filled = (journal: Journal) =>
-  [journal.auto, ...journal.saves].flatMap((s, n) =>
-    s ? [{ slot: s, name: n ? pad(n) : '自动', id: n }] : [],
+  [journal.auto, ...journal.saves, journal.quick].flatMap((s, n) =>
+    s ? [{ slot: s, name: n === 0 ? '自动' : n > journal.saves.length ? '快速' : pad(n), id: n }] : [],
   )
-function Postcard(p: { slot: Slot }) {
+export function Postcard(p: { slot: Slot }) {
   const art = () => cue(p.slot.mark).art
   return (
     <div class="postcard">
@@ -130,14 +132,23 @@ export function Transfer(p: Transfers & { settings?: boolean; children?: JSX.Ele
     }
     if (all()) {
       const journal = bundle()
-      if (journal && !p.recover({ journal })) {
+      if (!journal) return
+      const ok = p.recover({ journal })
+      if (ok !== true) {
         setConfirm(false)
-        setError('浏览器没有足够的存储空间，原进度仍然保留。可以先取出其中一份存档。')
+        setError(ok === 'conflict' ? '其他窗口有新存档。请先刷新并备份，再决定是否恢复整本。'
+          : '浏览器没有足够的存储空间，原进度仍然保留。可以先取出其中一份存档。')
       }
     } else {
       const page = pick()
       if (!page || index() < 0) return
       const ok = p.recover({ slot: page.slot, index: index() })
+      if (ok === 'conflict') {
+        setConfirm(false)
+        setError('其他窗口有新存档，未覆盖。请核对后重新选择档位。')
+        reveal()
+        return
+      }
       setStored(page.slot)
       setNotice(
         ok
@@ -169,6 +180,13 @@ export function Transfer(p: Transfers & { settings?: boolean; children?: JSX.Ele
         if (data) void read(data)
       }}
     >
+      <Show when={p.settings && (p.damaged != null || damagedSave() != null)}>
+        <p class="exchange-note">检测到无法读取的旧记录。可以保留原文，再从完整备份恢复。
+          <button class="transfer-quiet" onClick={() => downloadSave(p.damaged ?? damagedSave() ?? '', 'damaged')}>
+            导出损坏的原记录
+          </button>
+        </p>
+      </Show>
       <div class="exchange-bar">
         <button class="transfer-btn" disabled={!available().length && !p.settings} onClick={send}>
           <Icon name="export" />
@@ -272,7 +290,7 @@ export function Transfer(p: Transfers & { settings?: boolean; children?: JSX.Ele
                       </p>
                       <Show when={pick()}>{(page) => <Postcard slot={page().slot} />}</Show>
                       <p>
-                        将替换自动存档、手动存档、已读记录、收藏、手账及设置，随后返回标题。恢复全部时请选择自己的备份。
+                        将替换自动存档、快速存档、手动存档、已读记录、收藏、手账及设置，随后返回标题。恢复全部时请选择自己的备份。
                       </p>
                     </>
                   )}

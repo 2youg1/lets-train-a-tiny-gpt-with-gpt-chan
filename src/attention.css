@@ -395,8 +395,9 @@
   }
   .game-content:has(.sea-paper) .script-lines .quick button {
     font-size: 12px;
+    padding-inline: 0;
   }
-  .game-content:has(.sea-paper) .script-lines :is(.quick svg, .wait-icon) {
+  .game-content:has(.sea-paper) .script-lines :is(.quick button:not([aria-label]) svg, .wait-icon) {
     display: none;
   }
   .sea-paper {

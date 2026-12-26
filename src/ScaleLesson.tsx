@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { railProps } from './range'
 import { createEffect, createSignal, Show } from 'solid-js'
 import { formats, near, tiny } from './content/precision'
 import { layoutWord, movingPoint, nearOne, lossScale } from './scaleInk'
@@ -61,9 +62,7 @@ function Point(p: Props) {
         左移
         <input
           type="range"
-          min="0"
-          max="9"
-          value={read(9)}
+          {...railProps(0, 9, read(9))}
           aria-label="小数点向左移动的位数"
           onInput={(e) => choose(+e.currentTarget.value)}
         />

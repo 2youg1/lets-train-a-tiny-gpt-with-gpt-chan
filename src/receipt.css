@@ -135,7 +135,8 @@
 
 .sea-sheet.addressed {
   white-space: nowrap;
-  font-size: min(5.1cqw, 8.45cqh, 39px);
+  font-size: min(5.1cqw, 7.45cqh, 39px);
+  grid-template-columns: minmax(0, 1fr);
   width: 19.2em;
   padding: 0.56em 0.73em;
   box-sizing: border-box;
@@ -177,7 +178,15 @@
   border-radius: 45% 54% 46% 55%;
   transform: rotate(-7deg);
 }
-.addressed output {
+.sea-sheet.addressed output {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.8em;
+  display: grid;
+  align-items: center;
+  white-space: normal;
+  text-wrap: balance;
+  line-height: 1.4;
   margin-top: 0.3em;
   font-size: 0.79em;
 }

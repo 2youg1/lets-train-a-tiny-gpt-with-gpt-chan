@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { railProps } from './range'
 import { For, Show, createSignal, createMemo } from 'solid-js'
 import { attend, exampleValues, sentence, keys, words, prefix, placement } from './content/attention'
 import './attention.css'
@@ -289,10 +290,8 @@ function Dishes(p: Props) {
             <input
               aria-label="调整查询的第一维"
               type="range"
-              min="-4"
-              max="4"
               step="0.5"
-              value={first()}
+              {...railProps(-4, 4, first())}
               onInput={(e) => {
                 p.quiet()
                 change(+e.currentTarget.value)

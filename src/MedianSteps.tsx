@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { railProps } from './range'
 import { For, Show, createMemo, createSignal } from 'solid-js'
 import { median, walkTimes } from './content/recordBook'
 import './median.css'
@@ -108,10 +109,8 @@ export function MedianSteps(p: Props) {
               <input
                 type="range"
                 aria-label="假设第四趟用时"
-                min={22}
-                max={90}
                 step={1}
-                value={late()}
+                {...railProps(22, 90, late())}
                 onInput={(e) => {
                   p.quiet()
                   delay(+e.currentTarget.value)

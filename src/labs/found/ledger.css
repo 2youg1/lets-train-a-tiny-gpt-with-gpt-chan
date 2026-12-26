@@ -161,58 +161,6 @@
   .st-lab[data-id='xorgate'] .fd-mixing > div {gap:.55em}
 }
 
-/* Four samples across the four visible chimes. The labels are the touch
-   targets as well, so the instrument works without colour or sound. */
-.fd-editor{display:grid;gap:1em}
-.fd-instrument {
-  position:relative;aspect-ratio:1.90;
-  display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
-  align-items:stretch; gap:3px; padding:10% 11% 2%;
-  isolation:isolate;background:#121424;border-radius:7px;
-}
-.fd-instrument img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;z-index:-1}
-.fd-instrument button,.st-lab .fd-instrument button:hover{
-  background:none; display:grid;align-items:end;border:0;
-  padding:.18em .02em;min-height:50px;white-space:nowrap;
-}
-.fd-instrument button span{
- background:#180e1cea;color:#fff2ce; padding:.33em 0; border-radius:4px;
- font-size:.92em;border:1px solid #e5c2a26b;
-}
-.st-lab .fd-instrument button[aria-pressed=true]{
-  background:linear-gradient(transparent,#ffe0a02e 60%,transparent);outline:1px solid #ffdf92;
-}
-.st-lab .fd-instrument button[aria-pressed=true] span {color:#27203b;background:#ffe6ad}
-.st-lab .fd-instrument button:focus-visible{outline:3px solid #f9f8fc}
-.fd-parts {display:grid; grid-template-columns:minmax(7em,.7fr) 1fr;align-items:stretch;gap:1em}
-.fd-rhythm,.fd-written{display:grid;grid-template-rows:repeat(4,1fr);gap:5px}
-.fd-rhythm button,.fd-written>div { display:flex;align-items:center;justify-content:space-between;gap:.42em;min-height:40px}
-.fd-rhythm button strong {color:var(--st-gold);font-size:1.1em}
-.fd-written b{color:var(--st-cool)}
-.fd-written span{color:var(--st-soft);font-size:.93em}
-.fd-rack {border-collapse:collapse;width:100%;text-align:center;font-size:.94em}
-.fd-rack th,.fd-rack td{border-block-start:1px solid var(--st-line); padding:.48em .07em; color:var(--st-soft);font-weight:500}
-.fd-rack thead th{border-block-start:0}
-.fd-rack td:not([data-strength='0']){color:var(--st-gold);font-weight:bold}
-.fd-rack tr[data-beat=true] {background:#a4f0db22;outline:1px solid #a4f0db85}
-.fd-rack tr[data-beat=true] td:not([data-strength='0']){background:#f4daa9;color:#30223d}
-.fd-trio,.fd-papers{ display:grid;grid-template-columns:repeat(3,1fr);gap:.5em}
-.fd-trio button{min-height:43px; padding:.52em .24em}
-.fd-papers div {text-align:center;border-radius:4px;padding:.7em 0;background:#bdd6ed0d;display:grid;gap:.25em}
-.fd-papers span {font-size:.94em;color:var(--st-soft)}
-.fd-papers b {font-size:1.14em;color:var(--st-gold)}
-@container st-lab (max-width:420px){
- .fd-written span{display:none}.fd-written>div{justify-content:center}
- .fd-parts {gap:.2em}
- .fd-edit-grid .fd-equation:last-child{display:none}
- .fd-editor,.st-lab .fd-edit-grid>div {gap:.55em}
- .fd-instrument button span{font-size:.85em}
- .fd-trio{gap:.29em}
-}
-@container st-lab (max-width:289px) {
- .fd-instrument{padding-inline:3%}
- .fd-instrument button span{font-size:.83em}
-}
 .fd-subtitle,.fd-keys,.fd-utf,.fd-shop,.fd-shop>div,.fd-previous {
   display:flex;align-items:center;justify-content:center;gap:.65em;
 }
@@ -452,3 +400,68 @@
   .st-lab .fd-fill button {min-width:32px;min-height:35px}
   .fd-fill>div:first-child {font-size:.9em}
 }
+
+/* Keep the object, the question and the answer in the same field of view.
+   Short screens give back space between groups before making controls smaller. */
+@container st-lab (max-width:410px) {
+  .st-lab[data-book=found] .fd-counters button {padding-inline:3px;gap:3px;white-space:nowrap}
+  .st-lab[data-book=found] .fd-counters {gap:5px}
+  .st-lab[data-id=packing] .fd-counter button {padding-inline:5px}
+  .st-lab[data-id=chain] .st-slider input {--rail:#fff1d7}
+  .st-lab[data-id=headmix] .fd-half {gap:3px;padding:6px}
+  .st-lab[data-id=headmix] .fd-sums {gap:3px}
+}
+@media(max-height:675px) {
+  @container st-lab (max-width:435px) {
+    .st-lab[data-step="1"]:is([data-id=tally],[data-id=chain],[data-id=headmix],[data-id=xorgate],
+      [data-id=byteprice],[data-id=packing],[data-id=gradclip]) .st-console {
+      margin-block:6px 0;
+      padding:6px;
+      gap:5px;
+      border:0;
+    }
+    .st-lab[data-book=found][data-step="1"] .st-task{line-height:1.55}
+    .st-lab[data-book=found][data-step="1"] .st-kicker{margin-bottom:3px}
+    .st-lab[data-id=tally] .fd-pictures {row-gap:7px}
+    .st-lab[data-id=tally] .fd-pictures li {padding:2px 0}
+    .st-lab[data-id=tally] .fd-pictures svg {width:35px}
+    .st-lab[data-id=chain][data-step="1"] .st-metric {padding:4px 1px;gap:0}
+    .st-lab[data-id=chain][data-step="1"] .st-select,
+    .st-lab[data-id=xorgate][data-step="1"] .st-select,
+    .st-lab[data-id=byteprice][data-step="1"] .st-select,
+    .st-lab[data-id=packing][data-step="1"] .st-select {
+      display:grid;
+      grid-template-columns:auto minmax(0,1fr);
+      align-items:center;
+      gap:6px;
+      margin:0;
+    }
+    .st-lab:is([data-id=chain],[data-id=packing],[data-id=byteprice])[data-step="1"] .st-select>div {
+      gap:4px;
+      margin:0;
+    }
+    .st-lab:is([data-id=chain],[data-id=packing],[data-id=byteprice])[data-step="1"] .st-select button {
+      padding-inline:1px;
+      flex:1;
+      min-width:29px;
+    }
+    .st-lab[data-id=xorgate] .fd-mixing,
+    .st-lab[data-id=xorgate] .fd-mixing>div {gap:4px}
+    .st-lab[data-id=xorgate] .fd-toggles div {padding:2px 0}
+    .st-lab[data-id=xorgate] .fd-box {width:min(100%,222px);justify-self:center}
+    .st-lab[data-id=byteprice] .fd-subtitle {margin:0 auto;padding:.25em .38em}
+    .st-lab[data-id=byteprice] .fd-utf {margin:0;min-height:56px}
+    .st-lab[data-id=byteprice] .fd-keys button {padding-inline:.33em}
+    .st-lab[data-id=byteprice] .fd-keys {gap:4px}
+    .st-lab[data-id=gradclip] .fd-short .fd-lamp {width:min(100%,166px)}
+    .st-lab[data-id=gradclip] .fd-notice {padding:2px}
+    .st-lab[data-id=gradclip] .fd-short .st-slider {margin:2px 0}
+    .st-lab[data-id=packing] .fd-trays {margin:5px 0;gap:4px}
+    .st-lab[data-id=packing] .fd-tray {padding:3px}
+    .st-lab[data-id=packing] .fd-tray>span {min-height:31px;padding:1px}
+    .st-lab[data-id=packing] .fd-pantry button {min-height:37px;padding:2px 5px}
+    .st-lab[data-id=packing] .fd-counter button {min-height:36px}
+  }
+}
+
+.st-lab[data-id=chain] .st-select button {min-width:36px}

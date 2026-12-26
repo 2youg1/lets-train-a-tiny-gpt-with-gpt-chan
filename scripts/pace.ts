@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import { chapters, endings, normalize, cue, route, galleryOrder, type Mark } from '../src/book'
 import { automaticDelay } from '../src/direction'
+import { revealTimes } from '../src/typing'
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 const prefs = normalize({}).prefs
@@ -17,8 +18,8 @@ const lines = chaptersAndEndings.flatMap((chapter, r) =>
     else runs.push({ r, start: i, count: 1, art })
     const n = line.text.length
     // Ignore the 22ms quantization of setInterval and system / browser jitter.
-    const watch =
-      line.choices || line.lab ? 0 : n / prefs.speed + automaticDelay(m, prefs.autoDelay, n) / 1000
+    const typing = revealTimes(line.text, prefs.speed, prefs.pauses, i === 0).at(-1) ?? 0
+    const watch = line.choices || line.lab ? 0 : (typing + automaticDelay(m, prefs.autoDelay, n)) / 1000
     return { ...line, art, r, i, n, watch }
   }),
 )

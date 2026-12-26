@@ -35,7 +35,7 @@ export function xorgate(): Trial {
   return {
     rounds: [
       {
-        task: '拨动两只白开关，把四种摆法都试一遍。停在灯亮的地方。要是我俩再同时各拨一下，灯会怎样？',
+        task: '试完四种摆法，停在灯亮处。再同时拨动两边，灯会怎样？',
         hint: '从两边都朝下开始，左，右，左，就走过四种了。亮的时候，哪边向上？两边一起换个方向呢？',
         view: () => (
           <div class="fd-mixing">
@@ -61,7 +61,7 @@ export function xorgate(): Trial {
               </div>
             </div>
             <div>
-              <p class="st-note">上是 1，下是 0。每一格先记左，再记右。</p>
+              <p class="st-note">上 1 下 0，先记左，再记右。</p>
               <div class="fd-toggles">
                 {toggles.map(({ pattern, goal }, i) => (
                   <div data-at={String(i === pose())}>

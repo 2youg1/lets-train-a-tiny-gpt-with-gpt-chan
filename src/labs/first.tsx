@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: MPL-2.0
 import { CodeSheet } from '../CodeSheet'
-import { LabPage, LabReply, readFromTop } from './LabPage'
+import { LabPage, LabReply, readFromTop, hintKey, confirmKey } from './LabPage'
 import type { Coach } from '../Learning'
-import { createSignal, Show } from 'solid-js'
+import { createEffect, createSignal, Show } from 'solid-js'
 import * as foundations from './firstFoundations'
 import * as learning from './firstLearning'
 import * as decoder from './firstDecoder'
 import type { Lab } from './firstKit'
+import './letterfont.css'
 import './first.css'
 
 const lessons: Record<string, () => Lab> = { ...foundations, ...learning, ...decoder }
@@ -34,13 +35,14 @@ export const firstTitles: Record<string, string> = {
   train: '第一次训练 · 让它接着写',
 }
 
-type Props = { coach?: Coach; id: string; complete: (code: string) => void }
+type Props = { coach?: Coach; id: string; complete: (code: string) => void; motion?: boolean }
 
 function Exercise(props: Props) {
   const lab = lessons[props.id]()
   const [done, setDone] = createSignal(false)
   const [hint, setHint] = createSignal(false)
   const [feedback, setFeedback] = createSignal('')
+  if (lab.answer) createEffect(lab.answer, () => { setFeedback('') })
   const busy = () => !!lab.busy?.()
   let root!: HTMLDivElement
   function focusTop() {
@@ -73,7 +75,10 @@ function Exercise(props: Props) {
           <>
             <LabPage>
               <p class="fl-task">{lab.task}</p>
-              <div class="fl-board" onClick={() => setFeedback('')} onInput={() => setFeedback('')}>
+              <div class="fl-board" onClick={(e) => {
+                const button = (e.target as Element).closest('button')
+                if (!lab.answer && button && !button.matches('.fl-options [aria-pressed=true]')) setFeedback('')
+              }} onInput={() => setFeedback('')}>
                 {lab.view()}
               </div>
             </LabPage>
@@ -95,6 +100,7 @@ function Exercise(props: Props) {
                 class="fl-quiet"
                 type="button"
                 aria-expanded={hint() ? 'true' : 'false'}
+                {...hintKey}
                 onClick={() => {
                   if (!hint()) props.coach?.help('hint')
                   setHint((h) => !h)
@@ -106,7 +112,7 @@ function Exercise(props: Props) {
               <button type="button" disabled={busy()} onClick={demo}>
                 请她示范
               </button>
-              <button class="fl-confirm" type="button" disabled={busy()} onClick={check}>
+              <button class="fl-confirm" type="button" {...confirmKey} disabled={busy()} onClick={check}>
                 检查结果
               </button>
             </div>
@@ -115,8 +121,10 @@ function Exercise(props: Props) {
       >
         <LabPage>
           <div class="fl-result" role="status">
-            <small>实验完成</small>
-            <strong>{lab.result()}</strong>
+            {lab.imprint ? lab.imprint(!!props.motion) : <>
+              <small>实验完成</small>
+              <strong>{lab.result()}</strong>
+            </>}
           </div>
           <p class="fl-task">{lab.note}</p>
           {props.coach?.recap()}
@@ -136,7 +144,7 @@ function Exercise(props: Props) {
           >
             再试一试
           </button>
-          <button type="button" class="fl-confirm" onClick={write}>
+          <button type="button" class="fl-confirm" {...confirmKey} onClick={write}>
             收进手账
           </button>
         </div>
@@ -148,7 +156,7 @@ function Exercise(props: Props) {
 export function FirstLab(props: Props) {
   return (
     <Show when={props.id} keyed>
-      {(id) => <Exercise id={id} coach={props.coach} complete={props.complete} />}
+      {(id) => <Exercise id={id} coach={props.coach} complete={props.complete} motion={props.motion} />}
     </Show>
   )
 }

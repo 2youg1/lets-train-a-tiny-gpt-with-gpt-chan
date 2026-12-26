@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import { chapter, say, type Mark } from '../book'
+import { chapter, say, speaker, type Mark } from '../book'
 import { answer } from './recollections'
 
 type Entry = { key: string; text: string; mine: boolean; prefix: number }
@@ -40,6 +40,12 @@ export function correspondence(m: Mark): EntryBook | undefined {
     last,
   }
 }
+// Chapter 12 keeps a separate phone in the painting. Its dialogue box
+// uses the normal story byline even when the phone has messages of its own.
+export function visibleSender(m: Mark) {
+  return (m.c !== 12 && correspondence(m)?.name) || speaker(m)
+}
+
 // The phone in the painting can stay on a pause between two messages.
 export function exchange(m: Mark, cycle = calls[m.c]?.[0] ?? []) {
   const entries: Entry[] = []

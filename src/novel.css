@@ -13,7 +13,8 @@
   left: 3.5%;
   font-family: var(--serif);
   letter-spacing: 0.05em;
-  background: linear-gradient(105deg, #071632d4, #10254792 90%, #10274700);
+  background: linear-gradient(105deg, #071632e0, #102547bf 84%, #10274700);
+  border-radius: 6px 0 0 6px;
   text-shadow: 0 1px 4px #071632;
   animation: appear 0.7s;
 }
@@ -25,9 +26,12 @@
   gap: 0.9em;
   letter-spacing: 0.1em;
   font-size: clamp(14px, 1.14vw, 21px);
+  border-radius: inherit;
+  transition: color 0.14s, background-color 0.14s;
 }
-.chapter-cue button:hover {
+.chapter-cue button:is(:hover, :focus-visible) {
   color: var(--gold);
+  background-color: #467bb537;
 }
 .chapter-cue .ico,
 .chapter-cue small {
@@ -42,6 +46,7 @@
 .progress {
   height: 1px;
   background: var(--gold);
+  box-shadow: 0 0 5px #f7c876b3;
   transition: width 0.35s;
 }
 .playing {
@@ -66,17 +71,27 @@
   pointer-events: auto;
   width: var(--dw);
   padding: 0 min(4.5%, 70px) 16px;
-  color: #f7faff;
-  text-shadow: 0 1px 4px #0a1937;
-  background: linear-gradient(105deg, #07142ce8, #0a1c3ae0 56%, #102142cc);
-  border: 1px solid #d4ebff66;
-  box-shadow:
-    inset 0 0 46px #4372b31a,
-    0 20px 110px #0316327a;
-  backdrop-filter: blur(17px) saturate(125%);
-  border-radius: 9px;
   animation: appear 0.35s;
   touch-action: manipulation;
+}
+.dialogue,
+.opacity-sample blockquote {
+  color: #f7faff;
+  text-shadow: 0 1px 4px #0a1937;
+  /* Tint the glass only. Keep text and focus indicators opaque over bright scenes. */
+  background: linear-gradient(
+    112deg,
+    rgb(6 19 43 / var(--dialogue-opacity, 0.84)),
+    rgb(10 28 58 / var(--dialogue-opacity, 0.84)) 58%,
+    rgb(17 35 66 / var(--dialogue-opacity, 0.84))
+  );
+  border: 1px solid #d4ebff73;
+  box-shadow:
+    inset 0 1px 0 #def0ff17,
+    inset 0 -12px 28px #06132c44,
+    0 14px 60px #03163270;
+  backdrop-filter: blur(14px) saturate(115%) brightness(78%);
+  border-radius: 9px;
 }
 .dialogue:before,
 .dialogue:after {
@@ -116,7 +131,8 @@
 .byline i {
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, #efd7aa88, transparent 93%);
+  background: linear-gradient(90deg, currentColor, transparent 93%);
+  opacity: 0.58;
 }
 .byline span {
   white-space: nowrap;
@@ -147,6 +163,7 @@
 }
 .wait-icon {
   position: absolute;
+  pointer-events: none;
   right: 3.6%;
   top: 57%;
   color: var(--gold);
@@ -154,32 +171,50 @@
 }
 .wait-icon svg {
   fill: currentColor;
+  filter: drop-shadow(0 0 5px #ffc5838c);
+}
+/* Leave the last character its full advance, even in mixed CJK and Latin
+   lines at 135% type. The indicator fits in the existing right gutter. */
+@media (max-width: 960px) {
+  .wait-icon { right: 1.6vw; font-size: clamp(11px, 3.4vw, 15px) }
 }
 .quick {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: clamp(14px, 2.1vw, 36px);
+  gap: clamp(4px, 0.85vw, 16px);
   padding-top: 1dvh;
+  cursor: default;
 }
 .quick button {
   display: inline-flex;
   align-items: center;
-  gap: 0.55em;
-  padding: 0.4em 0;
-  color: #cfdef1;
+  justify-content: center;
+  gap: 0.48em;
+  padding: 0.4em 0.65em;
+  min-width: 2.5em;
+  white-space: nowrap;
+  border-radius: 5px;
+  color: #d8e6fa;
   font-size: clamp(13px, 1vw, 18px);
   letter-spacing: 0.13em;
-  transition: color 0.22s;
+  transition: color 0.14s, background-color 0.14s, box-shadow 0.14s;
 }
-.quick button:hover,
-.quick .active {
+.quick button:is(:hover, :focus-visible) {
   color: var(--gold);
+  background-color: #93c6ff22;
+  box-shadow: inset 0 0 0 1px #c9e6ff54;
+}
+.quick button.active {
+  color: var(--gold);
+  background-color: #ffd78424;
+  box-shadow: inset 0 -2px 0 var(--gold);
 }
 .quick button .ico {
   width: 1.15em;
 }
 .decision {
+  --button-opacity: var(--dialogue-opacity, 0.84);
   order: -1;
   width: min(55vw, 700px);
   pointer-events: auto;
@@ -198,26 +233,38 @@
   justify-content: center;
   gap: 1em;
   color: #f4f7ff;
-  background: linear-gradient(110deg, #0a1d3cdc, #122750ed);
+  background: linear-gradient(
+    110deg,
+    rgb(7 25 53 / var(--button-opacity, 0.84)),
+    rgb(17 39 76 / var(--button-opacity, 0.84))
+  );
   border: 1px solid #d2e6ff80;
   border-radius: 6px;
   font: 600 clamp(16px, 1.28vw, 22px)/1.5 var(--serif);
   letter-spacing: 0.1em;
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(12px) brightness(78%);
   padding: 0.85em 1.3em;
   box-shadow: 0 8px 24px #020d2c30;
-  transition: 0.22s;
+  transition: color 0.14s, border-color 0.14s, box-shadow 0.16s;
 }
 .decision .ico {
   color: var(--gold);
   width: 1.05em;
+  transition: transform 0.16s;
 }
-.decision button:hover,
-.action:hover {
+.decision button:is(:hover, :focus-visible),
+.action:enabled:is(:hover, :focus-visible) {
   border-color: var(--gold);
   color: var(--gold);
-  transform: translateY(-2px);
-  background-color: #337dba;
+  box-shadow: inset 3px 0 var(--gold), inset 0 0 24px #72b7ff36, 0 4px 12px #020d2c4a;
+}
+.decision button:is(:hover, :focus-visible) .ico {
+  fill: currentColor;
+  transform: scale(1.12);
+}
+.decision[data-kind='lab'] button:is(:hover, :focus-visible) .ico {
+  fill: none;
+  transform: translateX(2px);
 }
 .decision button.bypass {
   font-size: 14px;
@@ -272,6 +319,7 @@
     gap: 4px;
   }
   .quick button {
+    padding-inline: 0;
     font-size: 12px;
     letter-spacing: 0.03em;
     gap: 0.32em;
@@ -327,7 +375,7 @@
     line-height: 1.5;
   }
   .quick {
-    gap: 3vw;
+    gap: 1vw;
     padding-top: 0;
   }
   .decision {
@@ -396,10 +444,7 @@
     margin-right: 0;
   }
 }
-@media (max-width: 390px) {
-  .quick button {
-    font-size: 12px;
-  }
+@media (max-width: 450px) {
   .quick button:not([aria-label]) svg {
     display: none;
   }
@@ -456,12 +501,6 @@
     min-height: 36px;
     flex-grow: 1;
     justify-content: center;
-  }
-  .quick button:first-child {
-    justify-content: start;
-  }
-  .quick button:last-child {
-    justify-content: end;
   }
 }
 @media (max-height: 600px), (max-width: 355px) and (max-height: 640px) {
@@ -571,8 +610,9 @@
   }
   .script-lines:is([data-answer='true'], [data-sheet]) .quick button {
     font-size: 12px;
+    padding-inline: 0;
   }
-  .script-lines:is([data-answer='true'], [data-sheet]) .quick svg {
+  .script-lines:is([data-answer='true'], [data-sheet]) .quick button:not([aria-label]) svg {
     display: none;
   }
   .script-lines:is([data-answer='true'], [data-sheet]) .wait-icon {
@@ -654,4 +694,73 @@
    lines. The camera stays with her rather than zooming on a line break. */
 @media (min-aspect-ratio:11/10) and (max-height:520px), (min-aspect-ratio:19/10) {
   #stage[data-shot='confess'] .words { min-height: 3lh }
+}
+
+/* Keep the answer's accessible name unchanged. The key cap also marks
+   visited options without giving away any part of her reply. */
+.choice-key {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  color: var(--gold);
+  border: 1px solid #f2d69c8c;
+  border-radius: 5px;
+  width: 1.54em;
+  height: 1.54em;
+  font: 500 .78em/1 var(--mono);
+  letter-spacing: 0;
+  transition: background-color 150ms, color 150ms;
+}
+.choice-key::before { content: attr(data-number) }
+.decision button[data-chosen] .choice-key {
+  color: var(--cyan);
+  border-color: currentColor;
+}
+.decision button[data-chosen] .choice-key::after {
+  content: '';
+  position: absolute;
+  bottom: -.14em;
+  right: -.33em;
+  width: .54em;
+  height: .3em;
+  border: solid var(--cyan);
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg);
+  box-shadow: 0 2px 0 #112447, -2px 0 0 #112447;
+  background-color: #112447;
+}
+.decision button:is(:hover, :focus-visible) .choice-key {
+  background: var(--gold);
+  color: #112447;
+}
+#stage[data-line='4.69'] .decision button { position: relative }
+#stage[data-line='4.69'] .choice-key {
+  position: absolute;
+  left: .4em;
+  top: .3em;
+  z-index: 1;
+  background: #0c2141;
+  color: var(--gold);
+}
+
+#stage[data-swipes] :is(.story-tap, .dialogue) { touch-action: pan-x pinch-zoom }
+.quick .auto-key { position: relative }
+.quick .auto-key.active:has(.auto-clock) { box-shadow: inset 0 -2px #fbd78c30 }
+.auto-clock {
+  position: absolute;
+  pointer-events: none;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  transform-origin: left;
+  background: var(--gold);
+  box-shadow: 0 0 6px #ffc58388;
+  animation: reading-hold linear both;
+}
+@keyframes reading-hold { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+@media (prefers-reduced-motion: reduce) {
+  .auto-clock, .wait-icon { animation: none }
 }

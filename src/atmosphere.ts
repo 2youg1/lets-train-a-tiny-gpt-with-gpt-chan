@@ -195,26 +195,3 @@ export function atmosphere(root: HTMLElement, report: (mode: string) => void) {
     },
   }
 }
-// Original, quietly voiced UI chimes. Initialisation always follows a gesture.
-let context: AudioContext | undefined
-export function chime(level: number, notes = [880, 1320]) {
-  if (!level || !window.AudioContext) return
-  try {
-    const audio = (context ??= new AudioContext())
-    if (audio.state === 'suspended') void audio.resume()
-    notes.forEach((frequency, i) => {
-      const note = audio.createOscillator()
-      const gain = audio.createGain()
-      note.frequency.value = frequency
-      const when = audio.currentTime + i * 0.067
-      gain.gain.setValueAtTime(0, when)
-      gain.gain.linearRampToValueAtTime(level * 0.044, when + 0.012)
-      gain.gain.exponentialRampToValueAtTime(0.00001, when + 0.46)
-      note.connect(gain).connect(audio.destination)
-      note.start(when)
-      note.stop(when + 0.5)
-    })
-  } catch {
-    /* Music can still be played using HTMLAudio. */
-  }
-}

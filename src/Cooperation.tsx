@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { railProps } from './range'
 import { createEffect, createSignal, For, Show } from 'solid-js'
 import { grainPlans, placeBuses } from './content/parallelism'
 import {
@@ -98,9 +99,7 @@ export function Cooperation(p: { i: number; quiet: () => void }) {
             小批数
             <input
               type="range"
-              min={1}
-              max={5}
-              value={count()}
+              {...railProps(1, 5, count())}
               onInput={(e) => act(2, +e.currentTarget.value)}
             />
             <output aria-live="polite">
