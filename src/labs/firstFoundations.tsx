@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import { createSignal } from 'solid-js'
+import { createSignal, Show } from 'solid-js'
 import { eveningSlips } from '../content/monitor'
 import { asset } from '../media'
 import { letterIDs, ticketWords } from '../content/seaside'
@@ -8,28 +8,56 @@ import { type Lab, Meter, Options, Slider, pct, py, seq, swapAt, vector } from '
 export function branch(): Lab {
   const amounts = [2.4, 0, 0.1, 0]
   const [plans, setPlans] = createSignal(amounts.map(() => -1))
+  const [last, setLast] = createSignal(-1)
+  const [issue, setIssue] = createSignal(-1)
+  const count = () => plans().filter((n) => n >= 0).length
   const answer = amounts.map(rain => Number(rain <= 0))
   const actions = ['带伞', '不带']
+  const cards: HTMLElement[] = []
+  function decide(i: number, choice: number) {
+    setIssue(-1)
+    setLast(i)
+    setPlans((a) => swapAt(a, i, choice))
+  }
   return {
-    task: '四张气象卡，四次出门。一小时的雨量大于 0 毫米就带伞，否则不带。每次该怎么选？',
+    task: '「我来敲键盘，你替我看这四张卡。」一小时雨量大于 0 毫米就带伞，否则不带。每张选一次。',
     hint: '「大于」不包括等于。哪怕只有 0.1 毫米，我也会把伞递给你。',
-    view: () => <div class="fl-weather">
-      {amounts.map((rain, i) =>
-        <section>
-          <small>观测 0{i + 1}</small>
-          <div class="fl-rain" aria-hidden="true">
-            {plans()[i] < 0 ? <span>?</span> : !plans()[i] ? seq(6).map(j => <i style={{ height: 8 + j % 3 * 5 + 'px' }} />)
-              : <i class="fl-sun" />}
-          </div>
-          <strong>{rain} <small>mm</small></strong>
-          <Options name={`第 ${i + 1} 张`} items={actions} selected={plans()[i]}
-            set={choice => setPlans(a => swapAt(a, i, choice))} />
-        </section>)}
-    </div>,
-    demo: () => setPlans(answer),
+    view: () => <>
+      <div class="fl-weather">
+        {amounts.map((rain, i) =>
+          <section ref={(el) => { cards[i] = el }} data-mark={issue() === i ? 'review' : last() === i ? 'current' : undefined}>
+            <small>观测 0{i + 1}</small>
+            <svg viewBox="0 0 40 36" aria-hidden="true" class="fl-stamp">
+              <Show when={plans()[i] >= 0} fallback={<path d="M20 5Q21 16 32 18Q21 19 20 31Q18 20 8 18Q19 16 20 5Z" />}>
+                <Show when={plans()[i] === 0} fallback={
+                  <g><circle cx="20" cy="18" r="7" /><path d="M20 3v4m0 22v4M5 18h4m22 0h4M9.4 7.4l3 3m15.2 15.2 3 3m0-21.2-3 3M12.4 25.6l-3 3" /></g>
+                }>
+                  <g><path d="M4 20a16 14 0 0 1 32 0q-4-4-8 0-8-4-16 0-4-4-8 0ZM12 20q1-11 8-14 7 3 8 14M20 4v2m0 12v10a4 4 0 0 1-8 0" /></g>
+                </Show>
+              </Show>
+            </svg>
+            <strong>{rain} <small>mm</small></strong>
+            <Options name={`第 ${i + 1} 张，${rain} 毫米`} items={actions} selected={plans()[i]}
+              set={choice => decide(i, choice)} />
+          </section>)}
+      </div>
+      <div class="fl-path" role="status">
+        <span>已选 {count()} / 4</span>
+        <Show when={last() >= 0} fallback={<span>选一张，看看会走哪条分支。</span>}>
+          <span>第 {last() + 1} 张　<code>{amounts[last()]} &gt; 0</code> {amounts[last()] > 0 ? '成立，走 if' : '不成立，走 else'}</span>
+        </Show>
+      </div>
+    </>,
+    demo: () => { setPlans(answer); setIssue(-1); setLast(2) },
     check() {
       const i = plans().findIndex((choice, j) => choice !== answer[j])
+      setIssue(i)
       if (i === -1) return ''
+      setLast(plans()[i] < 0 ? -1 : i)
+      requestAnimationFrame(() => {
+        if (issue() === i && cards[i]?.isConnected)
+          cards[i].scrollIntoView({ block: 'nearest', inline: 'nearest' })
+      })
       if (plans()[i] < 0) return `第 ${i + 1} 张还没选好。带伞，还是不带？`
       return amounts[i] ? `第 ${i + 1} 张，${amounts[i]} 大于零。……伞在左边。`
         : `第 ${i + 1} 张正好是零。再读一遍 if 后面的「大于」？`
