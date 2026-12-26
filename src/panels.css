@@ -354,14 +354,14 @@
   align-items: center;
   gap: 15px;
 }
-.settings i {
+.settings [role='switch'] > i {
   width: 36px;
   height: 19px;
   border-radius: 20px;
   background: #415371;
   position: relative;
 }
-.settings i:before {
+.settings [role='switch'] > i:before {
   content: '';
   position: absolute;
   left: 3px;
@@ -768,20 +768,30 @@
   margin: 10px 0 2px;
 }
 .opacity-sample blockquote {
-  padding: 12px 20px;
+  position: relative;
+  overflow: hidden;
+  padding: 8px 20px 14px;
   font-family: var(--reading);
-  color: var(--paper);
-  background: rgb(10 28 58 / var(--dialogue-opacity, 0.84));
-  backdrop-filter: blur(14px) saturate(115%) brightness(78%);
-  text-wrap: balance;
-  text-shadow: 0 1px 4px #0a1937;
-  border: 1px solid #d4ebff66;
-  border-radius: 7px;
-  line-height: 1.8;
-  text-align: left;
-  letter-spacing: 0.04em;
 }
-.opacity-sample strong { display: block; color: var(--gold); font-family: var(--ui) }
+.sample-rest { visibility: hidden }
+.sample-controls, .sample-controls button {
+  display: flex;
+  align-items: center;
+  gap: .55em;
+  color: #e6d6ff;
+  font-family: var(--ui);
+}
+.sample-controls > i { height: 1px; flex: 1; background: linear-gradient(90deg, #e6d6ff70, transparent) }
+.sample-controls small { color: var(--mist); letter-spacing: 0; font-size: 12px }
+.settings .sample-controls button { gap: .35em }
+.sample-controls button {
+  padding: 0 .65em;
+  margin-right: -.5em;
+  height: 32px;
+  font-size: 14px;
+  color: var(--cyan);
+  border-radius: 5px;
+}
 .shortcut-list { margin: 12px 0 }
 .shortcut-list > div {
   display: flex;

@@ -21,6 +21,7 @@ import { Gallery } from './Gallery'
 import { MusicRoom } from './MusicRoom'
 import { Icon } from './icons'
 import { History, ReturnPoint } from './History'
+import { ReadingSample } from './ReadingSample'
 import { Studio } from './Studio'
 import {
   pageInfo,
@@ -211,15 +212,13 @@ function Settings(p: Props) {
           {slider('autoDelay', '自动停留', 1, 8, 0.5, ' 秒')}
           {slider('dialogueOpacity', '会话栏不透明度', 65, 100, 1, '%')}
           {slider('panelOpacity', '菜单不透明度', 65, 100, 1, '%')}
-          <div class="opacity-sample" style={{ 'background-image': 'url("' + asset('/thumb/rainy.webp') + '")' }}>
-            <blockquote><strong>GPT酱</strong>第一段路石板滑。送到樟树那里。</blockquote>
-          </div>
+          <ReadingSample prefs={config()} mark={p.currentMark} />
           <section>
             {toggle('pauses', '标点停顿')}
             {toggle('fx', '动态演出')}
           </section>
           <p>画面渲染　{config().fx ? p.engine : '静态插画'}　·　进度与手账保存在此浏览器中。</p>
-          <p>按 H 隐藏会话栏，B 回看对白。更多快捷键见「操作」。</p>
+          <p>自动播放会按句长多停一会儿。试读时可查看这一句的停留时间。按 H 隐藏会话栏，B 回看对白。</p>
         </Match>
         <Match when={page() === 1}>
           <FontPicker prefs={config()} change={p.pref} />

@@ -71,6 +71,11 @@
   pointer-events: auto;
   width: var(--dw);
   padding: 0 min(4.5%, 70px) 16px;
+  animation: appear 0.35s;
+  touch-action: manipulation;
+}
+.dialogue,
+.opacity-sample blockquote {
   color: #f7faff;
   text-shadow: 0 1px 4px #0a1937;
   /* Tint the glass only. Keep text and focus indicators opaque over bright scenes. */
@@ -87,8 +92,6 @@
     0 14px 60px #03163270;
   backdrop-filter: blur(14px) saturate(115%) brightness(78%);
   border-radius: 9px;
-  animation: appear 0.35s;
-  touch-action: manipulation;
 }
 .dialogue:before,
 .dialogue:after {
