@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { railProps } from './range'
 import { createEffect, createSignal, Show } from 'solid-js'
 import { pencils, ellipse, timetable, decayInk } from './turningInk'
 import { pencilPose, routeMode } from './content/turning'
@@ -79,9 +80,7 @@ function Stretch(p: Props) {
             type="range"
             aria-label="近似正交化的轮次"
             aria-valuetext={input() < 0 ? '单位圆' : input() === 6 ? '正交目标' : '第 ' + input() + ' 轮'}
-            min="-1"
-            max="6"
-            value={input()}
+            {...railProps(-1, 6, input())}
             onInput={(e) => move(+e.currentTarget.value)}
           />
         </label>

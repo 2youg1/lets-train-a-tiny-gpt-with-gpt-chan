@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { railProps } from './range'
 import { For, Show, createMemo, createSignal } from 'solid-js'
 import { measureCup, normPairs, pairOf, kettleText as num, reluPath } from './content/kettle'
 import './kettle.css'
@@ -205,11 +206,9 @@ function Feed(p: Props) {
           <label for="relu-x">x ＝ {num(x())}</label>
           <input
             id="relu-x"
-            min="-5"
-            max="5"
             type="range"
             step="1"
-            value={x()}
+            {...railProps(-5, 5, x())}
             onInput={(e) => {
               p.quiet()
               change(e.currentTarget.valueAsNumber)

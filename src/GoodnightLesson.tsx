@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { railProps } from './range'
 import { createMemo, createSignal, For, Show } from 'solid-js'
 import { RainModel, vocab, width } from './labs/firstModel'
 import { onTheTable, candidates } from './labs/firstSampling'
@@ -53,12 +54,10 @@ function Untrained(p: Props) {
           </div>
           <input
             type="range"
-            min="0"
-            max={vocab.length - 1}
             step="1"
             aria-label="查看字表中的分数"
             aria-valuetext={token() + '，分数 ' + view().scores[cursor()].toFixed(3)}
-            value={cursor()}
+            {...railProps(0, vocab.length - 1, cursor())}
             onInput={(e) => {
               p.quiet()
               move(e.currentTarget.valueAsNumber)
@@ -127,11 +126,9 @@ function Notes(p: Props) {
             <label for="counter-temp">温度 {temp().toFixed(1)}</label>
             <input
               type="range"
-              min="3"
-              max="20"
               id="counter-temp"
               step="1"
-              value={tenths()}
+              {...railProps(3, 20, tenths())}
               aria-valuetext={temp().toFixed(1)}
               onInput={(e) => {
                 p.quiet()

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { railProps } from './range'
 import { createEffect, createMemo, createSignal, Show } from 'solid-js'
 import { timeline, traceFor, pace, samples } from './content/timings'
 import { drawTrace } from './elapsedInk'
@@ -58,10 +59,8 @@ function Rows(p: Props) {
           读乙
           <input
             type="range"
-            min="1"
-            max="10"
             step="1"
-            value={speed()}
+            {...railProps(1, 10, speed())}
             aria-label="读取第二批的毫秒数"
             onInput={(e) => {
               p.quiet()

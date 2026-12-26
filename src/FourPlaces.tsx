@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { railProps } from './range'
 import { createEffect, createSignal, For } from 'solid-js'
 import { blockInk, firstBlock, phases, phrases } from './blockInk'
 import { width } from './labs/firstModel'
@@ -39,10 +40,8 @@ export function FourPlaces(p: { i: number; quiet: () => void }) {
         <input
           aria-label="查第几列"
           type="range"
-          min="1"
-          max={width}
           step="1"
-          value={column() + 1}
+          {...railProps(1, width, column() + 1)}
           onInput={(e) => {
             p.quiet()
             move(e.currentTarget.valueAsNumber - 1)

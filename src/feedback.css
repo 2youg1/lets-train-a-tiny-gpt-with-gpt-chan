@@ -5,7 +5,7 @@
   transition: color 140ms, background-color 140ms, border-color 140ms, box-shadow 140ms, filter 120ms;
 }
 #stage :is(button, a[href], summary, select, textarea, input):focus-visible {
-  outline: 2px solid var(--cyan);
+  outline: 2px solid var(--focus-ink, var(--cyan));
   outline-offset: 2px;
 }
 #stage :is(button, summary, input, select, a):disabled {

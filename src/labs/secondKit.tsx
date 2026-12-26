@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { railProps } from '../range'
 import {createSignal} from 'solid-js'
 import type {JSX} from '@solidjs/web'
 
@@ -64,10 +65,12 @@ export function Slider(props: {
   set:(n:number)=>void
   text?:string
   step?:number
+  nextTicket?: number
 }) {
   return <label class="st-slider">
     <span>{props.label}</span>
-    <input type="range" min={props.min} max={props.max} step={props.step||1} value={props.value}
+    <input type="range" step={props.step||1} {...railProps(props.min, props.max, props.value)}
+      data-next-ticket={props.nextTicket}
       onInput={e=>props.set(Number(e.currentTarget.value))}/>
     <strong>{props.text ?? props.value}</strong>
   </label>
