@@ -34,7 +34,7 @@ export const firstTitles: Record<string, string> = {
   train: '第一次训练 · 让它接着写',
 }
 
-type Props = { coach?: Coach; id: string; complete: (code: string) => void }
+type Props = { coach?: Coach; id: string; complete: (code: string) => void; motion?: boolean }
 
 function Exercise(props: Props) {
   const lab = lessons[props.id]()
@@ -73,7 +73,7 @@ function Exercise(props: Props) {
           <>
             <LabPage>
               <p class="fl-task">{lab.task}</p>
-              <div class="fl-board" onClick={() => setFeedback('')} onInput={() => setFeedback('')}>
+              <div class="fl-board" onClick={(e) => { if ((e.target as Element).closest('button')) setFeedback('') }} onInput={() => setFeedback('')}>
                 {lab.view()}
               </div>
             </LabPage>
@@ -116,8 +116,10 @@ function Exercise(props: Props) {
       >
         <LabPage>
           <div class="fl-result" role="status">
-            <small>实验完成</small>
-            <strong>{lab.result()}</strong>
+            {lab.imprint ? lab.imprint(!!props.motion) : <>
+              <small>实验完成</small>
+              <strong>{lab.result()}</strong>
+            </>}
           </div>
           <p class="fl-task">{lab.note}</p>
           {props.coach?.recap()}
@@ -149,7 +151,7 @@ function Exercise(props: Props) {
 export function FirstLab(props: Props) {
   return (
     <Show when={props.id} keyed>
-      {(id) => <Exercise id={id} coach={props.coach} complete={props.complete} />}
+      {(id) => <Exercise id={id} coach={props.coach} complete={props.complete} motion={props.motion} />}
     </Show>
   )
 }

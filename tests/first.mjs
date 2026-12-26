@@ -50,8 +50,10 @@ try {
   async function solve(id) {
     switch (id) {
       case 'branch':
-        for (const i of [0, 1, 2, 3]) await page.locator('.fl-weather section').nth(i)
-          .getByText(i % 2 ? '不带' : '带伞').click()
+        for (const i of [0, 1, 2, 3]) {
+          await page.locator('.weather-ticket').nth(i).click()
+          await page.locator('.weather-seal').nth(i % 2).click()
+        }
         break
       case 'loop':
         await click('接在末尾')
@@ -70,7 +72,15 @@ try {
         for (const [i, n] of (id === 'dict' ? [2, 0, 1] : [0, 1, 2]).entries())
           await page.locator('.fl-options').nth(i).locator('button').nth(n).click()
         break
-      case 'bigram': await slide(0, 3); await slide(1, 1); break
+      case 'bigram':
+        for (const n of [0, 1, 2, 3]) {
+          // The diagnostic has already picked up the first missing slip.
+          const note = page.locator('.slip-note').nth(n)
+          if (!n) assert.equal(await note.getAttribute('aria-pressed'), 'true')
+          else await note.click()
+          await page.locator('.slip-tray').nth(n === 2 ? 1 : 0).click()
+        }
+        break
       case 'list': await page.locator('.fl-strip button').nth(2).click(); await click('见'); break
       case 'queue': for (let i = 0; i < 3; i++) await page.locator('.fl-strip button').first().click(); break
       case 'tensor': await slide(0, 2); await slide(1, 3); break

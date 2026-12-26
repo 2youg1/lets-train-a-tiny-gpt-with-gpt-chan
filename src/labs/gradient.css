@@ -1,0 +1,237 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.fl-lab[data-id=gradient] .fl-board {
+  padding: 0;
+  overflow: clip;
+  background: linear-gradient(156deg,#0b223dee,#0c1b34e8 60%,#201f3de3);
+}
+.valley {
+  --pad: clamp(10px,3cqw,24px);
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  line-height: 1.4;
+  font-size: 14px;
+}
+.valley-chart {
+  background:
+    linear-gradient(#0b1630b0,#0915316e 54%,#0a1934df),
+    var(--hill) center 44% / cover;
+  border-bottom: 1px solid #99b8f44a;
+  padding: 10px var(--pad) 5px;
+}
+.valley-plot {
+  position: relative;
+  height: clamp(106px,25cqw,22dvh);
+}
+.valley-plot > svg { position: absolute; width: 100%; height: 100%; inset: 0 }
+.valley-plot path { vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round }
+.valley-plot path:not(.valley-water) { fill: none }
+.valley-grid { stroke: #aecdf83b; stroke-dasharray: 2 6 }
+.valley-floor { stroke: #f1d69595; stroke-dasharray: 1 4 }
+.valley-curve {
+  stroke: #9de6f2;
+  stroke-width: 2;
+  filter: drop-shadow(0 0 3px #43cff099);
+}
+.valley-route { stroke: #ffe5bf; stroke-width: 1.7 }
+.valley-old { stroke: #babce1a6; stroke-width: 1.6; stroke-dasharray: 1 3 }
+.valley-slope { stroke: #ffab99; stroke-width: 1.6 }
+.valley-projection { stroke: #fff3d5; stroke-width: 1.5; stroke-dasharray: 4 5 }
+.valley-plot i {
+  display: block;
+  position: absolute;
+  translate: -50% -50%;
+  width: 8px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1.5px solid #ffe5bf;
+  background: #222440;
+}
+.valley-plot .valley-ghost { background: #999cbe; width: 5px; border: 1px solid #ced7fd }
+.valley-plot .valley-dot {
+  border: 2px solid #fff3d5;
+  background: #533960;
+  width: 10px;
+  border-radius: 2px;
+  rotate: 45deg;
+  box-shadow: 0 0 7px #ffbd824d;
+}
+.valley-plot .valley-arrow {
+  width: 9px;
+  border: 0;
+  border-top: 2px solid #fff3ce;
+  border-right: 2px solid #fff3ce;
+  border-radius: 0;
+  background: none;
+  rotate: 45deg;
+}
+.valley-arrow[data-left=true] { rotate: -135deg }
+.valley-plot .valley-light {
+  width: 15px;
+  background: radial-gradient(#fff,#ffeaac 40%,#ffb170);
+  border: 1px solid #fff4d4;
+  box-shadow: 0 0 5px #fff9e1,0 0 15px 4px #ffab55d4,0 0 30px 10px #f1874273;
+}
+.valley-light::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: 1px solid #ffdda98c;
+  border-radius: inherit;
+}
+.valley[data-arrived=true] .valley-light {
+  box-shadow: 0 0 10px #fff4ce,0 0 19px 8px #ffbd74d4,0 0 88px 28px #ff8f438c;
+}
+.valley-labels {
+  display: flex;
+  justify-content: space-between;
+  color: #c7e6fa;
+  font: 13px/1.3 var(--mono,monospace);
+  margin: 9px -1.5ch 0;
+  text-align: center;
+}
+.valley-labels > * { width: 3ch }
+.valley-labels em { font-weight: 700 }
+.valley-reads, .valley-rate, .valley-readback, .valley-actions, .valley-log {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(4px,1.2cqw,12px);
+  padding-inline: var(--pad);
+}
+.valley-reads {
+  color: var(--fl-dim);
+  padding-block: 8px;
+  background: linear-gradient(90deg,#1e476475,#46447040);
+}
+.valley-reads :is(strong,b), .valley-rate b {
+  margin-left: .4em;
+  font-size: 18px;
+  font-weight: 550;
+}
+.valley-reads i { font-style: normal }
+.valley-reads b { color: #f4f6ff }
+.valley-reads span:nth-child(2) b { color: #ffc0ad }
+.valley-rate { padding-top: 10px }
+.valley-rate label { padding-right: 1cqw }
+.valley-rate b { color: #9ce7fb }
+.valley-rate input { flex: 1; cursor: pointer; height: 38px; margin: 0; accent-color: #93e6ee }
+.valley-rate input:disabled { cursor: default }
+.fl-lab .valley-rate button {
+  width: 40px;
+  min-height: 36px;
+  line-height: 1;
+  padding: 0;
+  font-size: 20px;
+}
+.valley-readback { padding-block: 7px 10px; text-wrap: pretty }
+.valley-readback > :last-child { flex-shrink: 0; text-align: right }
+.fl-lab .valley-actions button { flex: 1; padding-inline: 2px }
+.fl-lab .valley-actions .valley-step {
+  flex: 1.75;
+  border-color: #73c8d9b0;
+  background-image: linear-gradient(106deg,#2a7c9f70,#3995a759);
+  color: #cefbff;
+}
+.valley-step span { margin-left: .8em; color: #a6dfec; font-size: 13px }
+.valley-log {
+  margin: 12px var(--pad) 9px;
+  list-style: none;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--fl-line);
+}
+.valley-log li {
+  flex: 1; display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+.valley-log li > span { color: #94bdcd; font: italic 21px/1.2 var(--serif,serif) }
+.valley-log li[data-filled=true] > span { color: var(--fl-moon) }
+.valley-log li + li { border-left: 1px solid var(--fl-line); padding-left: 2cqw }
+.valley-log b { display: block; font-weight: 500 }
+.valley-compare { padding: 0 var(--pad) 10px; color: #bbc9e5; font-size: 13px }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.static) .valley-light::after { animation: valley-ring .54s ease-out }
+}
+.static .valley-light::after { animation: none !important }
+@keyframes valley-ring {
+  from { transform: scale(.55); opacity: .7 }
+  60% { transform: scale(2); opacity: 0 }
+  61% { transform: scale(.9); opacity: 0 }
+}
+@container first (max-width: 600px) {
+  .valley-reads i { display: none }
+  .valley-log li { gap: 5px }
+  .valley-log li > span { display: none }
+}
+@container first (max-width: 460px) {
+  .valley { font-size: 13px }
+  .valley-reads { padding-block: 6px }
+  .valley-reads :is(strong,b), .valley-rate b { margin-left: .1em; font-size: 15px }
+  .valley-rate { padding-top: 5px }
+  .valley-readback { padding-block: 4px 8px }
+  .valley-readback > :last-child { max-width: 46% }
+  .fl-lab .valley-actions button { font-size: 13px }
+  .valley-step span { margin-left: .35em; font-size: 12px }
+  .valley-log { margin-block: 8px; padding-top: 6px; align-items: start }
+  .valley-log li { min-height: 0; font-size: 12px }
+  .fl-lab .valley-log small { font-size: 12px }
+}
+@container first (max-width: 355px) {
+  .valley-reads :is(strong,b) { font-size: 14px }
+  .valley-step span { font-size: 11px }
+  .valley-reads { letter-spacing: 0 }
+  .valley-reads span { white-space: nowrap }
+  .valley-readback { font-size: 12.5px }
+  .valley-log li + li { padding-left: 1.3cqw }
+  .valley-rate label { padding: 0 }
+  .valley-rate button { max-width: 34px }
+}
+@media (max-height: 660px) {
+  .fl-lab[data-id=gradient] .lab-leaf { gap: 6px }
+  .fl-lab[data-id=gradient] .fl-task { font-size: 14px; line-height: 1.55 }
+  .valley-plot { height: clamp(76px,16dvh,94px) }
+  .valley-reads { padding-block: 5px }
+  .valley-readback { padding-block: 3px 7px }
+  .valley-rate { padding-top: 6px }
+  .valley-log { margin-block: 8px; padding-top: 6px }
+  .valley-log li { min-height: 0 }
+}
+@media (max-height: 485px) {
+  .valley-plot { height: 72px }
+  .valley-chart { padding-block: 6px 3px }
+  .valley-reads { padding-block: 3px }
+  .valley-rate { padding-top: 3px }
+  .valley-readback { padding-block: 2px 6px }
+}
+@media (max-height: 485px) {
+  @container first (min-width: 433px) {
+    .valley {
+      --pad: min(2cqw,14px);
+      grid-template-columns: 46% 54%;
+      grid-template-rows: auto 1fr auto auto auto auto;
+      align-items: center;
+      font-size: 13px;
+    }
+    .valley-reads { grid-area: 1/1; gap: 2px; justify-content: space-around; padding: 4px 1px }
+    .valley-reads i { display: none }
+    .valley-reads span { display: grid; text-align: center }
+    .valley-reads :is(strong,b) { font-size: 14px; margin: 0 }
+    .valley-chart { grid-area: 2/1/5/2; align-self: stretch; display: flex; flex-direction: column }
+    .valley-plot { flex: 1; height: auto; min-height: 67px }
+    .valley-rate { grid-area: 1/2/3/3 }
+    .valley-rate b { margin: 0; font-size: 14px }
+    .fl-lab .valley-rate button { width: 34px; min-height: 34px }
+    .valley-readback { grid-area: 3/2; padding-block: 4px 8px }
+    .valley-readback :last-child { max-width: 44% }
+    .valley-actions { grid-area: 4/2; padding-bottom: 4px }
+    .fl-lab .valley-actions button { font-size: 13px; min-height: 36px; padding-block: 2px }
+    .valley-step span { display: block; margin: 0; font-size: 12px }
+    .valley-log, .valley-compare { grid-column: 1/-1 }
+  }
+}
+@media (forced-colors: active) {
+  .valley-plot path { stroke: CanvasText }
+  .valley-water { display: none }
+  .valley-plot .valley-light { background: Highlight; forced-color-adjust: none }
+}

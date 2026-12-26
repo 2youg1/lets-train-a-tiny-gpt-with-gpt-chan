@@ -116,62 +116,10 @@
 .fl-script code { font: inherit; }
 .fl-options > span { min-width: 5.6em; color: var(--fl-dim); }
 .fl-options button { min-width: 46px; }
-.fl-weather {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-}
-.fl-weather section {
-  display: grid;
-  gap: 6px;
-  justify-items: center;
-  padding: 10px;
-  background: var(--fl-wash);
-  border: 1px solid var(--fl-line);
-  border-radius: 9px;
-}
-.fl-weather section > small { font-size: 12px; letter-spacing: .15em; }
-.fl-weather section > strong { font-size: 23px; font-weight: 500; }
-.fl-weather .fl-options, .fl-position .fl-options { display: block; width: 100%; }
-.fl-weather .fl-options > span, .fl-position .fl-options > span { display: none; }
-.fl-weather .fl-row, .fl-position .fl-row { gap: 5px; }
-.fl-weather button, .fl-position button { flex: 1; min-width: 0; padding-inline: 2px; }
-.fl-weather section {
-  position: relative;
-  transition: background-color .2s, border-color .2s, box-shadow .2s;
-}
-.fl-weather section[data-mark=current] {
-  border-color: #8be5eeab;
-  background-color: #7bdaef19;
-}
-.fl-weather section[data-mark=review] {
-  border-color: var(--fl-moon);
-  box-shadow: 0 0 0 2px #f6d99d26, inset 0 0 15px #f6d99d10;
-}
-.fl-weather section[data-mark=review] > small { color: var(--fl-moon) }
-.fl-stamp {
-  width: 38px;
-  height: 34px;
-  fill: none;
-  stroke: var(--fl-moon);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.8;
-  filter: drop-shadow(0 0 5px #f6d99d44);
-}
-.fl-stamp > path { stroke: #afcdec80 }
-.fl-stamp g { animation: appear .22s ease-out }
-.fl-path {
-  color: var(--fl-dim);
-  display: flex;
-  flex-wrap: wrap;
-  gap: .2em 1em;
-  align-items: baseline;
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-}
-.fl-path span:first-child { color: var(--fl-moon); margin-right: auto }
-.fl-path code { font-family: var(--mono); color: var(--fl-sky) }
+.fl-position .fl-options { display: block; width: 100%; }
+.fl-position .fl-options > span { display: none; }
+.fl-position .fl-row { gap: 5px; }
+.fl-position button { flex: 1; min-width: 0; padding-inline: 2px; }
 .fl-strip, .fl-cuts, .fl-split { display: flex; gap: 7px; justify-content: center; }
 .fl-strip > *, .fl-split > * {
   flex: 1;
@@ -230,7 +178,6 @@
 .fl-meter i { display: block; background: var(--fl-sky); height: 100%; border-radius: inherit; transition: width .12s ease; }
 .fl-meter[data-gold="true"] i { background: var(--fl-moon); }
 .fl-meter[data-gold="true"] strong { color: var(--fl-moon); }
-.fl-count { display: grid; gap: 4px; }
 .fl-chart { display:grid; grid-template-columns:max-content minmax(0,1fr); column-gap:.32em; align-items:stretch; width:100%; max-width:650px; margin:auto; }
 .fl-scale { position:relative; min-width:2.7em; font: 500 12px/1 var(--mono, monospace); font-variant-numeric:tabular-nums; color:#c0d8e6 }
 .fl-scale span { position:absolute; right:0; transform:translateY(-50%); }
@@ -262,8 +209,6 @@
 .fl-deck, .fl-order { display: grid; gap: 7px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .fl-order > div { display: flex; align-items: center; gap: 8px; color: var(--fl-dim); }
 .fl-order span { color: var(--fl-moon); }
-.fl-letters { display: grid; gap: 6px; }
-.fl-letters small { display: inline-block; width: 4.8em; }
 .fl-lab summary { cursor: pointer; font-size: 13px; color: var(--fl-sky); }
 .fl-lab details > div { padding-block: 10px 0; color: var(--fl-dim); font-size: 14px; }
 .fl-custom { display: grid; gap: 8px; }
@@ -278,16 +223,6 @@
   user-select: text;
 }
 @container first (max-width: 620px) {
-  .fl-weather { grid-template-columns: repeat(2, 1fr); }
-  .fl-weather .fl-stamp {
-    width: 20px;
-    height: 20px;
-    position: absolute;
-    top: 5px;
-    right: 5px;
-  }
-  .fl-weather section { gap: 3px; padding: 7px; }
-  .fl-weather section > strong { font-size: 18px; }
   .fl-board, .fl-script { padding: 12px; }
   .fl-deck, .fl-order { grid-template-columns: 1fr; gap: 5px; }
   .fl-position .fl-row { gap: 2px; }
@@ -296,15 +231,13 @@
 @container first (max-width: 460px) {
   .fl-board, .fl-script { padding: 10px; gap: 10px; font-size: 14px; }
   .fl-task { font-size: 15px; }
-  .fl-strip, .fl-footer, .fl-weather { gap: 4px; }
-  .fl-weather section > small { justify-self: start; letter-spacing: .06em }
-  .fl-path { font-size: 13px; line-height: 1.45; gap: .2em .5em }
+  .fl-strip, .fl-footer { gap: 4px; }
   .fl-options { gap: 5px; }
   .fl-options > span { min-width: 4.5em; }
   .fl-options .fl-row { gap: 4px; }
   .fl-options button { min-width: 32px; padding-inline: 8px; }
   .fl-position .fl-row { gap: 2px; }
-  .fl-position button, .fl-weather button { padding-inline: 0; min-width: 0; }
+  .fl-position button { padding-inline: 0; min-width: 0; }
   .fl-cuts span { font-size: 16px; }
   .fl-output { font-size: 16px; }
   .fl-strip > * { font-size: 17px; }
@@ -324,42 +257,5 @@
   .fl-lab button, .fl-meter i { transition: none; }
 }
 
-.fl-evening {
-  width: min(100%, 420px);
-  aspect-ratio: 2.76;
-  position: relative;
-  overflow: hidden;
-  margin-inline: auto;
-  border-radius: .46em;
-}
-.fl-evening img {
-  width: 164%;
-  max-width: none;
-  height: auto;
-  position: absolute;
-  left: -32%;
-  top: 50%;
-  transform: translateY(-47%);
-}
 .fl-opening {color:var(--fl-moon);margin:0;text-align:center}
 .fl-draws {color:var(--fl-dim);line-height:1.75;font-variant-numeric:tabular-nums}
-
-/* All four cards stay tappable on a phone held sideways. */
-@media (max-height: 440px) {
-  @container first (min-width: 445px) {
-    .fl-lab[data-id=branch] .lab-leaf { gap: 6px }
-    .fl-weather { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px }
-    .fl-weather section { gap: 2px; padding: 4px }
-    .fl-weather section > small { justify-self: start; font-size: 11px; letter-spacing: .035em }
-    .fl-weather section > strong { font-size: 17px; line-height: 1.15 }
-    .fl-weather .fl-stamp { position: absolute; top: 3px; right: 4px; width: 18px; height: 18px }
-    .fl-weather button { font-size: 13px; min-height: 35px }
-    .fl-weather .fl-row { gap: 3px }
-    .fl-lab[data-id=branch] .fl-board { padding: 5px; gap: 3px }
-    .fl-lab[data-id=branch] .fl-task { font-size: 14px; line-height: 1.55 }
-    .fl-path { font-size: 13px }
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .fl-stamp g { animation: none }
-}

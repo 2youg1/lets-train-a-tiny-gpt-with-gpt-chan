@@ -6,14 +6,17 @@ import bell from './sounds/bell.wav?inline'
 
 // Keep the two short samples in the offline bundle. The room, story cues and
 // controls share one AudioContext, but closing a scene must not cut off a click.
-type Sound = 'hover' | 'down' | 'up' | 'tick'
+type Sound = 'hover' | 'down' | 'up' | 'tick' | 'transport' | 'rewind' | 'deliver'
 const voices: Record<Sound, [sample: number, rate: number, gain: number, delay: number][]> = {
   hover: [[1, 1.5, 0.048, 0]],
   down: [[0, 1, 0.18, 0], [1, 0.75, 0.047, 0.005]],
   up: [[0, 1.5, 0.065, 0], [1, 1, 0.135, 0.009]],
   tick: [[0, 2, 0.06, 0]],
+  deliver: [[0, .81, .091, 0], [1, .62, .07, .024]],
+  transport: [[0, .88, .16, 0], [0, 1.33, .082, .028], [1, .67, .039, .035]],
+  rewind: [[0, 1.75, .1, 0], [0, 1.21, .14, .03], [0, .81, .085, .065]],
 }
-const selector = 'button, a[href], summary, select, input:is([type=checkbox],[type=radio],[type=range])'
+const selector = 'button, a[href], summary, select, input:is([type=checkbox],[type=radio],[type=range]), [data-touch-control]'
 function control(target: EventTarget | null) {
   const el = target instanceof Element && target.closest<HTMLElement>(selector)
   if (!el || el.matches(':disabled') || el.closest('[inert], [aria-disabled=true], .waveview, .hand-action')) return
@@ -52,7 +55,7 @@ export function feedback(prefs: () => Journal['prefs'], signal: AbortSignal) {
   function play(kind: Sound) {
     if (!level()) return
     const now = performance.now()
-    if (kind === 'hover' || kind === 'tick') {
+    if (kind === 'hover' || kind === 'tick' || kind === 'deliver') {
       // Hover must neither start the soundtrack nor queue notes before a gesture.
       if (!navigator.userActivation?.hasBeenActive || now - lastSoft < 94 || now - lastDown < 70) return
       if (kind === 'hover' && !prefs().hoverSounds) return
@@ -66,7 +69,7 @@ export function feedback(prefs: () => Journal['prefs'], signal: AbortSignal) {
       bus.gain.value = level()
       bus.connect(ctx.destination)
     }
-    const gap = kind === 'up' ? Math.max(0, 36 - (now - lastDown)) / 1000 : 0
+    const gap = ['up', 'rewind', 'transport'].includes(kind) ? Math.max(0, 36 - (now - lastDown)) / 1000 : 0
     void load(ctx).then((buffers) => {
       if (!level() || signal.aborted || performance.now() - now > 120) return
       const when = ctx.currentTime + gap
@@ -102,13 +105,18 @@ export function feedback(prefs: () => Journal['prefs'], signal: AbortSignal) {
   document.addEventListener('click', (e) => {
     const el = control(e.target)
     if (!el || !e.isTrusted || e.button !== 0) return
-    play('up')
-    if (!prefs().fx || el.matches('input,select') || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (el.dataset.contact) play(el.dataset.contact === 'rewind' ? 'rewind' : 'transport')
+    else if (!el.hasAttribute('data-own-sound')) play('up')
+    if (!prefs().fx || el.matches('input,select,[data-contact]') || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     el.animate?.([{ scale: '0.978' }, { scale: '1.008', offset: 0.58 }, { scale: '1' }],
       { duration: 175, easing: 'ease-out' })
   }, options)
   document.addEventListener('input', (e) => {
-    if (control(e.target)?.matches('input[type=range]')) play('tick')
+    const el = control(e.target)
+    if (!(el instanceof HTMLInputElement) || el.type !== 'range') return
+    // Before the slider updates the view, this is the highest unnotified
+    // score. Crossing several windows at once still sounds just one stamp.
+    play(el.valueAsNumber <= Number(el.dataset.nextTicket) ? 'deliver' : 'tick')
   }, options)
   document.addEventListener('visibilitychange', mix, { signal })
   signal.addEventListener('abort', () => bus?.disconnect(), { once: true })

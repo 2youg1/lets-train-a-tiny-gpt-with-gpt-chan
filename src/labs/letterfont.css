@@ -1,0 +1,8 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+@font-face {
+  font-family: "Rain Letter";
+  src: url('../fonts/RainLetter.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}

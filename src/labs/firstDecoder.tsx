@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
-import { createMemo, createSignal, For, onCleanup, Show } from 'solid-js'
-import { type Lab, Meter, Options, Slider, Trace, pct, py, seq, swapAt, vector } from './firstKit'
+import { createMemo, createSignal, For, Show } from 'solid-js'
+import { type Lab, Meter, Options, Slider, pct, py, seq, swapAt, vector } from './firstKit'
 import {candidates,sampleLetter} from './firstSampling'
-import { keepsake } from './keepsake'
-import { RainModel, lines, contextLength, width, vocab } from './firstModel'
+export { train } from './letterpress'
 
 export function residual(): Lab {
   const x = [3, -2]
@@ -149,122 +148,5 @@ while not s.endswith("。"):
             break
     s += ch
 print(s)`,
-  }
-}
-
-export function train(): Lab {
-  const model = new RainModel()
-  const untrained = new RainModel()
-  const prompts = ['雨停', '明天', '晚安', '我']
-  const [busy, setBusy] = createSignal(false)
-  const [point, setPoint] = createSignal(0)
-  const [losses, setLosses] = createSignal([model.loss()])
-  const [pick, setPick] = createSignal(0)
-  const [text, setText] = createSignal('')
-  const [custom, setCustom] = createSignal('')
-  const [temperature, setTemperature] = createSignal(0.8)
-  const prefix = () => custom() || prompts[pick()]
-  const invalid = () => [...prefix()].find(ch => !vocab.includes(ch))
-  const warning = () => invalid() ? `「${invalid()}」还不在字表里。换个字，我等你。` : ''
-  const [usedSeed,setUsedSeed]=createSignal(118)
-  const before = createMemo(() => warning() ? '…' : untrained.sample(prefix(), temperature(), usedSeed()))
-  const loss = () => losses()[losses().length - 1]
-  const remaining = () => point() < 360
-  let timer: ReturnType<typeof setTimeout> | undefined
-  let seed = 118
-  onCleanup(() => clearTimeout(timer))
-
-  function restartSample() {
-    setText('')
-    seed = 118
-    setUsedSeed(118)
-  }
-  function sample(auto: boolean) {
-    setUsedSeed(seed)
-    setText(model.sample(auto ? prompts[0] : prefix(), auto ? 0.8 : temperature(), seed))
-    seed += 307
-  }
-  function run(auto: boolean) {
-    if (busy()) return
-    if (auto) {
-      setPick(0)
-      setCustom('')
-      setTemperature(0.8)
-      seed = 118
-      if (model.step > 0) { sample(true); return }
-    }
-    if (!remaining()) return
-    const stop = model.step + 120
-    setBusy(true)
-    restartSample()
-    function advance() {
-      model.train(10)
-      const current = model.loss()
-      setPoint(model.step)
-      setLosses(a => [...a, current])
-      if (model.step < stop) timer = setTimeout(advance, 32)
-      else {
-        setBusy(false)
-        if (auto) sample(true)
-      }
-    }
-    timer = setTimeout(advance, 16)
-  }
-
-  return {
-    task: '在这台设备上训练你的第一只小模型。跑 120 步，再选一个开头，让它写到换行或长度上限。读不通也可以收下。',
-    hint: '先按「训练 120 步」，等曲线画完，再按「采样」。要是第一封没读懂，换个开头，或再练一轮。',
-    busy,
-    view: () => <>
-      <small>{lines.length} 句 · 字表 {vocab.length} · 单层单头 · {width} 维 · 上下文 {contextLength} · {model.count.toLocaleString('en-US')} 个参数</small>
-      <div class="fl-pair">
-        <strong>{point()} 步</strong>
-        <span>
-          {point() ? '训练损失' : '起点损失'}　{losses()[0].toFixed(3)}
-          <Show when={point()>0}> → <em>{loss().toFixed(3)}</em></Show>
-        </span>
-      </div>
-      <Trace left="0 步" middle="180 步" right="360 步" samples={37}
-        label="每十步重新计算全部短句的平均训练损失" max={4.4} values={losses()} />
-      <Options name="开头" items={prompts} selected={custom() ? -1 : pick()} disabled={busy()} set={i => {
-        setPick(i); setCustom(''); restartSample()
-      }} />
-      <details>
-        <summary>自己写开头　·　温度 {temperature().toFixed(1)}</summary>
-        <div class="fl-custom">
-          <label>开头
-            <input type="text" placeholder={prompts[pick()]} maxlength={contextLength - 1}
-              autocomplete="off" disabled={busy()} value={custom()}
-              onInput={e => { setCustom(e.currentTarget.value); restartSample() }} />
-            <small>{custom().length} / {contextLength - 1}</small>
-          </label>
-          <small>可用的字　{vocab.slice(1).join('')}</small>
-          <Slider name="温度" min={0.3} max={1.8} step={0.1} disabled={busy()} n={temperature()}
-            text={temperature().toFixed(1)} set={v => { setTemperature(v); restartSample() }} />
-        </div>
-      </details>
-      <Show when={warning()}><em role="status">{warning()}</em></Show>
-      <div class="fl-row">
-        <button type="button" disabled={busy() || !remaining()} onClick={() => run(false)}>
-          {busy() ? '正在训练…' : !remaining() ? '已练满 360 步' : point() ? '再练 120 步' : '训练 120 步'}
-        </button>
-        <button type="button" disabled={busy() || !point() || !!warning()} onClick={() => sample(false)}>
-          {text() ? '再采样' : '采样'}
-        </button>
-      </div>
-      <div class="fl-letters">
-        <div><small>训练前</small>{before()}</div>
-        <div><small>训练后</small><strong>{text() || '等待采样…'}</strong>{text() && text() === prefix() && <small>它紧接着抽到了换行，收笔了。</small>}</div>
-      </div>
-      <small>同一开头　·　温度 {temperature().toFixed(1)}　·　种子 {usedSeed()}<br/>
-        再采样会给两边换同一颗种子。训练集很小，它可能背出原句。</small>
-      <details><summary>查看这 {lines.length} 句训练语料</summary><div>{lines.join('　')}</div></details>
-    </>,
-    demo: () => run(true),
-    check: () => warning() || (busy() ? '等它把这一轮写完。' : !point() ? '先训练一轮。它现在还只会随机猜。'
-      : !text() ? '选个开头，再给它一次落笔的机会。' : ''),
-    result: () => `${point()} 步 · 损失 ${loss().toFixed(3)}　「${text()}」`,
-    note: '每步抽四句，用 Adam 更新参数。这条曲线只说明它越来越熟悉这 24 句。我把 2,280 个参数缝在信纸后面了。收进手账后，在「自由研究 → Python 练习本 → 实验手账」打开就能接着写，改改 prompt 试试。',
-    code: () => keepsake(model, prefix(), temperature(), usedSeed(), text()),
   }
 }

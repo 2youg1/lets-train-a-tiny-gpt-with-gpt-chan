@@ -61,52 +61,7 @@ print(round(loss, 3))`,
   }
 }
 
-export function gradient(): Lab {
-  const [lr, setLr] = createSignal(0.1)
-  const [path, setPath] = createSignal([-3])
-  const [rates, setRates] = createSignal<number[]>([])
-  const w = () => path()[path().length - 1]
-  const grad = () => 2 * (w() - 3)
-  const step = () => {
-    setRates(a => [...a, lr()])
-    setPath(a => [...a, w() - lr() * grad()])
-  }
-  const values = seq(241).map(i => ((i - 120) / 10) ** 2)
-  const focus = () => Math.round((w() + 9) * 10)
-  const rounded = (n: number) => +n.toFixed(4)
-  return {
-    task: '把参数 w 从 −3 移到谷底 3 附近，误差小于 0.1。调学习率，点「沿坡下一步」。三步内没到就从头试。',
-    hint: '梯度是 2 × (w − 3)。起点的梯度等于 −12，向右要走 6 格。试试学习率 0.5。',
-    view: () => <>
-      <div class="fl-pair"><span>损失 (w − 3)²</span><em>{rounded((w() - 3) ** 2)}</em></div>
-      <Trace left="−9" middle="3" right="15" values={values} max={144} label="谷底位于 w 等于 3" focus={focus()} />
-      <div class="fl-pair"><strong>w = {rounded(w())}</strong><span>梯度 {rounded(grad())}</span></div>
-      <Slider name="学习率" min={0.05} max={1.1} step={0.05} n={lr()} set={setLr} text={lr().toFixed(2)} />
-      <div class="fl-row">
-        <button type="button" disabled={path().length > 3} onClick={step}>沿坡下一步　{path().length - 1} / 3</button>
-        <button type="button" class="fl-quiet" onClick={() => { setPath([-3]); setRates([]) }}>回到起点</button>
-      </div>
-    </>,
-    demo: () => { setLr(0.5); setPath([-3, 3]); setRates([0.5]) },
-    check() {
-      const gap = Math.abs(w() - 3)
-      if (gap < 0.1) return ''
-      if (path().length === 1) return '试着走一步。光调学习率，位置还不会变。'
-      if (path().length > 3) return '三步走完了。点「回到起点」。我还给你留着这只碗。'
-      const change = gap - Math.abs(path().at(-2)! - 3)
-      if (change > 1e-8) return '刚才那一步越过了碗底，还比原来更高。把步子收小一点。'
-      if (Math.abs(change) < 1e-8) return '看，两边一样高。照刚才的 1.0 走，只会来回摆。试试 0.5。'
-      return `走近了。现在离 3 还有 ${rounded(gap)} 格。把学习率拨到 0.5，看看这一回落在哪儿。`
-    },
-    result: () => path().map(rounded).join(' → '),
-    note: '每一步用旧参数减去学习率乘以梯度。方向来自斜率，步长受学习率控制。0.5 在这个小例子里很合适，换个损失函数就要重新斟酌。',
-    code: () => `w = -3.0
-for lr in ${py(rates())}:
-    grad = 2 * (w - 3)
-    w = w - lr * grad
-    print(w, (w - 3) ** 2)`,
-  }
-}
+export { gradient } from './gradient'
 
 export function overfit(): Lab {
   const [selected, setSelected] = createSignal(7)
