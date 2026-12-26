@@ -120,7 +120,7 @@
 .fl-position .fl-options > span { display: none; }
 .fl-position .fl-row { gap: 5px; }
 .fl-position button { flex: 1; min-width: 0; padding-inline: 2px; }
-.fl-strip, .fl-cuts, .fl-split { display: flex; gap: 7px; justify-content: center; }
+.fl-strip, .fl-split { display: flex; gap: 7px; justify-content: center; }
 .fl-strip > *, .fl-split > * {
   flex: 1;
   display: grid;
@@ -145,9 +145,6 @@
   text-align: center;
   border-block: 1px solid var(--fl-line);
 }
-.fl-cuts { align-items: center; gap: 0; }
-.fl-cuts span { flex: 1; text-align: center; font-size: 21px; font-family: var(--serif, serif); }
-.fl-cuts button { padding: 0; width: clamp(20px, 7cqw, 36px); font-size: 19px; }
 .fl-matrix, .fl-mask, .fl-position { display: grid; gap: 6px; }
 .fl-matrix span {
   padding: 6px 0;
@@ -188,15 +185,6 @@
 .fl-trace polyline { stroke: currentColor; fill: none; stroke-width: 2.6px; stroke-linejoin: round; }
 .fl-trace circle { fill: currentColor; stroke: #192848; stroke-width: 2px; }
 .fl-trace g { color: var(--fl-moon); }
-.fl-mask { margin: auto; width: min(100%, 360px); text-align: center; grid-template-columns: 2em repeat(4, 1fr); align-items: center; }
-.fl-mask span { color: var(--fl-dim); }
-.fl-mask button { padding: 0; color: var(--fl-sky); }
-.fl-mask button[aria-pressed="true"] {
-  color: var(--fl-moon);
-  background: repeating-linear-gradient(135deg, #f6d99d0f 0 4px, transparent 4px 8px);
-  border-color: #f6d99d60;
-  box-shadow: none;
-}
 .fl-position { grid-template-columns: repeat(3, 1fr); }
 .fl-position > div > div:not(.fl-options) {
   text-align: center;
@@ -238,7 +226,6 @@
   .fl-options button { min-width: 32px; padding-inline: 8px; }
   .fl-position .fl-row { gap: 2px; }
   .fl-position button { padding-inline: 0; min-width: 0; }
-  .fl-cuts span { font-size: 16px; }
   .fl-output { font-size: 16px; }
   .fl-strip > * { font-size: 17px; }
   .fl-slider, .fl-meter { grid-template-columns: minmax(4.4em, auto) minmax(32px, 1fr) minmax(3.5em, auto); column-gap: 6px; }
@@ -251,7 +238,6 @@
   .fl-footer .fl-confirm { width: 100%; }
   .fl-row { gap: 4px; }
   .fl-slider, .fl-meter { font-size: 12px; }
-  .fl-cuts button { width: 17px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .fl-lab button, .fl-meter i { transition: none; }
@@ -259,3 +245,12 @@
 
 .fl-opening {color:var(--fl-moon);margin:0;text-align:center}
 .fl-draws {color:var(--fl-dim);line-height:1.75;font-variant-numeric:tabular-nums}
+
+@media(max-height:675px){
+  @container first (max-width:435px){
+    .fl-lab[data-id=transformer] .fl-board {gap:6px;padding:6px}
+    .fl-lab[data-id=transformer] .lab-leaf {gap:6px}
+    .fl-lab[data-id=transformer] .fl-task {line-height:1.55}
+    .fl-lab[data-id=transformer] .fl-order {line-height:1.5;gap:1px}
+  }
+}

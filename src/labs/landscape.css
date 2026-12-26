@@ -1,0 +1,159 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* On short screens the page turn and the answers share a row. Reserve the
+   entire left column, even if a translation or large type wraps the buttons. */
+@media (max-height:460px) and (min-width:530px) {
+  .panel[data-page=lab] :is(.fl-lab,.st-lab) {position:relative}
+  .panel[data-page=lab] .lab-page[data-turn=true] .lab-turn {
+    position:absolute;
+    left:0;
+    bottom:0;
+    width:clamp(108px,23vw,155px);
+    min-height:36px;
+    gap:8px;
+    white-space:nowrap;
+  }
+  .panel[data-page=lab] :is(.fl-lab,.st-lab):has(.lab-page[data-turn=true]) :is(.fl-footer,.st-actions) {
+    margin-left:clamp(116px,25vw,164px);
+    justify-content:flex-end;
+  }
+}
+@media (max-height:460px) {
+  @container first (min-width:445px) {
+    .fl-lab:is([data-id=list],[data-id=queue],[data-id=tensor],[data-id=embed],[data-id=split],[data-id=loss],
+      [data-id=overfit],[data-id=attention],[data-id=position],[data-id=residual],[data-id=transformer]) {
+      & .lab-leaf{gap:5px}
+      & .fl-task{font-size:14px;line-height:1.5}
+      & .fl-board{padding:6px;gap:5px;font-size:14px}
+    }
+    .fl-lab .fl-strip>*{padding-block:2px;font-size:17px}
+    .fl-lab .fl-strip small,.fl-lab .fl-split small {font-size:12px}
+    .fl-lab[data-id=tensor] .fl-matrix span {padding-block:4px}
+    .fl-lab[data-id=split] .fl-split {grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
+    .fl-lab[data-id=split] .fl-split>* {padding-block:4px}
+    .fl-lab:is([data-id=loss],[data-id=overfit]) .fl-chart {max-width:325px}
+    .fl-lab[data-id=attention] .fl-board {grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}
+    .fl-lab[data-id=attention] :is(.fl-pair,.fl-slider){grid-column:1/-1}
+    .fl-lab[data-id=attention] .fl-meter {grid-template-columns:minmax(2em,auto) minmax(48px,1fr) 3.8em;column-gap:6px}
+    .fl-lab[data-id=residual] .fl-output {font-size:16px;padding-block:3px}
+    .fl-lab[data-id=position] .fl-position > div > div:not(.fl-options) {padding:2px;font-size:16px;margin-bottom:4px}
+    .fl-lab[data-id=position] .fl-position small {font-size:13px}
+    .fl-lab[data-id=transformer] .fl-board {grid-template-columns:1fr 1fr;gap:4px 8px}
+    .fl-lab[data-id=transformer] .fl-deck {grid-template-columns:1fr 1fr;gap:4px}
+    .fl-lab[data-id=transformer] .fl-deck button {padding-inline:1px}
+    .fl-lab[data-id=transformer] .fl-order {grid-template-columns:1fr;gap:1px}
+    .fl-lab[data-id=transformer] .fl-row {grid-column:1/-1}
+    .fl-lab[data-id=embed] .fl-board{grid-template-columns:1fr 1fr;column-gap:12px}
+    .fl-lab[data-id=embed] .fl-lookup{grid-area:1 / 2 / 3 / 3;gap:2px}
+    .fl-lab[data-id=embed] .fl-lookup button{padding:1px;min-height:28px;font-size:13px}
+    .fl-lab[data-id=embed] .fl-lookup span{padding:0}
+    .fl-lab[data-id=embed] :is(.picked-pair,.pair-actions){font-size:13px}
+    .fl-lab[data-id=embed] .picked-pair>div {gap:3px}
+    .fl-lab[data-id=embed] .picked-pair code{font-size:12px}
+    .fl-lab[data-id=embed] .pair-actions button{padding-inline:5px}
+  }
+  @container st-lab (min-width:445px) {
+    .st-lab:not([data-id=windbells],[data-id=speedrun],[data-id=metric],[data-id=kv],[data-id=comm]) {
+      & .st-kicker:not(:has(span)){display:none}
+      & .st-kicker:has(span){margin-bottom:0;line-height:1.45}
+      & .st-task {font-size:14px;line-height:1.45}
+      & .st-console {margin-top:5px;padding:6px 8px;gap:6px}
+    }
+    .st-lab .st-console>.st-select {grid-template-columns:minmax(5em,max-content) minmax(0,1fr);gap:8px}
+    .st-lab .st-select button {padding-block:3px;min-height:34px;min-width:32px}
+    .st-lab .st-tiles {grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+    .st-lab .st-tiles button {padding:4px 7px;min-height:36px}
+    .st-lab[data-id=tally] .fd-pictures {grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+    .st-lab[data-id=tally] .fd-pictures li {padding:2px 0}
+    .st-lab[data-id=tally] .fd-pictures li svg {max-height:26px}
+    .st-lab[data-id=bfs] .st-console:has(.fd-route) {grid-template-columns:1.4fr 1fr;gap:8px}
+    .st-lab[data-id=bfs] .fd-route{grid-column:1;grid-row:1/span 4}
+    .st-lab[data-id=bfs] .fd-places{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .st-lab[data-id=bfs] .st-console:has(.fd-route) > :not(.fd-route){grid-column:2}
+    .st-lab[data-id=chain][data-step="1"] .st-console{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+    .st-lab[data-id=chain] .fd-flight {grid-row:1/span 4;grid-column:1}
+    .st-lab[data-id=chain] .st-metrics {grid-column:2}
+    .st-lab[data-id=chain] .st-note {grid-column:1/-1;grid-row:5}
+    .st-lab[data-id=headmix] .st-console:has(.fd-half){grid-template-columns:1fr 1fr}
+    .st-lab[data-id=headmix] .st-select{grid-column:1/-1}
+    .st-lab[data-id=xorgate] .fd-mixing {grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+    .st-lab[data-id=xorgate] .fd-truth>div {padding-block:1px}
+    .st-lab[data-id=xorgate] .fd-mixing>div{gap:5px}
+    .st-lab[data-id=baseline] .st-columns button{gap:2px;padding-block:2px}
+    .st-lab[data-id=baseline] .st-columns button>span {height:42px}
+    .st-lab[data-id=byteprice][data-step="1"] .st-console {grid-template-columns:42% 1fr;align-items:center}
+    .st-lab[data-id=byteprice] .fd-subtitle {gap:4px;white-space:nowrap;font-size:13px;padding:4px 2px;margin:0}
+    .st-lab[data-id=byteprice] .fd-subtitle b {font-size:15px}
+    .st-lab[data-id=byteprice] .st-console .fd-keys {grid-column:1/-1;grid-row:2}
+    .st-lab[data-id=byteprice] .fd-utf {min-height:44px;height:auto;gap:2px;margin:0}
+    .st-lab[data-id=byteprice] .fd-utf [data-glyph]{font-size:12px;min-width:0;flex:1;padding:2px}
+    .st-lab[data-id=byteprice][data-step="1"] .st-select{grid-column:1/-1}
+    .st-lab:is([data-id=packing],[data-id=gradclip]) .fd-deck{grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+    .st-lab[data-id=profile] .st-profile{grid-template-columns:1fr 1fr}
+    .st-lab[data-id=profile] .st-profile button{padding:4px}
+    .st-lab[data-id=notches] .fd-set .st-select button {min-height:28px;padding-block:2px}
+    .st-lab[data-id=notches] .fd-set .st-select {margin:1px 0}
+    .st-lab[data-id=rules] .st-review {padding:2px 4px}
+    .st-lab[data-id=rules] .st-review>div{padding:0;line-height:1.4}
+    .st-lab[data-id=rules] .st-review button{min-height:27px;padding:1px 0}
+    .st-lab[data-id=rules] .st-review button b{font-size:11px}
+    .st-lab[data-id=redraw] .fd-lots {grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+    .st-lab[data-id=redraw] .fd-slipbox {padding:2px 4px;gap:2px;line-height:1.2}
+    .st-lab[data-id=redraw] .fd-slipbox>div {min-height:32px;gap:3px}
+    .st-lab[data-id=redraw] .fd-slipbox button{width:32px;min-width:30px;min-height:32px}
+    .st-lab[data-id=benchmark] .agreement summary{min-height:32px}
+    .st-lab[data-id=benchmark] .agreement svg{height:28px;width:28px}
+    .st-lab[data-id=packing][data-step="1"] .fd-deck{grid-template-columns:1.25fr 1fr}
+    .st-lab[data-id=packing] .fd-trays {margin:4px 0;gap:3px}
+    .st-lab[data-id=packing] .fd-tray {padding:2px}
+    .st-lab[data-id=packing] .fd-tray>span{min-height:27px;padding:0;font-size:16px}
+    .st-lab[data-id=packing] .fd-pantry button {padding:1px;gap:0;min-height:40px}
+    .st-lab[data-id=packing] .fd-pantry b {font-size:13px}
+    .st-lab[data-id=packing] .fd-counter button {min-height:32px;padding:2px 6px}
+    .st-lab[data-id=schedule] .st-schedule {height:63px}
+    .st-lab[data-id=gqa] .st-console,.st-lab[data-id=decode] .st-console {
+      grid-template-columns:minmax(0,1fr) minmax(0,1.38fr);
+      align-items:start;
+    }
+    .st-lab:is([data-id=gqa],[data-id=decode]) .st-select {grid-template-columns:1fr;gap:4px}
+    .st-lab:is([data-id=gqa],[data-id=decode]) .st-select button {min-height:34px}
+    .st-lab[data-id=gqa] .group-loom,.st-lab[data-id=decode] .arrival-clock {grid-area:1 / 2 / 3 / 3}
+    .st-lab:is([data-id=gqa],[data-id=decode]) :is(.st-note,.st-metrics){grid-column:1/-1}
+    .st-lab[data-id=decode] .arrival-clock {padding:6px;gap:7px}
+    .st-lab[data-id=decode] :is(.arrival-help,.arrival-check){font-size:12px}
+    .st-lab[data-id=gqa] .group-legend{font-size:12px}
+    .st-lab[data-id=gqa] .st-bar {grid-template-columns:max-content 1fr auto;gap:7px}
+  }
+}
+
+@media (max-height:460px) {
+  @container first (min-width:445px) {
+    .fl-lab:is([data-id=train],[data-id=generate]) .fl-task{font-size:14px;line-height:1.45}
+    .fl-lab:is([data-id=train],[data-id=generate]) .lab-leaf{gap:4px}
+    .fl-lab[data-id=generate] .sampling-review summary{min-height:24px}
+    .fl-lab[data-id=generate] .sampling-paper {min-height:54px}
+    .fl-lab[data-id=generate] .fl-options button{min-height:34px;padding-block:3px}
+    .fl-lab[data-id=generate] .sampling-machine{grid-template-rows:auto auto minmax(44px,auto);gap:4px}
+    .bonus-lab:not([data-id=bonus-stack]) {
+      & .lab-leaf{gap:4px}
+      & :is(.fl-task,.bonus-story){font-size:14px;line-height:1.4}
+      & .bonus-board{padding:0;border:0;gap:4px}
+    }
+    .bonus-lab .bonus-pair{grid-template-columns:1.5fr minmax(175px,1fr);gap:8px}
+    .bonus-lab[data-id=bonus-trie] .bonus-side {grid-template-columns:1fr;gap:4px}
+    .bonus-lab[data-id=bonus-trie] .bonus-side button {padding:3px;min-height:34px;font-size:13px}
+    .bonus-lab .bonus-tree {height:148px}
+    .bonus-lab .bonus-tree button{width:36px;min-height:35px}
+    .bonus-lab[data-id=bonus-heap] .bonus-stream {grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+    .bonus-lab[data-id=bonus-heap] .bonus-stream span {padding:1px 2px;font-size:13px}
+    .bonus-lab[data-id=bonus-heap] .bonus-side {grid-template-columns:1fr;gap:3px;font-size:13px}
+    .bonus-lab[data-id=bonus-heap] .bonus-heap {height:109px}
+    .bonus-lab .bonus-heap button{height:40px;gap:4px}
+    .bonus-lab .bonus-dag {--dag-height:134px}
+    .bonus-lab .bonus-dag button{height:46px}
+    .bonus-lab .bonus-dag button[data-node=L]{width:21cqw}
+    .bonus-lab .bonus-dag button[data-node=s]{width:18cqw}
+    .bonus-lab[data-id=bonus-hash] .card-cabinet {grid-template-columns:1fr 1fr;padding:5px}
+    .bonus-lab[data-id=bonus-hash] .card-cabinet>.fl-pair,.bonus-lab[data-id=bonus-hash] .absent-slip {grid-column:1/-1}
+    .bonus-lab[data-id=bonus-hash] .bonus-drawer {min-height:46px}
+  }
+}

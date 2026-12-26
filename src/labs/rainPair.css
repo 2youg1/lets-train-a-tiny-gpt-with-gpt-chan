@@ -56,3 +56,16 @@
     padding-inline: 7px;
   }
 }
+
+@media(max-height:680px){
+  @container first (max-width:420px){
+    .fl-lab[data-id=embed] .lab-leaf{gap:5px}
+    .fl-lab[data-id=embed] .fl-board{padding:2px 5px;gap:6px;border:0}
+    .fl-lab[data-id=embed] .fl-task {line-height:1.55}
+    .fl-lab[data-id=embed] .picked-pair {gap:2px}
+    .fl-lab[data-id=embed] .picked-pair b {padding:.2em}
+    .fl-lab[data-id=embed] .fl-lookup {gap:2px}
+    .fl-lab[data-id=embed] .fl-lookup button {min-height:33px;padding:1px 4px}
+    .fl-lab[data-id=embed] .fl-lookup span {padding:1px}
+  }
+}

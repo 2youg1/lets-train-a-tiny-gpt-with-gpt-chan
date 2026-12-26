@@ -5,8 +5,10 @@ import {
 } from './secondKit'
 
 import {examples, grade as gradeAnswer, criteria, lateReplies, facts, gradeLetters, passedLetters,
-  formats as names, fmtA, fmtB, protocol, result, sizes, hits, minLong, minQuestions} from '../content/protocol'
+  formats as names, fmtA, fmtB, result, sizes, hits, minLong, minQuestions} from '../content/protocol'
 import {families, sources, heldOut, variantsOf, mixed, months, newForecast, checkSnapshot, onTime} from '../content/exam'
+
+import { agreed, conditions, ProtocolSlip, Standings } from './protocolSlip'
 
 export function leak():Trial {
   const held = picks()
@@ -14,10 +16,9 @@ export function leak():Trial {
   const known = picks()
   return {
     rounds:[{
-      task:'要测模型会不会读从未见过的时刻表。「白鹭」原表属于测试集。把它和所有同源题一起移入测试集，另外两张表留给训练。',
+      task:'考一张没见过的表。点亮「白鹭」和它的同源题留作测试，其余拿来训练。',
       hint:'同一张表生成的改写题、翻译题，甚至答案不同的题，也共享原始信息。按表的名字分组。',
       view:()=> <>
-        <p class="st-note">未选中归入训练，点亮归入测试。名称代表原始表格。</p>
         <Tiles labels={sources.map(pair=>pair.join(' · '))}
           selected={held.has} toggle={held.toggle}/>
         <div class="st-metrics">
@@ -154,16 +155,19 @@ export function benchmark():Trial {
   const aggregate=(id:'A'|'B')=>result(id,weight()).mark
   return {
     rounds:[{
-      task:'翻回开封前的记录。要替值班员挑个写回信的帮手，只比较模型。哪四条约定该事先写进协议？',
+      task:'替值班员挑一个写回信的模型。开封前该定下哪四条约定？',
       hint:'同一份题、同一份生成预算、先写指标和报告计划。不要看了结果再换条件，也别拿测试题调提示词。',
-      view:()=> <><p class="st-note">接待处的要求　{protocol}</p><Tiles labels={['锁定未见过的题与版本','看完结果再决定主要指标','统一提示词和生成预算','测试题拿来调提示词','预设主指标与最低分项要求','公布各类结果与复跑方法']}
-        selected={locked.has} toggle={locked.toggle}/></>,
-      solve:()=>locked.set([0,2,4,5]),
+      view:()=> <>
+        <ProtocolSlip step={1} chosen={locked.items()} />
+        <Tiles labels={conditions} selected={locked.has} toggle={locked.toggle}/>
+      </>,
+      solve:()=>locked.set(agreed),
       check:()=>locked.has(1)||locked.has(3)?'这样测试集会影响我们的决定。把看了答案才做的事留给开发集。':locked.items().length<4?`还差 ${4-locked.items().length} 项。题目、条件、判分办法、复跑记录，少了哪一栏？`:''
     },{
       task:'先拿开发集校对判分器。要求只回答时间 19:00，允许全角数字、全角冒号和两端空白。找一组规则，让前两条通过、后两条退回。',
       hint:'只去空白，还剩全角字符。把全半角也统一，再要求整个答案恰好相等，这样「不是 19:00」就不会蒙混过关。',
       view:()=> <>
+        <ProtocolSlip step={2} chosen={locked.items()} />
         <Select label="预处理" choices={['原样','去两端空白','去两端空白并统一全半角']} value={normalize()} set={setNormalize}/>
         <Select label="判分器" choices={['包含答案','全文相等']} value={match()} set={setMatch}/>
         <div class="st-metrics st-grades">
@@ -177,6 +181,7 @@ export function benchmark():Trial {
       task:'有位乘客没赶上盐仓的末班车。下面哪些答复能得分？把所有合格的都选上。',
       hint:'加班车并不存在。光说抱歉没有告诉他该去哪儿。听起来不一样的两封回信也可以都得一分。',
       view:()=> <>
+        <ProtocolSlip step={3} chosen={locked.items()} />
         <p class="st-note">{facts}</p>
         <p class="st-note">{criteria.join('、')}。三项全过，才得一分。</p>
         <Tiles labels={lateReplies.map(r=>r.message)} selected={mail.has} toggle={mail.toggle}/>
@@ -188,6 +193,7 @@ export function benchmark():Trial {
       task:'在同一份开发集复跑三种等义格式。点开每种提示模板，比较两款模型的最高分与最低分之差。哪一款对这三种格式更稳定？',
       hint:'分差越小，表示在这三种格式下变化越小。A 从 65% 到 90%，B 从 75% 到 85%。这和盲测主指标是两个问题。',
       view:()=> <>
+        <ProtocolSlip step={4} chosen={locked.items()} />
         <div class="st-profile">
           {names.map((t,i)=><button type="button" aria-pressed={templates.has(i)?'true':'false'} onClick={()=>templates.toggle(i)}>
             {t}　{templates.has(i)?'A '+fmtA[i]+'%　B '+fmtB[i]+'%':'复跑'}
@@ -203,12 +209,14 @@ export function benchmark():Trial {
       task:'翻开信封里的成绩单。按题数加权，B 排在前面。按协议改成两类等权的宏平均，谁在这批盲测题上得分更高？',
       hint:'按题数平均会让短问占九成。按类别平均，短问长问各占五成。A 长问上的优势会压过 B 的短问优势。',
       view:()=> <>
+        <ProtocolSlip step={5} chosen={locked.items()} />
         <div class="st-blocks">
           <div>短问　{sizes[0]} 题<br/><b>A {result('A',5).short}%　B {result('B',5).short}%</b></div>
           <span>＋</span>
           <div>长问　{sizes[1]} 题<br/><b>A {result('A',5).long}%　B {result('B',5).long}%</b></div>
         </div>
         <Slider label="短问权重" min={0} max={10} value={weight()} set={setWeight} text={frac(weight()/10)}/>
+        <Standings weight={weight()} />
         <Bar label="A 汇总" value={aggregate('A')} max={100} text={aggregate('A')+'%'}/>
         <Bar label="B 汇总" value={aggregate('B')} max={100} text={aggregate('B')+'%'}/>
         <Select label="主指标胜者" choices={['A','B','并列']} value={winner()} set={setWinner}/>
@@ -219,7 +227,8 @@ export function benchmark():Trial {
       task:'对照盲测前定下的要求，核对分项成绩和题量，给本轮写一句结论。',
       hint:'A 这次的平均分高，可长问只有十道。去找新的题，别把旧卷子复印三遍。',
       view:()=> <>
-        <p class="st-note">接待处的要求　{protocol}</p>
+        <ProtocolSlip step={6} chosen={locked.items()} />
+        <p class="st-note">按两类等权算总分，长问须达到 {minLong}%，每类至少 {minQuestions} 道独立题。</p>
         <p class="st-note">宏平均 A {result('A',5).mark}%、B {result('B',5).mark}%。长问 A 通过 {hits.A[1]}/{sizes[1]}，B 通过 {hits.B[1]}/{sizes[1]}。短问共 {sizes[0]} 道。</p>
         <Select label="决定" choices={['直接上线 A','复制长问三次凑数','暂缓，另做独立确认']} value={release()} set={setRelease}/>
       </>,

@@ -400,3 +400,68 @@
   .st-lab .fd-fill button {min-width:32px;min-height:35px}
   .fd-fill>div:first-child {font-size:.9em}
 }
+
+/* Keep the object, the question and the answer in the same field of view.
+   Short screens give back space between groups before making controls smaller. */
+@container st-lab (max-width:410px) {
+  .st-lab[data-book=found] .fd-counters button {padding-inline:3px;gap:3px;white-space:nowrap}
+  .st-lab[data-book=found] .fd-counters {gap:5px}
+  .st-lab[data-id=packing] .fd-counter button {padding-inline:5px}
+  .st-lab[data-id=chain] .st-slider input {--rail:#fff1d7}
+  .st-lab[data-id=headmix] .fd-half {gap:3px;padding:6px}
+  .st-lab[data-id=headmix] .fd-sums {gap:3px}
+}
+@media(max-height:675px) {
+  @container st-lab (max-width:435px) {
+    .st-lab[data-step="1"]:is([data-id=tally],[data-id=chain],[data-id=headmix],[data-id=xorgate],
+      [data-id=byteprice],[data-id=packing],[data-id=gradclip]) .st-console {
+      margin-block:6px 0;
+      padding:6px;
+      gap:5px;
+      border:0;
+    }
+    .st-lab[data-book=found][data-step="1"] .st-task{line-height:1.55}
+    .st-lab[data-book=found][data-step="1"] .st-kicker{margin-bottom:3px}
+    .st-lab[data-id=tally] .fd-pictures {row-gap:7px}
+    .st-lab[data-id=tally] .fd-pictures li {padding:2px 0}
+    .st-lab[data-id=tally] .fd-pictures svg {width:35px}
+    .st-lab[data-id=chain][data-step="1"] .st-metric {padding:4px 1px;gap:0}
+    .st-lab[data-id=chain][data-step="1"] .st-select,
+    .st-lab[data-id=xorgate][data-step="1"] .st-select,
+    .st-lab[data-id=byteprice][data-step="1"] .st-select,
+    .st-lab[data-id=packing][data-step="1"] .st-select {
+      display:grid;
+      grid-template-columns:auto minmax(0,1fr);
+      align-items:center;
+      gap:6px;
+      margin:0;
+    }
+    .st-lab:is([data-id=chain],[data-id=packing],[data-id=byteprice])[data-step="1"] .st-select>div {
+      gap:4px;
+      margin:0;
+    }
+    .st-lab:is([data-id=chain],[data-id=packing],[data-id=byteprice])[data-step="1"] .st-select button {
+      padding-inline:1px;
+      flex:1;
+      min-width:29px;
+    }
+    .st-lab[data-id=xorgate] .fd-mixing,
+    .st-lab[data-id=xorgate] .fd-mixing>div {gap:4px}
+    .st-lab[data-id=xorgate] .fd-toggles div {padding:2px 0}
+    .st-lab[data-id=xorgate] .fd-box {width:min(100%,222px);justify-self:center}
+    .st-lab[data-id=byteprice] .fd-subtitle {margin:0 auto;padding:.25em .38em}
+    .st-lab[data-id=byteprice] .fd-utf {margin:0;min-height:56px}
+    .st-lab[data-id=byteprice] .fd-keys button {padding-inline:.33em}
+    .st-lab[data-id=byteprice] .fd-keys {gap:4px}
+    .st-lab[data-id=gradclip] .fd-short .fd-lamp {width:min(100%,166px)}
+    .st-lab[data-id=gradclip] .fd-notice {padding:2px}
+    .st-lab[data-id=gradclip] .fd-short .st-slider {margin:2px 0}
+    .st-lab[data-id=packing] .fd-trays {margin:5px 0;gap:4px}
+    .st-lab[data-id=packing] .fd-tray {padding:3px}
+    .st-lab[data-id=packing] .fd-tray>span {min-height:31px;padding:1px}
+    .st-lab[data-id=packing] .fd-pantry button {min-height:37px;padding:2px 5px}
+    .st-lab[data-id=packing] .fd-counter button {min-height:36px}
+  }
+}
+
+.st-lab[data-id=chain] .st-select button {min-width:36px}

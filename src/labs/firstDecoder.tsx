@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
-import { createMemo, createSignal, For, Show } from 'solid-js'
-import { type Lab, Meter, Options, Slider, pct, py, seq, swapAt, vector } from './firstKit'
+import { createMemo, createSignal } from 'solid-js'
+import { type Lab, Options, Slider, pct, py, seq, swapAt, vector } from './firstKit'
+import { SamplingDesk } from './samplingDesk'
 import {candidates,sampleLetter} from './firstSampling'
 export { train } from './letterpress'
 
@@ -35,7 +36,7 @@ export function transformer(): Lab {
   const answer = [2, 3, 1, 0]
   const [order, setOrder] = createSignal<number[]>([])
   return {
-    task: '从输入 x 开始，按运行顺序点四张卡，接好一个 Transformer 块。先让字之间交流，再让每个位置各自加工。',
+    task: '从 x 开始，按运行顺序接四张卡。先让字之间交流，再各自加工。',
     hint: '归一化后做因果注意力，加回 x 得到 h。再归一化，经过前馈网络，加回 h 得到 y。',
     view: () => <>
       <div class="fl-deck">
@@ -82,7 +83,6 @@ export function generate(): Lab {
   const [chars, deal] = createSignal(0)
   const outcome=createMemo(()=>sampleLetter(seed(),temp()))
   const text = () => outcome().text.slice(0, opening.length+chars())
-  const choices = () => candidates(text(), temp())
   const done = () => text().endsWith('。')
   const initial = () => candidates(opening,temp())[0].prob
   const neutral = candidates(opening,1)[0].prob
@@ -93,24 +93,15 @@ export function generate(): Lab {
     setAnswer(-1)
   }
   return {
-    task: '从「晚安」开始。把温度从 1 调到别处，比一比第一抽遇到逗号的机会。选好后，逐字抽到句号。',
+    task: '调高或调低温度。第一抽遇到逗号的机会变了吗？选好后再逐字抽到句号。',
     hint: '八张纸里，五张在「晚安」后接逗号。温度低时，常见的接法机会更大。就算这一回没抽中，它也可能是概率最高的。',
     view: () => <>
       <Slider name="温度" n={temp()} min={0.3} max={2} step={0.1} text={temp().toFixed(1)}
         set={t=>{setTemp(t);setAnswer(-1)}} disabled={chars()!==0}/>
       <p class="fl-opening">第一抽遇到逗号　{pct(neutral)} → {pct(initial())}</p>
       <Options name="逗号的机会" items={['更大了','更小了']} selected={answer()} set={setAnswer} disabled={temp()===1} />
-      <div class="fl-output" aria-live="polite">{text()}</div>
-      <For each={choices()} fallback={<small>句号落下来了。重写会换一组抽签用的数。</small>}>
-        {v => <Meter label={'下一个「'+v.ch+'」'} value={v.prob} />}
-      </For>
-      <Show when={chars()>0}>
-        <small class="fl-draws">这一封　{outcome().trace.slice(0,chars()).map(v=>'「'+v.ch+'」'+pct(v.prob)).join('　')}</small>
-      </Show>
-      <div class="fl-row">
-        <button type="button" disabled={done()||answer()<0} onClick={()=>deal(n=>n+1)}>抽下一个字</button>
-        <button type="button" class="fl-quiet" onClick={reset}>重写一封</button>
-      </div>
+      <SamplingDesk text={text()} outcome={outcome()} count={chars()} temp={temp()}
+        locked={answer() < 0} draw={() => deal(n => n + 1)} reset={reset} />
     </>,
     demo: () => {
       const next=fresh(), t=.5

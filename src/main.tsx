@@ -90,6 +90,7 @@ import { cutAt, screeningSeconds, type Film } from './cinema'
 import './base.css'
 import './novel.css'
 import './feedback.css'
+import './labs/landscape.css'
 
 function App() {
   let current = readJournal()

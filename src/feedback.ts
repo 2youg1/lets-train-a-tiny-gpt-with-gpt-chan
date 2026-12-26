@@ -6,7 +6,7 @@ import bell from './sounds/bell.wav?inline'
 
 // Keep the two short samples in the offline bundle. The room, story cues and
 // controls share one AudioContext, but closing a scene must not cut off a click.
-type Sound = 'hover' | 'down' | 'up' | 'tick' | 'transport' | 'rewind' | 'deliver'
+type Sound = 'hover' | 'down' | 'up' | 'tick' | 'transport' | 'rewind' | 'deliver' | 'snip' | 'punch'
 const voices: Record<Sound, [sample: number, rate: number, gain: number, delay: number][]> = {
   hover: [[1, 1.5, 0.048, 0]],
   down: [[0, 1, 0.18, 0], [1, 0.75, 0.047, 0.005]],
@@ -14,6 +14,8 @@ const voices: Record<Sound, [sample: number, rate: number, gain: number, delay: 
   tick: [[0, 2, 0.06, 0]],
   deliver: [[0, .81, .091, 0], [1, .62, .07, .024]],
   transport: [[0, .88, .16, 0], [0, 1.33, .082, .028], [1, .67, .039, .035]],
+  snip: [[0, 2.45, .075, 0], [1, 2.2, .047, .012], [0, 1.8, .05, .041]],
+  punch: [[0, 1.35, .2, 0], [0, .84, .1, .028], [1, .93, .066, .04]],
   rewind: [[0, 1.75, .1, 0], [0, 1.21, .14, .03], [0, .81, .085, .065]],
 }
 const selector = 'button, a[href], summary, select, input:is([type=checkbox],[type=radio],[type=range]), [data-touch-control]'
@@ -97,6 +99,8 @@ export function feedback(prefs: () => Journal['prefs'], signal: AbortSignal) {
     if (e.isPrimary && e.button === 0 && control(e.target)) play('down')
   }, options)
   document.addEventListener('keydown', (e) => {
+    if (!e.repeat && !e.altKey && !e.ctrlKey && !e.metaKey && !e.isComposing &&
+        /^[0-2]$/.test(e.key) && control(e.target)?.dataset.contact === 'punch') play('punch')
     if (!e.repeat && (e.key === ' ' || e.key === 'Enter') && control(e.target)?.matches('button, a, summary'))
       play('down')
   }, options)
@@ -105,7 +109,8 @@ export function feedback(prefs: () => Journal['prefs'], signal: AbortSignal) {
   document.addEventListener('click', (e) => {
     const el = control(e.target)
     if (!el || !e.isTrusted || e.button !== 0) return
-    if (el.dataset.contact) play(el.dataset.contact === 'rewind' ? 'rewind' : 'transport')
+    const contact = el.dataset.contact
+    if (contact) play(contact === 'rewind' || contact === 'snip' || contact === 'punch' ? contact : 'transport')
     else if (!el.hasAttribute('data-own-sound')) play('up')
     if (!prefs().fx || el.matches('input,select,[data-contact]') || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     el.animate?.([{ scale: '0.978' }, { scale: '1.008', offset: 0.58 }, { scale: '1' }],

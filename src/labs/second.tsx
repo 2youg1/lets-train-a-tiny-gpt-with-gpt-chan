@@ -131,7 +131,7 @@ ${trial.python()}`
     focusTop()
   }
   return (
-    <div class="st-lab" data-book={title ? 'found' : undefined} data-id={props.id} ref={root} tabindex={-1}>
+    <div class="st-lab" data-book={title ? 'found' : undefined} data-id={props.id} data-step={index()+1} ref={root} tabindex={-1}>
       <Show
         when={!finished()}
         fallback={
@@ -183,7 +183,7 @@ ${trial.python()}`
               // Inspecting a diagram or listening to a part doesn't edit an answer.
               if ((e.target as Element).closest('button:not([data-audition],[data-inspect])')) tryAgain()
             }}
-            onInput={tryAgain}
+            onInput={e=>{if (!(e.target as Element).closest('[data-inspect]')) tryAgain()}}
           >
             <Show when={round()} keyed>
               {(r) => r.view()}

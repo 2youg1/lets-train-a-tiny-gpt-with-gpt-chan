@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { createSignal } from 'solid-js'
+import { ReadingMask } from './readingMask'
 import { train, val, best } from '../content/learningExamples'
 import { attend, exampleValues, prefix, sentence, keys, words, placement } from '../content/attention'
 import { type Lab, Meter, Options, Slider, Trace, pct, py, seq, swapAt, vector } from './firstKit'
@@ -93,31 +94,22 @@ export function mask(): Lab {
   const text = prefix
   const [hidden, setHidden] = createSignal<number[]>([])
   const future = seq(16).filter(i => i % 4 > Math.floor(i / 4))
-  const toggle = (i: number) => setHidden(a => a.includes(i) ? a.filter(j => j !== i) : [...a, i])
+  const [row, inspect] = createSignal(0)
+  const [mark, point] = createSignal(-1)
+  function toggle(i: number) {
+    point(-1)
+    setHidden(a => a.includes(i) ? a.filter(j => j !== i) : [...a, i])
+  }
   return {
-    task: '每行代表刚读到一个字，每列是它能看到的字。点格子遮住未来，自己和过去都要保留。再点一次可打开。',
+    task: '点格子遮住每行的未来，自己和过去要留着。再点打开。',
     hint: '读到「天」时，只能看「明」「天」。把对角线右上方的六个格子全遮住，对角线本身留着。',
-    view: () => <>
-      <div class="fl-pair"><span>行 ↓ 读到　·　列 → 看见</span><strong>已遮 {hidden().length} 格</strong></div>
-      <div class="fl-mask">
-        <span />
-        {text.map(c => <span>{c}</span>)}
-        {text.map((ch, i) => <>
-          <span>{ch}</span>
-          {text.map((col, j) => {
-            const cell = 4 * i + j
-            return <button type="button" aria-pressed={hidden().includes(cell) ? 'true' : 'false'}
-              aria-label={`读到${ch}时遮住${col}`} onClick={() => toggle(cell)}>
-              {hidden().includes(cell) ? '×' : col}
-            </button>
-          })}
-        </>)}
-      </div>
-    </>,
-    demo: () => setHidden(future),
+    view: () => <ReadingMask text={text} hidden={hidden()} row={row()} mark={mark()} inspect={inspect} toggle={toggle} />,
+    demo: () => { setHidden(future); point(-1) },
     check: () => {
       const error = seq(16).find(i => hidden().includes(i) !== future.includes(i))
       if (error == null) return ''
+      inspect(Math.floor(error / 4))
+      point(error)
       return `读到「${text[Math.floor(error / 4)]}」时，${future.includes(error) ? '还不能偷看' : '应该能看见'}「${text[error % 4]}」。`
     },
     result: () => '明 → 明天 → 明天见 → 明天见。',

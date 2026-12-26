@@ -3,6 +3,8 @@ import { createSignal } from 'solid-js'
 import { letterIDs, ticketWords } from '../content/seaside'
 import { type Lab, Options, Slider, py, seq, swapAt, vector } from './firstKit'
 
+import { PaperStrip, ReturnTickets } from './perforation'
+
 export { branch } from './weatherDesk'
 export { loop } from './rainTape'
 
@@ -19,20 +21,9 @@ export function token(): Lab {
   }
   const toggle = (i: number) => setCuts(a => a.includes(i) ? a.filter(j => j !== i) : [...a, i])
   return {
-    task: '我们做一个按字符读信的模型。点字与字之间的缝，加上或取下分隔线。每片只放一个字符，标点也要保留。',
+    task: '点剪刀把收据剪成一字一片，标点也算。再点可以接回。',
     hint: '「晚安」读起来是一声招呼，但这里要给「晚」和「安」各留一格。数一数，最后共有七片。',
-    view: () => <>
-      <div class="fl-cuts">
-        {[...text].map((ch, i) => <>
-          <span>{ch}</span>
-          {i < text.length - 1 &&
-            <button type="button" aria-label={`在「${ch}」后切分`} aria-pressed={cuts().includes(i) ? "true" : "false"}
-              onClick={() => toggle(i)}>{cuts().includes(i) ? '│' : '·'}</button>}
-        </>)}
-      </div>
-      <div class="fl-pair"><span>分出的 token</span><strong>{parts().length} 片</strong></div>
-      <div class="fl-output">{parts().join('　')}</div>
-    </>,
+    view: () => <PaperStrip text={text} cuts={cuts()} toggle={toggle} parts={parts()} />,
     demo: () => setCuts(seq(text.length - 1)),
     check: () => {
       const long = parts().find(t => t.length > 1)
@@ -54,16 +45,16 @@ export function dict(): Lab {
   const answer = [...text].map(ch => vocab.indexOf(ch))
   const decode = () => ids().map(i => vocab[i] ?? '□').join('')
   return {
-    task: '按抽屉上的字表给「雨停了」填上 ID。下方会把数字翻译回汉字，试试能不能原样读回来。',
+    task: '按字表给三张票打孔。能读回「雨停了」吗？点别的号可以改票。',
     hint: '第 0 格写着「停」，所以读到「停」就填 0。给「雨」和「了」也找找抽屉。',
-    view: () => <>
-      <div class="fl-strip">{vocab.map((v, i) => <span><small>{i}</small>{v}</span>)}</div>
-      {[...text].map((ch, i) => <Options name={ch + ' 的 ID'} items={seq(3)} selected={ids()[i]}
-        set={v => setIds(a => swapAt(a, i, v))} />)}
-      <div class="fl-output">{ids().map(n => n < 0 ? '?' : n).join(' · ')}　→　{decode()}</div>
-    </>,
+    view: () => <ReturnTickets text={text} vocab={vocab} ids={ids()}
+      pick={(i, n) => setIds(list => swapAt(list, i, n))} />,
     demo: () => setIds(answer),
-    check: () => decode() !== text ? '读回来的句子不一样。看看第一个不同的字，在抽屉上找它的编号。' : '',
+    check: () => {
+      const wrong = ids().findIndex((n, i) => n !== answer[i])
+      return wrong < 0 ? '' : ids()[wrong] < 0 ? '「' + text[wrong] + '」那张票还空着。找找字表里是哪一号。'
+        : '第' + (wrong + 1) + '张票送去的是「' + text[wrong] + '」，读回来的却是「' + decode()[wrong] + '」。看看字表。'
+    },
     result: () => `${text} → ${vector(ids())} → ${decode()}`,
     note: '编码时，字典从字符查 ID。解码时，列表按 ID 查字符。ID 只是固定编号，彼此的大小不代表意思远近。',
     code: () => `vocab = ${py(vocab)}

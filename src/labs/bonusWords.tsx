@@ -1,18 +1,19 @@
 // SPDX-License-Identifier: MPL-2.0
+import { asset } from '../media'
 import { createSignal, For, Show } from 'solid-js'
 import type { SideStory, Feedback } from './bonus'
 
 export { stack } from './stackLetter'
 
 const nodes = [
-  { path: '', x: 50, y: 10, word: false },
-  { path: '雨', x: 31, y: 30, word: true },
-  { path: '茶', x: 78, y: 30, word: true },
-  { path: '雨夜', x: 16, y: 50, word: true },
-  { path: '雨天', x: 46, y: 50, word: true },
-  { path: '茶馆', x: 78, y: 50, word: true },
-  { path: '雨夜茶', x: 16, y: 70, word: false },
-  { path: '雨夜茶会', x: 16, y: 90, word: true },
+  { path: '', x: 10, y: 50, word: false },
+  { path: '雨', x: 30, y: 33, word: true },
+  { path: '茶', x: 30, y: 82, word: true },
+  { path: '雨夜', x: 50, y: 17, word: true },
+  { path: '雨天', x: 50, y: 50, word: true },
+  { path: '茶馆', x: 50, y: 82, word: true },
+  { path: '雨夜茶', x: 70, y: 17, word: false },
+  { path: '雨夜茶会', x: 90, y: 17, word: true },
 ]
 const parent = (path: string) => nodes.find(node => node.path === path.slice(0, -1))!
 const asWord = (path: string) => nodes.some(node => node.path === path && node.word)
@@ -49,10 +50,11 @@ export function trie(say: Feedback): SideStory {
     else choose(target().slice(0, trace().length + 1))
   }
   return {
-    opening: '车票背面有四个字。约好的地方是「茶馆」，可别沿着「茶会」那条路一路走到底。',
-    purpose: '从树根出发，按纸条顺序逐字点选。金点表示可以结束一个词。每次收下能匹配的最长完整词，再从根出发。',
+    opening: '看好票背面。约的是茶馆，别走到茶会去了。',
+    purpose: '从根逐字走。金点是词尾，收下能对上的最长词，再回到根。',
     board: () => <div class="bonus-pair">
-      <div class="bonus-tree" role="group" aria-label="前缀树">
+      <div class="bonus-tree" role="group" aria-label="前缀树"
+        style={{ '--tree': 'url("' + asset('/art/camphortree.webp') + '")' }}>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           {nodes.slice(1).map(n => <line x1={parent(n.path).x} y1={parent(n.path).y}
             x2={n.x} y2={n.y} class={trace().startsWith(n.path) ? 'bonus-lit' : ''}/>)}
@@ -60,11 +62,13 @@ export function trie(say: Feedback): SideStory {
         {nodes.map(node => <button type="button" aria-label={node.path || '根'}
           class={node.word ? 'bonus-word' : ''} onClick={() => choose(node.path)}
           data-lit={String(trace().startsWith(node.path))}
+          data-here={String(trace() === node.path)}
+          aria-description={node.word ? '金点，完整词' : '不是词尾'}
           style={{ left: node.x + '%', top: node.y + '%' }}>{node.path.at(-1) ?? '根'}</button>)}
       </div>
       <div class="bonus-side">
-        <p>纸条　<em>{words().join(' / ')}</em> <strong>{rest()}</strong></p>
-        <p>路径　{trace() || '根'}<small>{trace() ? asWord(trace()) ? ' · 完整词' : ' · 仅是开头' : ''}</small></p>
+        <p class="tea-ticket">纸条　<em>{words().join(' / ')}</em> <strong>{rest()}</strong></p>
+        <p class="tea-route" role="status">路径　{trace() || '根'}<small>{trace() ? asWord(trace()) ? ' · 完整词' : ' · 仅是开头' : ''}</small></p>
         <div class="fl-row">
           <button type="button" disabled={!trace()} onClick={() => choose(trace().slice(0, -1))}>退一格</button>
           <button type="button" disabled={!trace()} onClick={commit}>收下这个词</button>
@@ -111,6 +115,13 @@ export function hash(say: Feedback): SideStory {
   const [position, setPosition] = createSignal(0)
   const key = () => phase() === 1 ? 11 : 15
   const chain = (index: number) => slips.slice(0, count()).filter(s => s.id % 4 === index)
+  const cabinet: HTMLButtonElement[] = []
+  function keyToDrawer(e: KeyboardEvent) {
+    if (phase() || e.repeat || e.isComposing || e.ctrlKey || e.altKey || e.metaKey || !/^[0-3]$/.test(e.key)) return
+    e.preventDefault()
+    cabinet[+e.key].focus()
+    cabinet[+e.key].click()
+  }
   function store(index: number) {
     if (phase() !== 0) return say('抽屉已经装好了。请点里面的卡片，把编号和查询的编号逐一比较。')
     const item = slips[count()]
@@ -142,28 +153,30 @@ export function hash(say: Feedback): SideStory {
     setPhase(3)
   }
   return {
-    opening: '四个抽屉，五张词卡。别扔掉任何一张。尤其是写着「茶」的那张。',
-    purpose: '每张词卡的编号除以 4，余数就是抽屉号。先点抽屉存卡，撞号就接在同一排的末尾。再沿着这条链找卡。',
-    board: () => <>
-      <div class="fl-pair">
+    opening: '五张卡，四个抽屉。写着「茶」的那张别弄丢了。',
+    purpose: '编号除以 4，按余数存入抽屉。撞号就接到末尾，找卡时沿链翻。',
+    board: () => <div class="card-cabinet" onKeyDown={keyToDrawer}
+      style={{ '--wood': 'url("' + asset('/art/writetop.webp') + '")' }}>
+      <div class="fl-pair" role="status">
         <Show when={phase() === 0} fallback={<strong>查询编号　{key()}　·　按顺序翻卡</strong>}>
           <strong>存入　{slips[count()]?.word}　#{slips[count()]?.id}</strong>
         </Show>
         <small>已收 {count()} / {slips.length}　·　编号 % 4</small>
       </div>
-      {[0, 1, 2, 3].map(i => <div class="bonus-drawer">
-        <button type="button" onClick={() => store(i)}>抽屉 {i}</button>
+      {[0, 1, 2, 3].map(i => <div class="bonus-drawer" data-count={chain(i).length}>
+        <button type="button" aria-keyshortcuts={String(i)} ref={el => { cabinet[i] = el }} onClick={() => store(i)}>抽屉 {i}</button>
         <For each={chain(i)} fallback={<small>空</small>}>{(item, j) =>
           <button type="button" onClick={() => inspect(i, j())}
+            data-last={String(!phase() && item === slips[count()-1])}
             data-checked={String(phase() > 0 && key() % 4 === i && j() < position())}>
             {item.id} · {item.word}
           </button>
         }</For>
       </div>)}
       <Show when={phase() > 0}>
-        <button type="button" onClick={absent}>这条链里没有 {key()} 号</button>
+        <button type="button" class="absent-slip" onClick={absent}>这条链里没有 {key()} 号</button>
       </Show>
-    </>,
+    </div>,
     hint: () => !phase() ? '算出的余数是 ' + slips[count()].id % 4 + '。即使已有卡片也放在这里。'
       : position() < chain(key() % 4).length ? '第 3 号抽屉，沿链点第 ' + (position() + 1) + ' 张卡片。'
       : '都比过了。可以报告这张卡不在链里。',
