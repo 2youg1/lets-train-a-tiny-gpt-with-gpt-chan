@@ -219,6 +219,7 @@ export interface Journal {
     dialogueOpacity: number
     panelOpacity: number
     wheel: boolean
+    swipes: boolean
     rightClickMenu: boolean
     skipUnread: boolean
     pauses: boolean
@@ -297,6 +298,7 @@ export function normalize(state: Partial<Journal>): Journal {
     dialogueOpacity: 84,
     panelOpacity: 90,
     wheel: true,
+    swipes: true,
     rightClickMenu: false,
     skipUnread: false,
     pauses: true,
@@ -350,6 +352,7 @@ export function normalize(state: Partial<Journal>): Journal {
       dialogueOpacity: num('dialogueOpacity', 65, 100),
       panelOpacity: num('panelOpacity', 65, 100),
       wheel: bool('wheel'),
+      swipes: bool('swipes'),
       rightClickMenu: bool('rightClickMenu'),
       skipUnread: bool('skipUnread'),
       pauses: bool('pauses'),

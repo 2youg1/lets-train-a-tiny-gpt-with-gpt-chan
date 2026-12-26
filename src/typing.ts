@@ -18,3 +18,51 @@ export function revealTimes(text: string, speed: number, pauses: boolean, openin
   }
   return times
 }
+
+// Use one scheduled wake-up per visible change. Pausing freezes even the
+// fraction of a punctuation hold that the reader has already waited through.
+export function typewriter(update: (chars: number) => void) {
+  let times: number[] = []
+  let index = 0
+  let origin = 0
+  let elapsed = 0
+  let paused = false
+  let timer = 0
+
+  function cancel() {
+    clearTimeout(timer)
+    times = []
+  }
+  function paint() {
+    if (paused || !times.length) return
+    const now = performance.now() - origin
+    const first = index
+    while (index < times.length && times[index] <= now) index++
+    if (first !== index) update(index)
+    if (index >= times.length) times = []
+    else timer = window.setTimeout(paint, Math.max(8, Math.ceil(times[index] - now)))
+  }
+  function pause(next: boolean) {
+    if (next === paused) return
+    paused = next
+    if (!times.length) return
+    if (paused) {
+      clearTimeout(timer)
+      elapsed = performance.now() - origin
+    } else {
+      origin = performance.now() - elapsed
+      paint()
+    }
+  }
+  function start(text: string, speed: number, pauses: boolean, opening: boolean, offset = 0) {
+    cancel()
+    if (speed >= 100 || offset >= text.length) return update(text.length)
+    times = revealTimes(text, speed, pauses, opening)
+    index = offset
+    elapsed = times[offset - 1] ?? 0
+    origin = performance.now() - elapsed
+    update(index)
+    paint()
+  }
+  return { start, pause, cancel }
+}

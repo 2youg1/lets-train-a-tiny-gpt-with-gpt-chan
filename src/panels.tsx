@@ -252,11 +252,13 @@ function Settings(p: Props) {
         <Match when={page() === 3}>
           <section class="reading-switches">
             {toggle('wheel', '滚轮翻页')}
+            {toggle('swipes', '触屏手势')}
             {toggle('rightClickMenu', '右键打开菜单')}
             {toggle('skipUnread', '快进未读')}
           </section>
           <p>
             {config().wheel ? '滚轮向上回看，向下推进。' : ''}
+            {config().swipes ? '在剧情画面上滑回看，下滑隐藏会话栏。' : ''}
             右键{config().rightClickMenu ? '打开菜单' : '隐藏会话栏'}，隐藏后轻触画面即可恢复。
             {config().skipUnread ? '快进包含未读对白。' : '仅快进已读对白。'}遇到选择或实验就停下。
           </p>
@@ -266,7 +268,7 @@ function Settings(p: Props) {
             )}</For>
           </dl>
           <p>按 ↓ 选中第一项，再用 ↑ ↓ 移动，回车确认。带勾的是选过的答复。回看时可用 Page Up 和 Page Down 翻页。</p>
-          <p>回退后按 End 可返回原处。Q 会覆盖独立快速档，W 需再次确认。纸面出现放大图标时可按 Z。</p>
+          <p>点画面可暂停自动播放或快进。回退后按 End 可返回原处。Q 会覆盖独立快速档，W 需再次确认。纸面出现放大图标时可按 Z。</p>
         </Match>
         <Match when={page() === 4}>
           <Transfer {...p} settings />

@@ -42,7 +42,7 @@ import { Title, type Entry } from './Title'
 import { Icon, Flourish } from './icons'
 import { atmosphere } from './atmosphere'
 import { feedback } from './feedback'
-import { revealTimes } from './typing'
+import { typewriter } from './typing'
 import { weatherAt } from './weather'
 import { practice, evaluate, type Help, type Answer } from './study'
 import { earlierChoices } from './content/recollections'
@@ -121,6 +121,8 @@ function App() {
   const [hidden, setHidden] = createSignal(false)
   const [complete, setComplete] = createSignal(false)
   const [typed, setTyped] = createSignal(0)
+  const writer = typewriter(setTyped)
+  const [countdown, setCountdown] = createSignal<{ ms: number }>()
   const [comparison, compare] = createSignal<number>()
   const [toast, setToast] = createSignal('')
   const [full, setFull] = createSignal(false)
@@ -152,7 +154,8 @@ function App() {
   // The seaside station has its own live, lettered phone on the right.
   const transcript = createMemo(() => position().c===12 ? undefined : correspondence(position()))
   const line = createMemo(() => say(position()))
-  const ready = () => typed() >= line().text.length
+  const ready = createMemo(() => typed() >= line().text.length)
+  createEffect(() => !!pane() || hidden() || inactive(), writer.pause)
   const log: Mark[] = []
   // Keep the whole reading session when undoing a jump. Only the regular
   // bounded slot goes to localStorage, including after a backup or reload.
@@ -160,8 +163,7 @@ function App() {
   let rewinding = false
   const read = new Set(current.read)
   let back!: HTMLDivElement, particles!: HTMLDivElement
-  let tick = 0,
-    nextLine = 0,
+  let nextLine = 0,
     messageTimer = 0,
     savedTimer = 0
   let previousButton: HTMLElement | null = null
@@ -203,6 +205,8 @@ function App() {
     const v = { ...current.prefs, ...delta }
     change({ prefs: v })
     player.volume(scoreLevel(v))
+    if (story() && !ready() && (delta.speed != null || delta.pauses != null))
+      writer.start(line().text, v.speed, v.pauses, position().i === 0, typed())
   }
   function backup() {
     downloadSave(allSaves({ ...current, read: [...read] }), 'all')
@@ -377,7 +381,6 @@ function App() {
     cancelBeat()
     if (storySheet()) discardSheet('')
     if (archive) rewinding = false
-    clearInterval(tick)
     setComplete(false)
     if (m.c < 6 || (m.c === 6 && m.i <= 215)) modelOnPage = undefined
     compare(undefined)
@@ -402,21 +405,7 @@ function App() {
     const seen = current.plates
     if (archive) log.push(m)
     change({ auto: slot(m), plates: seen.includes(s.art) ? seen : [...seen, s.art] })
-    const text = say(m).text
-    if (prefs().speed === 100 || fast()) {
-      setTyped(text.length)
-    } else {
-      const times = revealTimes(text, prefs().speed, prefs().pauses, m.i === 0)
-      let chars = 0
-      const start = performance.now()
-      setTyped(0)
-      tick = window.setInterval(() => {
-        const elapsed = performance.now() - start
-        while (chars < times.length && times[chars] <= elapsed) chars++
-        setTyped(chars)
-        if (chars >= text.length) window.clearInterval(tick)
-      }, 22)
-    }
+    writer.start(say(m).text, fast() ? 100 : prefs().speed, prefs().pauses, m.i === 0)
   }
   function rememberPlace() {
     if (!current.auto) return
@@ -452,7 +441,7 @@ function App() {
   }
   function home() {
     stop()
-    clearInterval(tick)
+    writer.cancel()
     save()
     ambience.clear()
     setStory(false)
@@ -491,8 +480,19 @@ function App() {
     )
   }
   function reveal() {
-    clearInterval(tick)
+    writer.cancel()
     setTyped(line().text.length)
+  }
+  // A tap during playback means "wait here". In particular, never send an
+  // extra advance into a stream of 54 ms skip ticks while trying to stop it.
+  function turn(e?: MouseEvent) {
+    if (e?.detail && stoppedOnPress) return
+    if (fast() || (auto() && !line().lab && !line().choices?.length)) {
+      stop()
+      if (!ready()) reveal()
+      return
+    }
+    advance()
   }
   function advance() {
     if (!story() || pane() || complete()) return
@@ -589,6 +589,14 @@ function App() {
     if (holding) stop()
     holding = false
   }
+  let stoppedOnPress = false
+  function pointerDown(e: PointerEvent) {
+    // At skip speed a single press can span multiple lines. Stop on contact
+    // and ignore the corresponding click, including when holding Ctrl.
+    stoppedOnPress = e.isPrimary && e.button === 0 && fast() && !!storySurface(e.target)
+    if (stoppedOnPress) stop()
+    releaseControl()
+  }
   function holdControl() {
     if (!reading() || hidden() || fast()) return
     clearTimeout(holdTimer)
@@ -606,6 +614,35 @@ function App() {
     e.preventDefault()
     if (!hidden() && prefs().rightClickMenu) open('menu')
     else hide()
+  }
+  let swipe: { id: number; x: number; y: number; start: number; mark: Mark } | undefined
+  function touchStart(e: TouchEvent) {
+    swipe = undefined
+    if (!reading() || !prefs().swipes || e.touches.length !== 1 || !storySurface(e.target)) return
+    const point = e.touches[0]
+    swipe = { id: point.identifier, x: point.clientX, y: point.clientY, start: e.timeStamp, mark: position() }
+  }
+  function touchMove(e: TouchEvent) {
+    if (!swipe || !e.cancelable || e.touches.length !== 1) return
+    const point = e.touches[0]
+    // Claim the vertical motion before a native fling can consume the next
+    // tap. Only the reading surface owns a gesture, never a scrolling panel.
+    if (Math.abs(point.clientY - swipe.y) > Math.abs(point.clientX - swipe.x)) e.preventDefault()
+  }
+  function touchEnd(e: TouchEvent) {
+    const from = swipe
+    swipe = undefined
+    if (!from || e.touches.length || !reading() || !prefs().swipes) return
+    const point = e.changedTouches[0]
+    if (!point || point.identifier !== from.id || e.timeStamp - from.start > 1000) return
+    const dy = point.clientY - from.y
+    if (Math.abs(dy) < Math.max(52, 1.6 * Math.abs(point.clientX - from.x))) return
+    // Once the browser has classified a swipe it already suppresses the tap
+    // and can deliver a non-cancelable touchend.
+    if (e.cancelable) e.preventDefault()
+    if (from.mark !== position()) return
+    if (hidden() || dy > 0) hide()
+    else open('log')
   }
   // A trackpad emits a tail of small wheel events after one swipe. Require
   // a pause before accepting a second gesture, even after closing the log.
@@ -627,7 +664,7 @@ function App() {
     if (Math.abs(deltas) < 32) return
     turned = true
     if (deltas < 0) open('log')
-    else advance()
+    else turn()
   }
   function keydown(e: KeyboardEvent) {
     if (e.key !== 'Control') releaseControl()
@@ -698,7 +735,7 @@ function App() {
         document.activeElement?.matches('button:focus-visible, a:focus-visible')
       ) return
       e.preventDefault()
-      return advance()
+      return turn()
     }
     if (hidden()) return
     if (key === 'end' && rewinding && current.previous) {
@@ -719,11 +756,15 @@ function App() {
     () => [position(), auto(), fast(), ready(), pane(), complete(), hidden() || inactive()] as const,
     ([m, playing, skip, done, dialog, finished, hideUI]) => {
       clearTimeout(nextLine)
+      setCountdown(undefined)
       const ln = say(m)
       if (dialog || finished || hideUI || !done || ln.choices?.length || (!playing && !skip)) return
       if (ln.lab) return
       const wait = automaticDelay(m, prefs().autoDelay, ln.text.length)
-      nextLine = window.setTimeout(advance, skip ? 54 : wait)
+      if (playing && !skip) setCountdown({ ms: wait })
+      nextLine = window.setTimeout(() => {
+        if (reading() && !hidden() && (auto() || fast()) && m === position()) advance()
+      }, skip ? 54 : wait)
     },
   )
   // Keep the previous full-resolution still visible until the next one has decoded.
@@ -849,7 +890,11 @@ function App() {
       if (e.key === 'Control') releaseControl()
     }, { signal })
     window.addEventListener('blur', releaseControl, { signal })
-    window.addEventListener('pointerdown', releaseControl, { signal })
+    window.addEventListener('pointerdown', pointerDown, { signal })
+    window.addEventListener('touchstart', touchStart, { passive: true, signal })
+    document.querySelector<HTMLElement>('.game-content')?.addEventListener('touchmove', touchMove, { passive: false, signal })
+    window.addEventListener('touchcancel', () => { swipe = undefined }, { signal })
+    window.addEventListener('touchend', touchEnd, { passive: false, signal })
     window.addEventListener('wheel', wheel, { passive: true, signal })
     window.addEventListener('pagehide', save)
     window.addEventListener('pointerdown', startMusic)
@@ -871,7 +916,7 @@ function App() {
     () => setup(),
   )
   onCleanup(() => {
-    clearInterval(tick)
+    writer.cancel()
     clearTimeout(nextLine)
     clearTimeout(messageTimer)
     clearTimeout(savedTimer)
@@ -917,6 +962,7 @@ function App() {
       data-line={position().c + '.' + position().i}
       data-full={hidden() || complete() ? 'true' : 'false'}
       data-picture={hidden() && !complete() ? 'true' : undefined}
+      data-swipes={prefs().swipes ? 'true' : undefined}
       class={(story() ? 'playing' : 'home') + (prefs().fx ? '' : ' static')}
     >
       <div id="backdrop" ref={back} />
@@ -931,7 +977,7 @@ function App() {
           />
         </Show>
         <Show when={story() && !complete()}>
-          <div class="story-tap" onClick={advance} />
+          <div class="story-tap" onClick={turn} />
           {/* A temporary H view of the underlying art mustn't erase the selection on a trial. */}
           <Show when={position().c===1 && !position().echo && sampling(position().i)}>
             <EveningTray sound={(back) => {
@@ -1070,7 +1116,7 @@ function App() {
                 style={{ '--font-factor': String(prefs().size / 100) }}
                 data-speaker={line().who}
                 data-record={transcript()?.kind}
-                onClick={advance}
+                onClick={turn}
               >
                 <Show
                   when={transcript()}
@@ -1095,7 +1141,11 @@ function App() {
                     <Icon name="star" />
                   </span>
                 </Show>
-                <div class="quick" onClick={(e) => e.stopPropagation()}>
+                <div
+                  class="quick"
+                  onMouseDown={(e) => { if (e.button === 0) e.preventDefault() }}
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <button class="dictionary-key" title="术语速查 (D)" onClick={lookup}>
                     <Icon name="book" />
                     术语
@@ -1105,13 +1155,16 @@ function App() {
                     回看
                   </button>
                   <button
-                    class={auto() ? 'active' : ''}
+                    class={auto() ? 'auto-key active' : 'auto-key'}
                     aria-pressed={auto() ? 'true' : 'false'}
                     title={auto() ? '暂停自动播放 (A)' : '自动播放 (A)'}
                     onClick={toggleAuto}
                   >
                     <Icon name={auto() ? 'pause' : 'auto'} />
                     {auto() ? '暂停' : '自动'}
+                    <Show when={countdown()} keyed>
+                      {(wait) => <i class="auto-clock" aria-hidden="true" style={{ 'animation-duration': wait.ms + 'ms' }} />}
+                    </Show>
                   </button>
                   <button
                     class={fast() ? 'active' : ''}
