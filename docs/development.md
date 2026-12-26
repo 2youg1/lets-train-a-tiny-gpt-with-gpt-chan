@@ -19,6 +19,12 @@ bun run start
 - 雨丝与星屑优先使用 WebGPU，不可用时回退到 Canvas 2D。可关闭动态演出。音效用 Web Audio，配乐由浏览器音频元素播放，输出跟随浏览器和操作系统。网页版没有直接调用 Windows WASAPI。
 - 剧本和术语在 `src/content/`，实验在 `src/labs/`，章节、周目和存档格式见 `src/book.ts`。素材已放在 `public/`。开发和构建都无需图像生成服务。标题字稿可用装有 fontTools 的 Python 运行 `scripts/logo.py` 重新生成。两个 `@fontsource` 开发依赖仅用于生成这份 SVG。游戏界面与代码使用 `src/fonts/` 中的更纱等宽 SC，来源及许可见 [NOTICE.md](../NOTICE.md)。
 
+## 自动发布便携版
+
+从含有 [Release portable game 工作流](../.github/workflows/release-portable.yml) 的源码提交发布 GitHub Release 或预发布版后，Actions 会构建该提交、校验压缩包，并将 `Raintrain-portable.zip` 上传到该版本的 **Assets**。无需单独创建 `portable-*` 标签。仅推送标签或保存草稿不会触发上传。
+
+给已有版本补包时，在 Actions → Release portable game → Run workflow 中填入该 Release 的源码标签（例如 `v0.2.1`）。工作流保留已有的同名附件。仓库需允许 Actions 写入 Release，且该版本允许添加附件。
+
 ## 制作离线包
 
 先提交要发行的源码，再在干净的 Git 工作区执行下列命令。两个游戏版本、独立放映文件、源码包和原声包放在同一目录，文件名沿用 Raintrain。压缩脚本会校验各归档并输出 `release/v0.2.1/SHA256SUMS`。
@@ -46,6 +52,10 @@ bun run check
 bun test
 bun run offline
 node tests/title.mjs
+node tests/feedback.mjs
+node tests/interfaceFeedback.mjs
+node tests/shortcuts.mjs
+node tests/firstNight.mjs
 node tests/fonts.mjs
 node tests/journey.mjs
 node tests/portability.mjs
