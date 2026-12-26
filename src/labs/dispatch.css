@@ -1,0 +1,256 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.st-lab[data-id=comm] .st-console {
+  --edge: clamp(12px,3.1cqw,27px);
+  padding: 0;
+  margin-block: 10px 2px;
+  overflow: clip;
+  gap: 0;
+  line-height: 1.42;
+  background: radial-gradient(ellipse at 9% 5%,#1e4568ab,transparent 69%),#0c1831b0;
+}
+.dispatch {
+  --accent: #ffd493;
+  --h: clamp(39px,6cqw,53px);
+}
+.dispatch[data-state=early] { --accent: #ffab98 }
+.dispatch[data-state=timely] { --accent: #8deddd }
+.dispatch-key, .dispatch-control, .dispatch-merge {
+  display: flex;
+  align-items: center;
+  gap: .8em;
+  justify-content: space-between;
+  padding: 12px var(--edge);
+}
+.dispatch-key {
+  background: linear-gradient(90deg,#6195be2e,#3043714f);
+  color: var(--st-soft);
+  line-height: 1.62;
+}
+.dispatch-key b { color: var(--st-ink) }
+.dispatch-chart {
+  position: relative;
+  margin: 36px var(--edge) 7px;
+  border-bottom: 1px solid #84a5da40;
+}
+.dispatch-scale { position: absolute; inset: 0; pointer-events: none }
+.dispatch-scale i {
+  position: absolute;
+  inset-block: -5px 0;
+  border-left: 1px dashed #9dbbea30;
+  font-style: normal;
+}
+.dispatch-scale i::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 0;
+  width: 1px;
+  height: 7px;
+  background: #96b8e378;
+}
+.dispatch-scale i b {
+  position: absolute;
+  top: -1.75em;
+  white-space: nowrap;
+  translate: -50% 0;
+  line-height: 1.6;
+  font: 13px/1.6 var(--mono);
+  color: #d1e6f5;
+}
+.dispatch-scale i:has(> b) { border-left: 1px solid #a7c7ff6b }
+.dispatch-scale i[data-goal=true] { border-color: #f6d186b3 }
+.dispatch-scale i[data-goal=true] b { color: var(--st-gold) }
+.dispatch-work, .dispatch-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding-block: 5px;
+  height: calc(var(--h) + 10px);
+}
+.dispatch-work { border-top: 1px solid #84a5da40 }
+.dispatch-work > span, .dispatch-first, .dispatch-second {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  height: var(--h);
+  color: #0e243c;
+  background: linear-gradient(145deg,#abdde8,#78bedb);
+  border-radius: 4px;
+  border: 1px solid #48799f;
+  box-shadow: inset 0 1px 0 #fff5,0 2px 4px #08102570;
+  font-weight: 600;
+}
+.dispatch-work > span + span { background: linear-gradient(120deg,#b5d2f4,#a1a7e4) }
+.dispatch-track {
+  cursor: crosshair;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.dispatch-track input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.dispatch-first {
+  background: linear-gradient(145deg,#ffebbe,#f2b26f);
+  border-color: #c48d65;
+  color: #412228;
+  cursor: grab;
+}
+.dispatch-first i {
+  position: absolute;
+  height: 45%;
+  left: 7%;
+  width: 5px;
+  border-inline: 1px solid #5e3a3294;
+}
+.dispatch-first::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  rotate: 45deg;
+  left: -4px;
+  background: #ffe5ab;
+  border: 1px solid #665574;
+  box-shadow: 0 0 10px #ffdd91b3;
+}
+.dispatch-track:active, .dispatch-track:active .dispatch-first { cursor: grabbing }
+.dispatch-track:has(input:focus-visible) .dispatch-first { outline: 2px solid var(--st-gold); outline-offset: 3px }
+.dispatch-track:hover .dispatch-first {
+  box-shadow: inset 0 1px 0 #fff8,0 0 17px #ffdba354;
+}
+.dispatch[data-state=early] .dispatch-first {
+  background: repeating-linear-gradient(135deg,#e37b622b 0 3px,#261a2c36 3px 7px);
+  color: #ffd6c6;
+  border: 1.5px dashed #ffb699;
+  box-shadow: none;
+}
+.dispatch[data-state=early] .dispatch-first i { border-color: #ffbba6 }
+.dispatch-second {
+  background: linear-gradient(115deg,#f6d4b3,#ffb6af);
+  color: #472236;
+  border-color: #c68c8c;
+}
+.dispatch-wait {
+  position: absolute;
+  height: 5px;
+  bottom: 2px;
+  background: repeating-linear-gradient(-55deg,#ffbba8 0 3px,#743e56 3px 5px);
+  box-shadow: 0 2px 6px #e774705c;
+}
+.dispatch-control { gap: 10px; justify-content: start; padding-block: 7px 12px }
+.dispatch-control span b { color: var(--accent); display: inline-block; min-width: 1.2em; text-align: right }
+.dispatch-state { margin-left: auto; color: var(--accent) }
+.st-lab .dispatch-control button {
+  padding: 2px;
+  width: 40px;
+  min-height: 36px;
+  font-size: 19px;
+}
+.dispatch-merge { color: var(--st-soft); border-top: 1px solid var(--st-line); background: #080c2226 }
+.dispatch-merge b { color: var(--st-gold) }
+.dispatch-merge label { flex: 1; display: flex; gap: 12px; align-items: center }
+.dispatch-merge input {
+  accent-color: var(--st-cool);
+  flex: 1;
+  min-width: 40px;
+  height: 34px;
+  margin: 0;
+  cursor: pointer;
+}
+.dispatch-merge strong { color: var(--st-cool); font-size: 18px }
+@container st-lab (max-width: 660px) {
+  .dispatch-key, .dispatch-merge, .dispatch-control {
+    padding-block: 8px;
+    font-size: 13px;
+    line-height: 1.45;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .dispatch-control { justify-content: center }
+  .dispatch-control .dispatch-state { width: 100%; text-align: center }
+  .dispatch-merge label { flex-basis: 100% }
+}
+@container st-lab (max-width: 495px) {
+  .dispatch-key { display: grid; grid-template-columns: 1fr; gap: 3px }
+  .dispatch-chart { font-size: 13px; margin-top: 31px }
+  .dispatch-work,.dispatch-track { padding-block: 3px; height: 45px }
+  .dispatch-second span { font-size: 12px; text-align: center; line-height: 1.25; max-width: 2em }
+  .dispatch-first { padding-left: 7px }
+  .dispatch-first i { left: 5%; width: 4px }
+  .dispatch-control { padding-top: 2px }
+  .dispatch-merge { gap: 2px }
+  .dispatch-wait { bottom: -1px }
+}
+@media (max-height: 485px) {
+  .st-lab[data-id=comm] .st-kicker { display:none }
+  .st-lab[data-id=comm] .st-task { font-size: 13px; line-height: 1.42 }
+  .st-lab[data-id=comm] .st-console { margin-top: 3px }
+  .dispatch { --h: 32px }
+  .dispatch-key, .dispatch-control, .dispatch-merge { padding-block: 3px; gap: 4px; font-size: 12px }
+  .dispatch-chart { margin-block: 28px 3px }
+  .dispatch-work,.dispatch-track { height: 39px; padding-block: 3px }
+  .dispatch-merge label { flex-basis: 32% }
+  .dispatch-control { flex-wrap: nowrap }
+  .dispatch-control .dispatch-state { width: auto }
+}
+@media (max-height: 620px) {
+  @container st-lab (max-width: 380px) {
+    .st-lab[data-id=comm] .st-task { font-size: 14px; line-height: 1.45 }
+    .st-lab[data-id=comm] .st-kicker { margin-bottom: 3px }
+    .st-lab[data-id=comm] .st-console { margin-top: 5px }
+    .dispatch-key { padding-block: 5px; gap: 0 }
+    .dispatch-state { font-size: 12px }
+    .dispatch-control { padding-bottom: 4px }
+    .dispatch-merge { padding-block: 4px; font-size: 12px }
+    .dispatch-chart { margin-block: 26px 4px }
+    .dispatch-work,.dispatch-track { height: 41px }
+    .dispatch { --h: 35px }
+  }
+}
+@media (max-height: 379px) {
+  @container st-lab (min-width: 460px) {
+    .st-lab[data-id=comm] .st-console {
+      --edge: 10px;
+      grid-template-columns: 54% 46%;
+      align-items: center;
+    }
+    .dispatch { display: contents }
+    .dispatch-key {
+      grid-area: 1/1;
+      display: grid;
+      gap: 0;
+      text-align: center;
+      justify-content: center;
+    }
+    .dispatch-control {
+      --accent: var(--st-gold);
+      display: grid;
+      grid-template-columns: 34px 1fr 34px;
+      text-align: center;
+      gap: 2px;
+      grid-area: 1/2/3/3;
+      align-self: start;
+      margin-top: 4px;
+    }
+    .dispatch-control .dispatch-state { grid-column: span 3 }
+    .st-lab .dispatch-control button { width: 34px; min-height: 32px; line-height: 1 }
+    .dispatch-chart { grid-area: 2/1/4/2; margin-block: 23px 3px; font-size: 12px }
+    .dispatch-merge { grid-area: 2/2/4/3; align-self: end; flex-wrap: wrap; gap: 1px }
+    .dispatch-merge label { flex-basis: 100% }
+    .dispatch-merge input { height: 30px }
+    .dispatch-second span { max-width: 2em; line-height: 1.2; text-align: center }
+    .dispatch-first { padding-left: 7px }
+  }
+}
+@media (forced-colors: active) {
+  .dispatch-track:focus-within .dispatch-first { outline: 2px solid Highlight; outline-offset: 2px }
+  .dispatch-wait { border-bottom: 3px dashed Highlight }
+}

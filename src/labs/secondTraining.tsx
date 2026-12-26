@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import {createSignal} from 'solid-js'
 import {formats as floatFormats,wordSize,tiny,near,rounded,digits} from '../content/precision'
-import {pairOfBuses} from '../content/parallelism'
 import {jobs,learningRate} from '../content/turning'
 import {answer,firstSum,nextSum,merge} from '../content/stream'
 import {tray,portions,perCard} from '../content/trays'
@@ -389,38 +388,4 @@ for rank in range(4):
   }
 }
 
-export function comm():Trial {
-  const [start,setStart]=createSignal(10)
-  const [mean,setMean]=createSignal(0)
-  const trip=()=>pairOfBuses(start())
-  const end=()=>trip().done
-  return {
-    rounds:[{
-      task:'换两桶大小不同的任务。第一桶梯度在第 4 毫秒就绪，通信耗时 5 毫秒。第二桶在第 10 毫秒就绪，通信耗时 2 毫秒。选定第一桶的发送时刻，让同步在第 12 毫秒完成。两张卡各读两条等权样本，局部平均梯度是 2 和 6。合在一起，平均梯度多大？',
-      hint:'第一桶只能在第 4 毫秒或之后发送。最好在第二桶就绪前传完。两卡梯度 2 和 6 的平均是 4。',
-      view:()=> <>
-        <div class="st-time" role="img" aria-label="计算与通信时间线，满格为17毫秒">
-          <div><i style={{width:frac(4/17)}}>计算 1</i><i style={{width:frac(6/17)}}>计算 2</i></div>
-          <div><i style={{'margin-left':frac(start()/17),width:frac(5/17)}}>同步 1</i>
-            <i style={{'margin-left':frac((trip().startSecond-start()-5)/17),width:frac(2/17)}}>2</i></div>
-        </div>
-        <Slider label="首桶发出" min={0} max={10} value={start()} text={start()+' ms'} set={setStart}/>
-        <Slider label="梯度 2、6 合并" min={0} max={8} value={mean()} set={setMean}/>
-        <p class="st-note">{!trip().possible?'梯度尚未算好，无法发送':`总计 ${end()} ms，较串行节省 ${trip().saved} ms`}</p>
-      </>,
-      solve(){setStart(4);setMean(4)},
-      check:()=>!trip().possible?'数据还在计算，先等等第一桶。':end()!==12?'同步 1 挡住了同步 2。试着让它早点出发。':mean()!==4?'这两张卡分到的样本一样多。合计之后还要除以二。':''
-    }],
-    result:()=>`首桶在第 ${start()} ms 发出　·　总用时 ${end()} ms`,
-    insight:'先就绪的梯度可以一边传、一边继续算别的层。最后一桶的通信仍露在计算之后。缩小分桶有助于更早发送，也会增加启动次数。',
-    log:'2025.05.24 至 05.30　更快的梯度归约、通信计算重叠、改用 reduce-scatter 相继登榜。这里模拟单条通信通道。',
-    python:()=>`ready = [4, 10]
-duration = [5, 2]
-first_start = ${start()}
-assert first_start >= ready[0]
-first_done = first_start + duration[0]
-finish = max(first_done, ready[1]) + duration[1]
-print("梯度均值", (2 + 6) / 2)
-print("用时", finish, "ms")`
-  }
-}
+export { comm } from './dispatch'

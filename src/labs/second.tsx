@@ -177,7 +177,14 @@ ${trial.python()}`
             </Show>
           </div>
           <p class="st-task">{round().task}</p>
-          <div class="st-console" onClick={tryAgain} onInput={tryAgain}>
+          <div
+            class="st-console"
+            onClick={(e) => {
+              // Inspecting a diagram or listening to a part doesn't edit an answer.
+              if ((e.target as Element).closest('button:not([data-audition],[data-inspect])')) tryAgain()
+            }}
+            onInput={tryAgain}
+          >
             <Show when={round()} keyed>
               {(r) => r.view()}
             </Show>

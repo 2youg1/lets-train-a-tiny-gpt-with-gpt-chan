@@ -2,10 +2,34 @@
 import { expect, test } from 'bun:test'
 import { say, following, type Mark } from '../src/book'
 import { cleanResult, souvenir } from '../src/content/results'
-import { raceScore, raceAdvice } from '../src/labs/racePlan'
+import { raceScore, raceAdvice, runTicket, compareRuns, takePatch } from '../src/labs/racePlan'
 import { RainModel } from '../src/labs/firstModel'
 import { keepsake, isTrainingNote } from '../src/labs/keepsake'
 import { singleSave, parseTransfer } from '../src/savefiles'
+
+test('a fifth patch previews a swap and every saved ticket can be replayed exactly', () => {
+  for (const card of [0, 1, 2, 3, 4]) {
+    const selected = [0, 1, 2, 3, 4].filter((n) => n !== card)
+    const before = { items: selected, pending: -1 }
+    const ticket = runTicket(before.items, 840)
+    const waiting = takePatch(before, card)
+    expect(waiting.pending).toBe(card)
+    expect(runTicket(waiting.items, 840)).toEqual(ticket)
+    expect(takePatch(waiting, card)).toEqual(before)
+    for (const remove of selected) {
+      const after = takePatch(waiting, remove)
+      expect(after.pending).toBe(-1)
+      expect(new Set(after.items)).toEqual(new Set([0, 1, 2, 3, 4].filter((i) => i !== remove)))
+      expect(runTicket(takePatch(takePatch(after, remove), card).items, 840)).toEqual(ticket)
+    }
+    expect(before).toEqual({ items: ticket.items, pending: -1 })
+  }
+  const first = runTicket([0, 1, 2], 1000)
+  const second = runTicket([0, 1, 2, 3], 840)
+  expect(compareRuns(first, second)).toBe('每步多花 4 ms，合计省下 12.64 秒')
+  expect(compareRuns(second, first)).toBe('每步省下 4 ms，合计多花 12.64 秒')
+  expect(compareRuns(first, runTicket([2, 0, 1], 1000))).toBe('每步不变，合计不变')
+})
 
 test('all legal finishes retain their actual time in the story and the shared save', () => {
   const signatures: string[] = []

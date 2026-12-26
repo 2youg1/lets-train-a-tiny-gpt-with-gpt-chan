@@ -31,3 +31,31 @@ export function raceAdvice(changes: readonly number[], steps: number) {
   if (changes.length === 4) return why + bound + '四张卡都用完了。换一张，重新算算每步用时乘以达标步数。'
   return why + bound + '换张卡试试。每步的时间和学够要走的步数，两边都看看。'
 }
+
+// A fifth card is only held in your hand. The forecast and the notebook
+// keep using the same four cards until you name the one to give up.
+export type Selection = { items: number[]; pending: number }
+export function takePatch(plan: Selection, id: number): Selection {
+  const { items, pending } = plan
+  if (pending === id) return { items, pending: -1 }
+  if (items.includes(id)) {
+    return {
+      items: pending < 0 ? items.filter((v) => v !== id) : items.map((v) => v === id ? pending : v),
+      pending: -1,
+    }
+  }
+  return items.length === 4 ? { items, pending: id } : { items: [...items, id], pending: -1 }
+}
+
+export function runTicket(items: number[], steps: number) {
+  const sorted = items.slice().sort((a, b) => a - b)
+  return { items: sorted, steps, ...raceScore(items, steps), id: sorted.join('-') + '/' + steps }
+}
+export type Ticket = ReturnType<typeof runTicket>
+export function compareRuns(before: Ticket, after: Ticket) {
+  const cost = (difference: number, precision: number, unit: string) =>
+    Math.abs(difference) < .0001 ? '不变' :
+      (difference > 0 ? '多花 ' : '省下 ') + Math.abs(difference).toFixed(precision) + ' ' + unit
+  return '每步' + cost(after.stepMs - before.stepMs, 0, 'ms') +
+    '，合计' + cost(after.seconds - before.seconds, 2, '秒')
+}

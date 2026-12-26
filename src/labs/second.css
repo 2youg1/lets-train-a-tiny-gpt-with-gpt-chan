@@ -49,7 +49,7 @@
   padding:clamp(11px, 2.2cqi, 19px); margin:1em 0;
   display:grid; grid-template-columns:minmax(0,1fr); gap:.85em;
 }
-.st-lab .st-note,.st-lab .st-source,.st-lab .st-runs {
+.st-lab .st-note,.st-lab .st-source {
   color:var(--st-soft); font-size:.92em; line-height:1.67;
 }
 .st-source a {color:var(--st-cool);text-decoration:underline; white-space:nowrap}
@@ -73,7 +73,7 @@
 .st-lab .st-actions button:first-child {color:var(--st-soft); background:none; border-color:transparent}
 .st-actions .st-teal {margin-inline-start:auto}
 .st-inline span {color:var(--st-soft); margin-left:.5em}
-.st-metrics,.st-columns,.st-tokens,.st-calendar,.st-heads,.st-deltas,.st-risks {
+.st-metrics,.st-columns,.st-calendar,.st-heads,.st-deltas {
   display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:.5em;
 }
 .st-metric {
@@ -104,7 +104,7 @@
 .st-select {grid-template-columns:minmax(7em,max-content) minmax(0,1fr)}
 .st-select>div {gap:.46em}
 .st-select button {font-size:.96em}
-.st-tiles,.st-shards,.st-profile,.st-history {display:grid; gap:.52em}
+.st-tiles,.st-shards,.st-profile {display:grid; gap:.52em}
 .st-tiles {grid-template-columns:repeat(2,minmax(0,1fr))}
 .st-tiles button {text-align:left; display:flex; gap:.5em; align-items:center}
 .st-tiles button span {color:var(--st-cool); font-weight:600; width:1em; flex-shrink:0}
@@ -137,25 +137,23 @@
 .st-schedule i {flex:1;border-radius:4px 4px 0 0;background:#6b92ba}
 .st-schedule [data-phase=warm] {background:var(--st-gold)}
 .st-schedule [data-phase=cool] {background:var(--st-cool)}
-.st-time {display:grid;gap:.55em}
-.st-time>div,.st-latency {
+.st-latency {
   display:flex;align-items:stretch; background:rgb(150 198 225 / .08);border-radius:5px;
 }
-.st-time i,.st-latency i {
+.st-latency i {
   font-style:normal;font-size:.95em;text-align:center;padding:.56em 0;
   color:#0f2238;background:var(--st-cool);border-radius:4px;
 }
-.st-time i+i,.st-latency i+i {border-left:1px solid #203f58}
-.st-time>div+div i,.st-latency i:first-child {background:var(--st-gold)}
-.st-tokens span,.st-calendar div,.st-heads div,.st-deltas b,.st-risks div {
+.st-latency i+i {border-left:1px solid #203f58}
+.st-latency i:first-child {background:var(--st-gold)}
+.st-calendar div,.st-heads div,.st-deltas b {
   background:rgb(153 200 244 / .085); padding:.5em .18em; text-align:center; border-radius:5px;
 }
-.st-tokens button {padding-inline:0}
-.st-tokens span,.st-heads b {color:var(--st-soft)}
-.st-heads b,.st-calendar b,.st-risks b {display:block;font-weight:500}
+.st-heads b {color:var(--st-soft)}
+.st-heads b,.st-calendar b {display:block;font-weight:500}
 .st-heads div {color:hsl(var(--st-hue),74%,81%)}
 .st-calendar [data-hold=true],.st-deltas [data-neg=true] {color:var(--st-gold); background:rgb(222 175 133 / .15)}
-.st-calendar [data-hold=false],.st-risks [data-alarm=true],.st-deltas [data-neg=false] {
+.st-calendar [data-hold=false],.st-deltas [data-neg=false] {
   color:var(--st-cool); background:rgb(96 202 224 / .18);
 }
 .st-interval {height:30px;border-radius:5px;position:relative;background:rgb(154 211 255 / .06)}
@@ -163,20 +161,6 @@
 .st-interval i {left:33.3333%;width:2px;height:100%;background:var(--st-gold)}
 .st-interval b {height:4px;border-radius:5px;top:calc(50% - 2px);background:var(--st-cool)}
 .st-interval strong {font-size:1.7em;line-height:1;top:50%;transform:translate(-50%,-50%);color:var(--st-ink)}
-.st-riddle {padding:.1em 0 .4em}
-.st-riddle span {color:var(--st-gold);font-size:.94em}
-.st-riddle strong {display:block;min-height:3.25em;font-weight:500;margin-top:.22em}
-.st-stickers {display:flex;flex-wrap:wrap;gap:.33em}
-.st-stickers button {padding:.53em .65em;font-size:.96em}
-.st-stickers b {color:var(--st-gold);margin-right:.4em}
-.st-binder {margin:.38em 0 0;padding:0;line-height:1.55}
-.st-binder li {display:grid;grid-template-columns:7em 1fr 7.6em;list-style:none;gap:.37em;align-items:center;padding:.34em .6em;border-bottom:1px solid var(--st-line);font-size:.93em;color:var(--st-soft)}
-.st-binder li[data-now=yes] {background:var(--st-blue);color:var(--st-gold)}
-.st-binder li span:last-child {text-align:right}
-.st-binder li strong {font-weight:500}
-.st-history>button:last-child {justify-self:end;font-size:.9em}
-.st-runs summary {cursor:pointer;color:var(--st-cool)}
-.st-lab .st-runs p {margin-top:.35em}
 @container st-lab (max-width:580px) {
   .st-actions {gap:.36em}
   .st-actions button,.st-lab .st-teal {padding:.52em .64em; font-size:.94em}
@@ -185,21 +169,16 @@
   .st-tiles button {padding:.44em .64em}
   .st-lab .st-select {grid-template-columns:minmax(0,1fr);gap:.36em}
   .st-select button {padding:.34em .64em;font-size:.93em}
-  .st-metrics,.st-columns,.st-calendar,.st-risks,.st-heads,.st-deltas {gap:.27em}
+  .st-metrics,.st-columns,.st-calendar,.st-heads,.st-deltas {gap:.27em}
   .st-metric strong {font-size:1em}
   .st-metric span {font-size:.82em}
-  .st-calendar,.st-risks,.st-heads,.st-deltas,.st-review {font-size:.88em}
+  .st-calendar,.st-heads,.st-deltas,.st-review {font-size:.88em}
   .st-shards button {padding:.52em .12em;font-size:.94em}
-  .st-binder li {grid-template-columns:1fr auto}
-  .st-binder li strong {grid-column:1/-1;grid-row:2}
-  .st-binder li span:last-child {grid-column:2;grid-row:1}
-  .st-stickers button {flex:auto}
   .st-slider,.st-bar {grid-template-columns:minmax(4.6em,max-content) minmax(0,1fr) auto;gap:.56em}
   .st-bar strong,.st-slider strong {font-size:.95em}
   .st-blocks {font-size:.93em;gap:.34em}
   .st-profile button {padding:.44em .56em}
   .st-latency i {font-size:.85em}
-  .st-risks {grid-auto-flow:row;grid-template-columns:repeat(6,minmax(0,1fr))}
 }
 @container st-lab (max-width:350px) {
   .st-columns small {font-size:.77em}
