@@ -3,16 +3,11 @@ import { createEffect, createSignal, For, Show, onCleanup } from 'solid-js'
 import { section, type Journal } from './book'
 import { films, screeningSeconds, unlocked, type Film } from './cinema'
 import { Icon } from './icons'
-import { asset } from './media'
+import { asset, mediaTime, releaseMedia, seekMedia } from './media'
 import './cinema.css'
 
 const still = (film: Film) => asset('/cg/' + film.id + '.webp')
 const movie = (film: Film) => asset('/cg/' + film.id + '.mp4')
-function stop(video: HTMLVideoElement) {
-  video.pause()
-  video.removeAttribute('src')
-  video.load()
-}
 
 // This element never owns the click or the reading clock. Keep the painting
 // visible until an actual frame is ready, and return to it after the cut.
@@ -32,7 +27,7 @@ export function StoryFilm(p: { film: Film; paused: boolean }) {
   })
   onCleanup(() => {
     active = false
-    stop(video)
+    releaseMedia(video)
   })
   return (
     <div class="film-cut" aria-hidden="true" data-light={String(visible() || failed())}>
@@ -121,7 +116,7 @@ export function Screening(p: { film: Film; play: boolean; hidden: boolean; close
   const [time, setTime] = createSignal(0)
   let live = true, frame = 0, resume = false
   function tick() {
-    setTime(video.currentTime)
+    setTime(mediaTime(video))
     if (live && !video.paused) frame = requestAnimationFrame(tick)
   }
   function play() {
@@ -140,8 +135,8 @@ export function Screening(p: { film: Film; play: boolean; hidden: boolean; close
   function seek(t: number) {
     if (!video.hasAttribute('src')) video.src = movie(p.film)
     video.pause()
-    video.currentTime = Math.min(screeningSeconds, Math.max(0, t))
-    setTime(video.currentTime)
+    seekMedia(video, Math.min(screeningSeconds, Math.max(0, t)), play)
+    setTime(mediaTime(video))
   }
   function keys(e: KeyboardEvent) {
     e.stopPropagation()
@@ -183,7 +178,7 @@ export function Screening(p: { film: Film; play: boolean; hidden: boolean; close
     live = false
     cancelAnimationFrame(frame)
     box.close()
-    stop(video)
+    releaseMedia(video)
   })
   const atEnd = () => time() >= screeningSeconds - .02
   const label = () => playing() ? '暂停' : atEnd() ? '重新放映' : '播放'
@@ -212,8 +207,8 @@ export function Screening(p: { film: Film; play: boolean; hidden: boolean; close
             cancelAnimationFrame(frame)
             tick()
           }}
-          onSeeked={() => { if (live) { reveal(true); setTime(video.currentTime) } }}
-          onPause={() => { if (live) { setPlaying(false); setTime(video.currentTime) } }}
+          onSeeked={() => { if (live) { reveal(true); setTime(mediaTime(video)) } }}
+          onPause={() => { if (live) { setPlaying(false); setTime(mediaTime(video)) } }}
           onEnded={() => { setTime(screeningSeconds); setPlaying(false); setClean(false); reveal(false) }}
           onError={() => { if (live) setError(true) }}
         />

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import pkg from '../package.json' with { type: 'json' }
 import { chromium } from 'playwright-core'
 import { createServer } from 'node:http'
 import { createReadStream, existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
@@ -7,7 +8,7 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
-const file = new URL('../release/v0.2.1/Raintrain.html', import.meta.url)
+const file = new URL(`../release/v${pkg.version}/Raintrain.html`, import.meta.url)
 const folder = process.argv.includes('--folder')
 const direct = process.argv.includes('--file')
 const requests = []
@@ -133,6 +134,12 @@ try {
     const film = document.querySelector('.projection video')
     return film && film.muted && film.videoWidth === 1920 && film.currentTime > .1
   })
+  await page.keyboard.press('Space')
+  await page.getByLabel('放映进度').fill('3.92')
+  await page.waitForFunction(() => {
+    const film = document.querySelector('.projection video')
+    return film.paused && !film.seeking && Math.abs(film.currentTime - 3.92) < .05
+  })
   await page.keyboard.press('Escape')
   await page.locator('.projection').waitFor({ state: 'detached' })
   await hit('音乐鉴赏')
@@ -149,6 +156,16 @@ try {
     undefined,
     { timeout: 7000 },
   )
+  // This server intentionally ignores Range, like python -m http.server.
+  const pause = page.getByLabel('播放或暂停')
+  const bar = page.getByLabel('播放进度')
+  await pause.click()
+  await bar.fill('110')
+  await page.waitForTimeout(650)
+  assert(Math.abs(Number(await bar.inputValue()) - 110) < .2, 'Seeking while paused should hold the new position')
+  await pause.click()
+  await page.waitForFunction(() => Number(document.querySelector('input[aria-label="播放进度"]').value) > 110.3,
+    undefined, { timeout: 7000 })
   await hit('白龙与海')
   await page.waitForFunction(() => {
     const bar = document.querySelector('input[aria-label="播放进度"]')

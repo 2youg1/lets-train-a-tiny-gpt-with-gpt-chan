@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
-import { asset } from './media'
+import { asset, mediaTime, releaseMedia, seekMedia } from './media'
 // Album order. Timing is in seconds. The renderer updates this block from the scores.
 type Track = { title: string; duration: number; type: string; url: string }
 const album: [string, number, string][] = [
@@ -56,12 +56,6 @@ let waiting = false
 let nextTrack: (() => void) | undefined
 let progress = 1
 
-function dispose(a: HTMLAudioElement | undefined) {
-  if (!a) return
-  a.pause()
-  a.removeAttribute('src')
-  a.load()
-}
 function mix() {
   const master = level * gain
   if (old) old.volume = Math.cos((progress * Math.PI) / 2) * master
@@ -70,7 +64,7 @@ function mix() {
 function clearFade() {
   window.clearInterval(fading)
   fading = undefined
-  dispose(old)
+  releaseMedia(old)
   old = undefined
   progress = 1
   mix()
@@ -80,7 +74,8 @@ function seek(seconds: number) {
   if (!current || !Number.isFinite(seconds)) return
   pendingSeek = Math.max(0, seconds)
   if (current.readyState >= 1 && Number.isFinite(current.duration)) {
-    current.currentTime = Math.min(current.duration, pendingSeek)
+    const a = current
+    seekMedia(a, Math.min(a.duration, pendingSeek), () => { if (a === current) start(a) })
     pendingSeek = undefined
   }
 }
@@ -101,7 +96,7 @@ function stopWatch() {
 function hold() {
   if (!current || !section || section === 'release' || waiting) return
   const end = gate[section]
-  if ((pendingSeek ?? current.currentTime) < end) return
+  if ((pendingSeek ?? mediaTime(current)) < end) return
   waiting = true
   current.pause()
   clearFade()
@@ -114,18 +109,14 @@ function replace(i: number, instant = false) {
   const a = new Audio(asset(tracks[i].url))
   a.loop = !nextTrack
   pendingSeek = undefined
-  a.addEventListener(
-    'loadedmetadata',
-    () => {
-      if (a === current && pendingSeek != null) seek(pendingSeek)
-    },
-    { once: true },
-  )
+  a.addEventListener('loadedmetadata', () => {
+    if (a === current && pendingSeek != null) seek(pendingSeek)
+  })
   a.addEventListener('ended', () => {
     if (a === current && !a.loop) nextTrack?.()
   })
   if (current && !current.paused && !instant) old = current
-  else dispose(current)
+  else releaseMedia(current)
   current = a
   index = i
   if (!old) {
@@ -167,7 +158,7 @@ function play(i: number, to?: Passage, entry = 0, replay = false) {
   } else if (to === 'release') {
     // Retain a held note. A fast read or direct load needs the pickup
     // immediately so that the first resolution belongs to this line.
-    if (fresh || replay || before !== 'fragment' || (pendingSeek ?? current.currentTime) < gate.climb) seek(gate.climb)
+    if (fresh || replay || before !== 'fragment' || (pendingSeek ?? mediaTime(current)) < gate.climb) seek(gate.climb)
   } else {
     seek(to === 'climb' ? gate.first : to === 'high' ? gate.climb : 0)
     watching = window.setInterval(hold, 16)
@@ -228,7 +219,7 @@ export const player = {
     nextTrack = handler
     if (current) current.loop = !handler
   },
-  time: () => current?.currentTime ?? 0,
+  time: () => pendingSeek ?? (current ? mediaTime(current) : 0),
   paused: () => current?.paused ?? true,
   held: () => waiting,
 }
