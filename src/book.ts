@@ -83,6 +83,18 @@ export type Mark = {
 }
 export const firstPage: Mark = { c: 0, i: 0, lap: 1 }
 export const chapter = (m: Mark): Chapter => chapters[m.c] ?? endings[m.lap - 1]
+// The chapter order contains the inserted episodes. Use that order for
+// positions and progress even when an episode has its own display title.
+export function pageInfo(m: Mark) {
+  const episode = route.extra(m)?.episode
+  const line = route.ordinal(m) + 1
+  return {
+    section: episode ? '失物簿' : section(m.c),
+    title: episode?.title ?? chapter(m).title,
+    line,
+    progress: line / chapter(m).lines.length,
+  }
+}
 export function source(m: Mark): Line {
   return chapter(m).lines[m.i]
 }
@@ -378,9 +390,10 @@ export function normalize(state: Partial<Journal>): Journal {
     read,
   }
 }
+export const journalKey = 'raintrain-v1'
 export function readJournal(): Journal {
   try {
-    return normalize(JSON.parse(localStorage.getItem('raintrain-v1') || '{}'))
+    return normalize(JSON.parse(localStorage.getItem(journalKey) || '{}'))
   } catch {
     return normalize({})
   }
@@ -404,4 +417,4 @@ export function unpackJournal(parsed: { format?: string; progress?: Partial<Jour
     throw Error('invalid save slot')
   return result
 }
-export const persist = (s: Journal) => localStorage.setItem('raintrain-v1', JSON.stringify(s))
+export const persist = (s: Journal) => localStorage.setItem(journalKey, JSON.stringify(s))

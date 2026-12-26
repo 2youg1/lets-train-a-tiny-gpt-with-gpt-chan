@@ -49,7 +49,7 @@ try {
   await key('1')
   await p.locator('.decision').waitFor({ state: 'hidden' })
   assert.notEqual(await p.locator('.words').innerText(), firstReply)
-  await p.waitForFunction(() => JSON.parse(localStorage.getItem("raintrain-v1")).auto.mark.choice === 0)
+  await p.waitForFunction(() => JSON.parse(localStorage.getItem('raintrain-v1')).auto.mark.choice === 0)
   assert.equal((await state()).auto.mark.choice, 0)
   assert.deepEqual((await state()).quick, quick)
   const previous = (await state()).previous

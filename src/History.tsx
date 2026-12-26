@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { createEffect, createMemo, createSignal, For, Show } from 'solid-js'
-import { chapter, route, say, section, source, speaker, type Mark, type Slot } from './book'
+import { pageInfo, say, source, speaker, type Mark, type Slot } from './book'
 import { Icon } from './icons'
 import './history.css'
 
@@ -10,10 +10,8 @@ export function ReturnPoint(p: ReturnProps & { compact?: boolean }) {
     <Show when={p.previous}>
       {(slot) => {
         const location = () => {
-          const m = slot().mark
-          const episode = route.extra(m)?.episode
-          const name = episode ? '失物簿 · ' + episode.title : section(m.c) + ' · ' + chapter(m).title
-          return name + '　第 ' + (route.ordinal(m) + 1) + ' 句'
+          const page = pageInfo(slot().mark)
+          return page.section + ' · ' + page.title + '　第 ' + page.line + ' 句'
         }
         return (
           <button class="return-point" title={location()} onClick={() => p.restore(slot())}>
@@ -29,7 +27,7 @@ export function ReturnPoint(p: ReturnProps & { compact?: boolean }) {
 // A whole reading session can contain over five thousand lines. Search the
 // full transcript, but only lay out the part the reader has actually reached.
 const batchSize = 64
-export function History(p: ReturnProps & { log: Mark[]; rewind: (i: number) => void }) {
+export function History(p: ReturnProps & { log: Mark[]; size: number; rewind: (i: number) => void }) {
   const [query, setQuery] = createSignal('')
   const [choices, setChoices] = createSignal(false)
   const [limit, setLimit] = createSignal(batchSize)
@@ -118,9 +116,9 @@ export function History(p: ReturnProps & { log: Mark[]; rewind: (i: number) => v
       <Show when={remaining() > 0}>
         <button class="older-lines" onClick={earlier}>再往前翻　·　还有 {remaining()} 句</button>
       </Show>
-      <div class="history">
+      <div class="history" style={{ '--font-factor': String(p.size / 100) }}>
         <Show when={!remaining() && matches().length}>
-          <p>{choices() ? '选「重新选择」回到当时的问题。' : '点对白可以回到那一句。'}用「回到刚才」可返回原处。</p>
+          <p>{choices() ? '选「重新选择」回到当时的问题。' : '点对白回到那一句。'}回退后按 End 可返回原处。</p>
         </Show>
         <Show when={!matches().length}>
           <p>{choices() && !term() ? '这段回看里还没有做过选择。' : '没有找到这句话。试试角色名或更短的词。'}</p>

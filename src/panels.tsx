@@ -23,7 +23,7 @@ import { Icon } from './icons'
 import { History, ReturnPoint } from './History'
 import { Studio } from './Studio'
 import {
-  chapter,
+  pageInfo,
   chapters,
   volumes,
   volume,
@@ -380,6 +380,7 @@ function Extras(p: Props) {
 function Picker(p: Props) {
   const [confirm, setConfirm] = createSignal<number | 'quick'>()
   function row(slot: Slot | null, i: number | 'quick' | 'auto') {
+    const place = slot && pageInfo(slot.mark)
     return (
       <button
         class="slot"
@@ -393,17 +394,17 @@ function Picker(p: Props) {
         }}
       >
         <span>{i === 'auto' ? '自动' : i === 'quick' ? '快速' : pad(i + 1)}</span>
-        {slot ? (
+        {slot && place ? (
           <>
             <img alt="" src={asset('/thumb/' + cue(slot.mark).art + '.webp')} />
             <div>
               <b>
-                {section(slot.mark.c)}　{chapter(slot.mark).title}
+                {place.section}　{place.title}
               </b>
               <p>{say(slot.mark).text}</p>
               <small>
                 <span>
-                  {slot.mark.lap === 2 ? '重逢' : '初见'} · 第 {route.ordinal(slot.mark) + 1} 句　
+                  {slot.mark.lap === 2 ? '重逢' : '初见'} · 第 {place.line} 句　
                 </span>
                 {new Date(slot.time).toLocaleString('zh-CN', { hour12: false })}
               </small>
@@ -851,7 +852,7 @@ export function Dialog(p: Props) {
               <ChapterList {...p} />
             </Match>
             <Match when={p.page === 'log'}>
-              <History log={p.log} rewind={p.rewind} previous={p.journal.previous} restore={p.restore} />
+              <History log={p.log} size={p.journal.prefs.size} rewind={p.rewind} previous={p.journal.previous} restore={p.restore} />
             </Match>
             <Match when={p.page === 'quickLoad' && p.journal.quick}>
               {(slot) => (

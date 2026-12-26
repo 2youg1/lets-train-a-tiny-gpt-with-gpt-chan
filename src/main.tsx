@@ -71,8 +71,9 @@ import {
   tag,
   following,
   volume,
-  section,
+  pageInfo,
   persist,
+  journalKey,
   readJournal,
   rememberScreen,
   historyLimit,
@@ -180,10 +181,14 @@ function App() {
     setToast(text)
     messageTimer = window.setTimeout(() => setToast(''), 2250)
   }
+  let dirty = false
   function save() {
     clearTimeout(savedTimer)
+    // An idle window closing must not overwrite a newer save in another tab.
+    if (!dirty) return true
     try {
       persist({ ...current, read: [...read] })
+      dirty = false
       return true
     } catch {
       notify('本次进度仅保留在内存中。请在系统设置中导出存档。')
@@ -191,6 +196,7 @@ function App() {
     }
   }
   function change(delta: Partial<Journal>) {
+    dirty = true
     current = { ...current, ...delta }
     setJournal(current)
     clearTimeout(savedTimer)
@@ -211,6 +217,21 @@ function App() {
   function backup() {
     downloadSave(allSaves({ ...current, read: [...read] }), 'all')
   }
+  function replaceJournal(next: Journal) {
+    dirty = false
+    clearTimeout(savedTimer)
+    read.clear()
+    for (const key of next.read) read.add(key)
+    log.length = 0
+    previousLog = undefined
+    rewinding = false
+    discardSheet('')
+    discardSheet('library')
+    current = next
+    modelOnPage = next.auto?.model
+    setJournal(next)
+    player.volume(scoreLevel())
+  }
   function recover(plan: ImportPlan) {
     const next = importSave({ ...current, read: [...read] }, plan)
     // A full replacement must never erase the last working save if storage is
@@ -221,14 +242,7 @@ function App() {
       } catch {
         return false
       }
-      read.clear()
-      for (const key of next.read) read.add(key)
-      log.length = 0
-      previousLog = undefined
-      rewinding = false
-      discardSheet('')
-      discardSheet('library')
-      change(next)
+      replaceJournal(next)
       home()
       notify('进度已导入。选择「继续故事」即可阅读。')
       return true
@@ -264,7 +278,10 @@ function App() {
     cancelBeat()
     if (!pane()) previousButton = document.activeElement as HTMLElement
     setToast('')
-    if (page === 'extra' || page === 'chapters') change({ read: [...read] })
+    if (page === 'extra' || page === 'chapters') {
+      current = { ...current, read: [...read] }
+      setJournal(current)
+    }
     if (page === 'extra') {
       // The two withheld tracks must never start playing through a scene
       // hold or show their titles by opening the menu at the wrong moment.
@@ -300,8 +317,7 @@ function App() {
       if (returnTo?.isConnected && !pane()) returnTo.focus({ preventScroll: true })
     })
   }
-  const pageName = () => route.extra(position())?.episode.title ?? chapter(position()).title
-  const pageSection = () => route.extra(position()) ? '失物簿' : section(position().c)
+  const page = createMemo(() => pageInfo(position()))
   function showLab(id: string, from: LabState['from'], term?: string) {
     // Scene exercises resume in place. The research shelf has an explicit
     // resume button so picking a fresh exercise can still start from scratch.
@@ -379,7 +395,7 @@ function App() {
   }
   function visit(m: Mark, archive = true) {
     cancelBeat()
-    if (storySheet()) discardSheet('')
+    if (storySheet() && m !== position()) discardSheet('')
     if (archive) rewinding = false
     setComplete(false)
     if (m.c < 6 || (m.c === 6 && m.i <= 215)) modelOnPage = undefined
@@ -414,12 +430,16 @@ function App() {
   }
   function restore(s: Slot) {
     stop()
+    const sameSession = s === current.auto && log.at(-1) === s.mark
     const history = s === current.previous && previousLog ? previousLog : s.history
     // Reopening the auto slot after a refresh must not erase the return point.
     if (s !== current.auto) rememberPlace()
     rewinding = false
     modelOnPage = s.model
-    log.splice(0, log.length, ...history)
+    if (!sameSession) {
+      log.splice(0, log.length, ...history)
+      log[log.length - 1] = s.mark
+    }
     visit(s.mark, false)
   }
   function jump(c: number, lap?: 1 | 2, carry = false, i = 0) {
@@ -463,6 +483,7 @@ function App() {
     if (source(m).lab === 'train' && n.result?.type === 'sample') modelOnPage = current.codes.train
     if (m.c !== n.c && m.c === split - 1) {
       stop()
+      change({ read: [...read] })
       setPane('interval')
       return
     }
@@ -708,6 +729,11 @@ function App() {
     if (complete()) return
     if (key === 'm') return mute()
     if (key === 'c') return open('prefs')
+    if (key === 'r' && !story() && current.auto) {
+      e.preventDefault()
+      ui.confirm()
+      return restore(current.auto)
+    }
     if (!reading()) return
     if (key === 'h' || (hidden() && key === 'escape')) return hide()
     if (key === 'escape') return open('menu')
@@ -881,6 +907,9 @@ function App() {
     window.addEventListener('pagehide', clock.flush, { signal })
     window.addEventListener('storage', (e) => {
       if (e.key === timeKey || e.key == null) clock.sync()
+      if (e.key === journalKey && e.newValue && !dirty && !story() && !pane() && !studySheet() && !storySheet()) {
+        replaceJournal(readJournal())
+      }
     }, { signal })
     const checkpoint = window.setInterval(clock.flush, 15000)
     document.addEventListener('visibilitychange', visibility)
@@ -973,6 +1002,8 @@ function App() {
           <Title
             enter={enter}
             replay={journal().endings.includes(1)}
+            auto={journal().auto}
+            resume={restore}
             hasSave={!!journal().auto || !!journal().quick || journal().saves.some(Boolean)}
           />
         </Show>
@@ -1054,15 +1085,15 @@ function App() {
             <div class="chapter-cue">
               <button
                 onClick={() => open('chapters')}
-                aria-label={pageSection() + '　' + pageName()}
+                aria-label={page().section + '　' + page().title}
               >
-                <Icon name="book" /> <small>{pageSection()}</small>
+                <Icon name="book" /> <small>{page().section}</small>
                 <i />
-                <span class="cue-title">{pageName()}</span>
+                <span class="cue-title">{page().title}</span>
               </button>
               <div
                 class="progress"
-                style={{ width: ((route.ordinal(position()) + 1) / chapter(position()).lines.length) * 100 + '%' }}
+                style={{ width: page().progress * 100 + '%' }}
               />
             </div>
             <div
