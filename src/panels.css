@@ -530,8 +530,30 @@
 .panel[data-page='lab'] .lab-lookup:hover {
   border-color: var(--cyan);
 }
-.panel[data-page='lab'][data-peek='true'] .panel-body > :is(.fl-lab, .st-lab) {
+.lab-sheet { display: contents }
+.panel[data-page='lab'][data-peek='true'] .lab-sheet {
   display: none;
+}
+.resume-lab {
+  display: flex;
+  align-items: center;
+  gap: .7em;
+  max-width: 100%;
+  margin-bottom: 12px;
+  padding: 9px 14px;
+  border-radius: 7px;
+  color: var(--gold);
+  border: 1px solid #f4d59655;
+  background: #f4d5960c;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.resume-lab .ico { width: 1em; flex: none }
+.resume-lab span {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  color: var(--mist);
+  text-align: left;
 }
 @media (max-width: 420px) {
   .panel[data-page='lab'] > header {

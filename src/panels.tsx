@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { asset } from './media'
-import { createSignal, For, Show, Switch, Match, createEffect } from 'solid-js'
+import { createRoot, createSignal, For, Show, Switch, Match, createEffect } from 'solid-js'
 import { Atlas, Recap, type Coach } from './Learning'
 import { openedLedger } from './content/replays'
 import { foundTitles } from './content/lost/cards'
@@ -76,7 +76,9 @@ const pad = (n: number) => String(n).padStart(2, '0')
 type Props = {
   page: Exclude<Pane, ''>
   clock: Stopwatch
-  demonstrated: () => void
+  sheet?: Worksheet
+  studyDraft?: string
+  resumeStudy: () => void
   journal: Journal
   lab: LabState
   open: (p: Pane) => void
@@ -84,7 +86,6 @@ type Props = {
   showLab: (id: string, from: LabState['from'], term?: string) => void
   currentMark?: Mark
   paperCopy?: Copy
-  pass: (code: string, method: Help) => void
   answer: Answer
   home: () => void
   jump: (c: number, lap?: 1 | 2, carry?: boolean, i?: number) => void
@@ -303,6 +304,11 @@ function Library(p: Props) {
         active={p.shelf}
         select={p.setShelf}
       />
+      <Show when={p.studyDraft && p.shelf < 3}>
+        <button class="resume-lab" onClick={p.resumeStudy}>
+          <Icon name="play" />接着做 <span>{titles[p.studyDraft!]}</span>
+        </button>
+      </Show>
       <Switch>
         <Match when={p.shelf === 6}>
           <RecordArchive titles={titles} open={(id) => p.showLab(id, 'library')} />
@@ -611,7 +617,45 @@ function GuidePortrait(p: { id: string }) {
     </span>
   )
 }
-function LabRoom(p: Props) {
+type LabProps = Pick<Props, 'lab' | 'journal' | 'answer'> & {
+  demonstrated: () => void
+  pass: (code: string, method: Help) => void
+}
+
+// Give the worksheet an owner that outlives its dialog. Detaching this one
+// element retains inputs, local signals, hints and partially completed rounds
+// without replaying button presses or leaving hidden controls in the game.
+export function prepareWorksheet(p: LabProps) {
+  return createRoot((dispose) => {
+    let changed = false
+    let demonstrated = false
+    let page!: HTMLDivElement
+    let offsets: [HTMLElement, number][] = []
+    let focus: HTMLElement | undefined
+    function pause() {
+      offsets = [...page.querySelectorAll<HTMLElement>('.lab-viewport,.lab-reply')].map(
+        (el) => [el, el.scrollTop],
+      )
+      focus = page.querySelector<HTMLElement>('button:focus-visible,input:focus-visible') ?? undefined
+    }
+    function resume() {
+      for (const [el, top] of offsets) if (el.isConnected) el.scrollTop = top
+      if (focus?.isConnected) focus.focus({ preventScroll: true })
+      focus = undefined
+      offsets = []
+    }
+    const touch = () => { changed = true }
+    const node = (
+      <div class="lab-sheet" ref={page} onClick={touch} onInput={touch} onChange={touch}>
+        <LabRoom {...p} demonstrated={() => { demonstrated = true; p.demonstrated() }} />
+      </div>
+    )
+    return { lab: p.lab, node, dispose, pause, resume, changed: () => changed, demonstrated: () => demonstrated }
+  })
+}
+export type Worksheet = ReturnType<typeof prepareWorksheet>
+
+function LabRoom(p: LabProps) {
   const [path, setPath] = createSignal<Help>('solo')
   const complete = (code: string) => p.pass(code, path())
   const coach: Coach = {
@@ -684,6 +728,7 @@ export function Dialog(p: Props) {
     () => {
       dialog.focus({ preventScroll: true })
       if (p.page === 'log') body.scrollTop = body.scrollHeight
+      if (p.page === 'lab') p.sheet?.resume()
     },
   )
   return (
@@ -792,7 +837,7 @@ export function Dialog(p: Props) {
               <Library {...p} />
             </Match>
             <Match when={p.page === 'lab'}>
-              <LabRoom {...p} />
+              {p.sheet?.node}
               <Show when={peek()}>
                 <Glossary lab={p.lab.id} task={question()} query={words()} setQuery={search} />
               </Show>

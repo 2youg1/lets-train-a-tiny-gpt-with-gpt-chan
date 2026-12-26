@@ -83,7 +83,7 @@ import {
   type Slot,
 } from './book'
 import { stopwatch, timeKey, type Focus } from './readingTime'
-import { Dialog, titles, extraLab, type Pane, type LabState } from './panels'
+import { Dialog, prepareWorksheet, titles, extraLab, type Pane, type LabState, type Worksheet } from './panels'
 import './base.css'
 import './novel.css'
 import './feedback.css'
@@ -95,6 +95,22 @@ function App() {
   const [position, setPosition] = createSignal<Mark>(firstPage)
   const [pane, setPane] = createSignal<Pane>('')
   const [lab, setLab] = createSignal<LabState>({ id: '', from: 'library' })
+  const [storySheet, setStorySheet] = createSignal<Worksheet>()
+  const [studySheet, setStudySheet] = createSignal<Worksheet>()
+  const sheet = () => lab().from ? studySheet() : storySheet()
+  function discardSheet(from: LabState['from']) {
+    if (from) {
+      studySheet()?.dispose()
+      setStudySheet(undefined)
+    } else {
+      storySheet()?.dispose()
+      setStorySheet(undefined)
+    }
+  }
+  onCleanup(() => {
+    storySheet()?.dispose()
+    studySheet()?.dispose()
+  })
   const [query, setQuery] = createSignal('')
   const [shelf, setShelf] = createSignal(0)
   const [part, setPart] = createSignal(0)
@@ -206,6 +222,8 @@ function App() {
       log.length = 0
       previousLog = undefined
       rewinding = false
+      discardSheet('')
+      discardSheet('library')
       change(next)
       home()
       notify('进度已导入。选择「继续故事」即可阅读。')
@@ -260,8 +278,13 @@ function App() {
       return
     }
     if (pane() === 'lab') {
-      setPane(lab().from)
-      return
+      if (lab().id === 'windbells') ambience.clear()
+      if (sheet()?.changed()) sheet()?.pause()
+      else discardSheet(lab().from)
+      if (lab().from) {
+        setPane(lab().from)
+        return
+      }
     }
     if (pane() === 'extra') {
       player.sequence()
@@ -276,8 +299,24 @@ function App() {
   const pageName = () => route.extra(position())?.episode.title ?? chapter(position()).title
   const pageSection = () => route.extra(position()) ? '失物簿' : section(position().c)
   function showLab(id: string, from: LabState['from'], term?: string) {
-    setAfterDemo(false)
-    setLab({ id, from, term })
+    // Scene exercises resume in place. The research shelf has an explicit
+    // resume button so picking a fresh exercise can still start from scratch.
+    if (!from && storySheet()?.lab.id === id) return resumeLab(storySheet()!)
+    discardSheet(from)
+    const worksheet = prepareWorksheet({
+      lab: { id, from, term },
+      get journal() { return journal() },
+      demonstrated: () => setAfterDemo(true),
+      pass,
+      answer,
+    })
+    if (from) setStudySheet(worksheet)
+    else setStorySheet(worksheet)
+    resumeLab(worksheet)
+  }
+  function resumeLab(worksheet: Worksheet) {
+    setAfterDemo(worksheet.demonstrated())
+    setLab(worksheet.lab)
     open('lab')
   }
   // A laboratory retry updates the notebook only. Each story save keeps its
@@ -292,6 +331,7 @@ function App() {
       study: practice(method, current.study, lab().id),
     })
     if (lab().id !== 'speedrun') ambience.done(cueLevel())
+    discardSheet(lab().from)
     if (lab().from === '') {
       setPane('')
       progress()
@@ -335,6 +375,7 @@ function App() {
   }
   function visit(m: Mark, archive = true) {
     cancelBeat()
+    if (storySheet()) discardSheet('')
     if (archive) rewinding = false
     clearInterval(tick)
     setComplete(false)
@@ -1116,7 +1157,7 @@ function App() {
                     {(id) => (
                       <button onClick={advance}>
                         <Icon name="lab" />
-                        实验 · {titles[id()]}
+                        {storySheet() && !pane() ? '继续实验' : '实验'} · {titles[id()]}
                         <Icon name="next" />
                       </button>
                     )}
@@ -1178,8 +1219,9 @@ function App() {
             close={close}
             showLab={showLab}
             clock={clock}
-            demonstrated={() => setAfterDemo(true)}
-            pass={pass}
+            sheet={sheet()}
+            studyDraft={studySheet()?.lab.id}
+            resumeStudy={() => { if (studySheet()) resumeLab(studySheet()!) }}
             answer={answer}
             home={home}
             jump={jump}
