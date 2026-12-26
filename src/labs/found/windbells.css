@@ -1,0 +1,329 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+.st-lab[data-id=windbells] .st-console {
+  padding: 0;
+  margin-block: 10px 0;
+  background: #0f1b32da;
+  --space:clamp(9px,2cqw,19px);
+}
+.chime-compose,.chime-listen {
+  display:grid;
+  grid-template-columns: minmax(0,1.85fr) minmax(218px,1fr);
+  gap:var(--space);
+  align-items:center;
+  padding-right:var(--space);
+}
+.chime-score {
+  container: music-stand / inline-size;
+  border-radius:9px 0 0 9px;
+  background:linear-gradient(135deg,#142442,#1d2b48 70%,#11203c);
+  box-shadow:0 2px 9px #09122561;
+}
+/* Glass centres in summerchime are at 26%, 42%, 59% and 76%.
+   A slight crop brings them over the four columns of the score. */
+.fd-instrument {
+  --rim:32cqw;
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  height:calc(var(--rim) + 38px);
+  position:relative;
+  border-radius:inherit;
+  background:
+    linear-gradient(transparent 24cqw,#121b320d 28cqw,#0e1a30ca 33cqw,#11213b 100%),
+    var(--chimes) left top / 118% auto no-repeat,#162541;
+}
+.chime-key:first-of-type { grid-column:2 }
+.fd-instrument .chime-key,
+.st-lab .fd-instrument button.chime-key:is([aria-pressed]):not(:disabled) {
+  position: relative;
+  display:flex;
+  justify-content:center;
+  align-items:flex-end;
+  margin: 4cqw 0 0;
+  padding: 0;
+  user-select:none;
+  border-radius: 44% 44% 8px 8px;
+  line-height:1.35;
+  color: #eae8f4;
+  border:0;
+  background:none;
+  font-size:clamp(13px,3.4cqw,16px);
+}
+.fd-instrument .chime-key:first-child { --tone:#ffd08e }
+.fd-instrument .chime-key:nth-child(2) { --tone:#a2dafa }
+.fd-instrument .chime-key:nth-child(3) { --tone:#ffbaca }
+.fd-instrument .chime-key:nth-child(4) { --tone:#b7dfb4 }
+.chime-key::before {
+  content:'';
+  position:absolute;
+  width:95%;
+  height:20cqw;
+  bottom:45px;
+  background: radial-gradient(closest-side,var(--tone),transparent);
+  mix-blend-mode:screen;
+  opacity:0;
+  pointer-events:none;
+}
+.chime-key:is([aria-pressed=true],[data-ringing=true])::before { opacity:.45 }
+.chime-key:is([aria-pressed=true],[data-ringing=true]) .chime-tail {
+  background: var(--tone);
+  box-shadow:0 0 7px var(--tone);
+}
+.chime-tail {
+  position:absolute;
+  bottom:29px;
+  height:calc(2.4cqw + 9px);
+  width:5.5cqw;
+  max-width:23px;
+  border-radius:2px;
+  background:#e7dbc5;
+  box-shadow:0 1px 3px #020a1a;
+  transform-origin:50% -3px;
+  transform:rotate(8deg);
+}
+.chime-tail::before {
+  position:absolute;
+  content:'';
+  width:5px;
+  height:5px;
+  left:calc(50% - 2.5px);
+  top:-4px;
+  border-radius:50%;
+  background:radial-gradient(at 36% 24%, #fff0cd,#d99955 50%,#6d442d);
+}
+.chime-key span {
+  display:flex;
+  gap:.34em;
+  align-items:center;
+  justify-content:center;
+  width: 85%;
+  position:relative;
+  z-index:1;
+  border-radius: 4px;
+  font-weight:550;
+  line-height:1.25;
+  color:var(--tone);
+  border:1px solid var(--tone);
+  box-shadow:0 2px 4px #0c142ad9;
+  background:#17253de8;
+  min-height:32px;
+}
+.chime-key:is([aria-pressed=true],[data-ringing=true]) span {
+  background:linear-gradient(#fff5dc55,transparent 55%),var(--tone);
+  border-color: #fff0cc;
+  color:#241e32;
+}
+.chime-key b { font-weight:600 }
+.chime-key b:empty { display:none }
+.st-lab .fd-instrument button.chime-key:focus-visible { outline-color:#ffebc0; outline-offset:-1px }
+.fd-rack {
+  table-layout:fixed;
+  width:100%;
+  border-spacing:0;
+  text-align:center;
+  font-size:clamp(14px,3.6cqw,17px);
+  padding-bottom:5px;
+  line-height:1.3;
+  position:relative;
+}
+.fd-rack thead {
+  position:absolute;
+  clip-path:inset(50%);
+  overflow:hidden;
+  width:1px;
+  height:1px;
+}
+.fd-rack th,.fd-rack td { padding:2px 0; font-weight:500; color:#afc3dc; border-bottom:1px solid #6986aa45 }
+.fd-rack tr:last-child>* { border-bottom:none }
+.fd-rack td { border-left: 1px dashed #92b4ce2b }
+.fd-rack td:not([data-strength="0"]) { color:var(--st-gold); font-weight:650; background:#ffffff06 }
+.fd-rack tr[data-beat=true] { background:#9ec8dd13 }
+.fd-rack tr[data-beat=true] td:not([data-strength="0"]) { color:#3c2824; background:#f7dea9 }
+.fd-rack tr[data-beat=true] th button { border-color: #f4daa9; color:#ffe8bf }
+.st-lab .fd-rack button {
+  display:inline-flex;
+  justify-content:space-evenly;
+  align-items:center;
+  padding: .13em;
+  color: #d0def2;
+  font-size:clamp(13px,3.27cqw,16px);
+  width:94%;
+  min-height:37px;
+  border-radius:6px;
+}
+.fd-rack button b { font-size:1.1em; color:var(--st-gold); font-weight:600 }
+.chime-math,.chime-controls { display:grid; gap:1em; line-height:1.65 }
+.chime-math p { color:var(--st-soft) }
+.chime-formula {
+  border-radius:4px;
+  padding: 1em;
+  background:linear-gradient(137deg, #fff1d9,#ecd2a7 92%,#ae8050);
+  color:#5b3129;
+  transform:rotate(-1deg);
+  box-shadow:0 3px 7px #06102591;
+  font-size:clamp(14px,1.95cqw,17px);
+  display:grid;
+  text-align:left;
+  font-variant-numeric:tabular-nums;
+}
+.chime-formula b { font-weight:550; padding-block:.19em; color:#233a53 }
+.chime-formula b:first-of-type { margin-top:.35em; border-block:1px solid #a3705659 }
+.chime-formula span:last-child { border-top:1px solid #a3705659; padding-top:.35em }
+.chime-listen { grid-template-columns:minmax(0,1.43fr) minmax(236px,1fr) }
+.fd-trio,.fd-papers { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45em }
+.st-lab .fd-trio button { padding:.35em .1em; min-height:42px }
+.st-lab .chime-controls .st-select { grid-template-columns:minmax(0,1fr); gap:.25em }
+.chime-controls .st-select button { flex:auto }
+.chime-line { color:var(--st-gold); min-height:3.25em; font-size: .95em }
+.chime-announce { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+.st-lab[data-id=windbells] .st-console:has(.fd-papers) { padding:var(--space) }
+.fd-papers > div {
+  border:1px solid #bfcde044;
+  color:var(--st-soft);
+  background:linear-gradient(150deg,#3546638c,#18294670);
+  border-radius:7px;
+  display:grid;
+  justify-items:center;
+  align-content:center;
+  gap:6px;
+  padding:8px 3px;
+}
+.fd-papers b { font-size:1.14em; color:var(--st-gold); font-weight:550 }
+.chime-fold {
+  --square:clamp(5px,1.07cqw,10px);
+  width:calc(12 * var(--square));
+  height:calc(12 * var(--square));
+  display:grid;
+  place-items:center;
+}
+.chime-fold i {
+  --ink: #98acbe;
+  width:calc(var(--cols) * var(--square));
+  height:calc(var(--rows) * var(--square));
+  background:
+    linear-gradient(90deg,transparent calc(100% - 1px),#1e2b42 0) 0 0/var(--square) var(--square),
+    linear-gradient(transparent calc(100% - 1px),#1e2b42 0) 0 0/var(--square) var(--square),
+    var(--ink);
+  box-shadow:0 2px 5px #03132459;
+}
+.fd-papers > div:nth-child(2) i { --ink:linear-gradient(90deg,#f9ce8c 50%,#e9a3a9 50%) }
+.fd-papers > div:nth-child(3) i { --ink:linear-gradient(#f9ce8c 50%,#e9a3a9 50%) }
+.fd-papers .chime-fold i[data-blank=true] {
+  --ink:#f1daad65;
+  opacity:.65;
+  width:100%;
+  height:100%;
+  border:1px dashed #ffe1b6;
+  background:transparent;
+}
+@media (hover:hover) {
+  .st-lab .chime-key:hover span { box-shadow:0 0 8px var(--tone); border-color:#fff }
+  .st-lab .chime-key:hover::before { opacity:.45 }
+}
+@media (prefers-reduced-motion:no-preference) {
+  #stage:not(.static) .chime-key[aria-pressed=true] i,
+  #stage:not(.static) .chime-key[data-ringing=true] i { animation: chime-hit .86s ease-in-out }
+  #stage:not(.static) .chime-key[aria-pressed=false] i { animation: chime-stop .45s ease-in-out }
+  #stage:not(.static) .chime-key::before { transition:opacity .18s }
+  #stage:not(.static) .chime-fold i { transition:width .26s ease-out,height .26s ease-out }
+}
+@keyframes chime-hit {
+  8% { transform:rotate(-33deg) } 29% { transform:rotate(22deg) }
+  52% { transform:rotate(-15deg) } 74% { transform:rotate(13deg) }
+}
+@keyframes chime-stop { 32% { transform:rotate(-13deg) } }
+@container music-stand (max-width:340px) {
+  .st-lab .fd-rack button { font-size:12px; padding:1px 0; width:98% }
+  .chime-key span { width:96%; font-size:12px; gap:3px }
+  .fd-rack button b { font-size:1em }
+}
+@container st-lab (max-width:660px) {
+  .chime-compose,.chime-listen { grid-template-columns:minmax(0,1fr); gap:8px; padding:0 0 8px }
+  .chime-math,.chime-controls { margin-inline:var(--space); gap:6px }
+  .chime-math p { font-size:13px; line-height:1.42 }
+  .chime-formula { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; padding:6px; transform:none; font-size:13px }
+  .chime-formula b,.chime-formula b:first-of-type,.chime-formula span:last-child { padding:0; border:0; margin:0 }
+  .chime-formula span:first-child { flex-basis:100% }
+  .chime-line { min-height:1.52em; line-height:1.5; font-size:13px }
+  .st-lab .chime-controls .st-select { grid-template-columns: 6.5em 1fr; gap:6px }
+  .st-lab .fd-trio button { min-height:38px; font-size:14px }
+  .chime-score { border-radius:9px 9px 0 0 }
+}
+@media (max-height:610px) {
+  .st-lab[data-id=windbells] .st-kicker { margin-bottom:2px }
+  .st-lab[data-id=windbells] .st-task { font-size:14px; line-height:1.4 }
+  .st-lab[data-id=windbells] .st-console { gap:6px; margin-top:5px }
+  .st-lab .fd-rack button { min-height:32px }
+  .fd-rack th,.fd-rack td { padding-block:1px }
+  .chime-fold { --square:6px }
+  @container st-lab (min-width:661px) {
+    .chime-compose,.chime-listen { grid-template-columns:53% minmax(0,1fr) }
+    .fd-instrument { --rim:28cqw; background-position:center,left 13% }
+    .chime-controls { gap:6px }
+    .fd-rack th,.fd-rack td { padding:0 }
+  }
+  @container st-lab (max-width:425px) {
+    .st-lab[data-id=windbells] .st-task {font-size:13px}
+    .fd-instrument { height: calc(var(--rim) + 30px) }
+    .chime-key span { min-height:26px }
+    .chime-tail { bottom:25px }
+    .st-lab .fd-trio button { min-height:32px; padding-block:2px }
+    .st-lab[data-id=windbells] .st-select { font-size:13px; grid-template-columns: 6.15em 1fr; gap:4px }
+    .st-lab[data-id=windbells] .st-select button { padding:3px 5px; min-height:32px }
+    .chime-fold { --square:4.5px }
+    .st-lab[data-id=windbells] .st-kicker { display:none }
+    .st-lab[data-id=windbells] .st-console:has(.fd-papers) { padding:6px; gap:4px }
+    .fd-papers > div { gap:4px; padding:4px 3px; font-size:13px }
+    .st-lab[data-id=windbells] .st-console:has(.fd-papers) .st-select button { min-width:32px }
+    .chime-compose .chime-math { gap:3px }
+    .chime-math p { font-size:12px }
+    .chime-formula { gap:0 4px; padding:3px 6px; font-size:12px }
+    .chime-formula span:last-child { display:none }
+    .chime-listen { gap:3px; padding-bottom:4px }
+    .chime-listen .fd-instrument {
+      --rim:18cqw;
+      background-position:center,left 31%;
+      height:calc(var(--rim) + 26px);
+    }
+    .chime-listen .chime-key { margin-top:0 }
+    .chime-listen .fd-rack { padding:0 }
+    .chime-listen .fd-rack th,.chime-listen .fd-rack td { padding:0 }
+    .st-lab .chime-listen .fd-rack button { min-height:28px }
+    .chime-listen .chime-line { font-size:12px; min-height:1.48em; line-height:1.46 }
+    .chime-controls { gap:3px }
+    .chime-controls .st-select>div { flex-wrap:nowrap; gap:4px }
+    .st-lab .chime-controls .st-select button { max-width:50% }
+    .st-lab .chime-controls .st-select { grid-template-columns:6.5em minmax(0,1fr) }
+  }
+}
+@media (max-height:485px) {
+  .st-lab[data-id=windbells] .st-kicker { display:none }
+  .st-lab[data-id=windbells] .st-task { font-size:13px; line-height:1.3 }
+  @container st-lab (min-width:440px) {
+    .chime-compose,.chime-listen { grid-template-columns: minmax(0,1fr) minmax(185px,38%); gap:7px; padding:0 6px 0 0 }
+    .chime-math,.chime-controls { font-size:12px; margin-inline:0; gap:4px; line-height:1.35 }
+    .chime-math p { font-size:12px }
+    .chime-formula { padding:4px 8px }
+    .fd-instrument {
+      --rim: 12cqw;
+      background-position:center,left 30%;
+      height:calc(var(--rim) + 24px);
+    }
+    .fd-instrument .chime-key,
+    .st-lab .fd-instrument button.chime-key:is([aria-pressed]):not(:disabled) { margin-top:0 }
+    .chime-key span { min-height:23px; width:92%; font-size:12px }
+    .chime-tail { bottom:20px }
+    .fd-rack th,.fd-rack td { padding:0 }
+    .st-lab .fd-rack button { min-height:25px; font-size:12px }
+    .fd-rack { padding-bottom:2px; font-size:12px }
+    .chime-line { min-height:2.5em; line-height:1.3; font-size:12px }
+    .st-lab .fd-trio button { padding:1px; min-height:30px; font-size:12px }
+    .st-lab[data-id=windbells] .st-select { font-size:12px; grid-template-columns:6.25em minmax(0,1fr); gap:3px }
+    .st-lab[data-id=windbells] .st-select button { padding:3px 5px; min-height:30px; min-width:29px }
+    .st-lab[data-id=windbells] .st-select > div { gap:3px }
+    .st-lab[data-id=windbells] .st-console:has(.fd-papers) { grid-template-columns: 37% minmax(0,1fr); padding:5px }
+    .fd-papers { grid-row:1/4; gap:3px; font-size:12px }
+    .chime-fold { --square:3.4px }
+    .fd-papers > div { gap:3px }
+    .fd-papers b { font-size:12px }
+  }
+}

@@ -36,6 +36,8 @@ type Highlight = {
   steps?: boolean
   first?: number
   next?: number[]
+  links?: number[]
+  whale?: number
   numbered?: boolean
   footer?: string
   waiting?: number[]
@@ -50,6 +52,8 @@ export function whaleMap({
   steps = false,
   first,
   next = [],
+  links,
+  whale,
   numbered = false,
   footer,
   waiting,
@@ -67,6 +71,7 @@ export function whaleMap({
   )
   for (const [a, b, d] of edges) {
     const chosen = path.some((n, i) => (n === a && path[i + 1] === b) || (n === b && path[i + 1] === a))
+      || (first === a && links?.includes(b)) || (first === b && links?.includes(a))
     const [x1, y1] = places[a],
       [x2, y2] = places[b]
     const x = (x1 + x2) / 2,
@@ -93,10 +98,15 @@ export function whaleMap({
     })
     const frame = p.oval(0, 0, 84, 73, color, fill, highlight ? 8 : 3)
     frame.setAttribute('transform', 'rotate(' + (i % 2 ? -4 : 3) + ')')
-    spot.append(frame, p.path(drawings[i][0], ink, 4, drawings[i][1]))
+    spot.append(frame)
+    if (i !== whale) spot.append(p.path(drawings[i][0], ink, 4, drawings[i][1]))
     const tag = p.label(0, 53, stops[i], 44, ink)
     spot.append(tag)
-    if (queued) spot.append(p.path('M42 -45 l10 10 21 -24', dark, 9))
+    if (queued) {
+      const check = p.mark('g', { 'data-queued': i, transform: numbered ? 'translate(62,-43)' : 'translate(-60,-43)' })
+      check.append(p.oval(0, 0, 25, 25, '#286560', '#286560', 2), p.path('M-14 -1 l9 10 19 -21', '#fff9de', 7))
+      spot.append(check)
+    }
     if (numbered) {
       const id = p.label(-60, -28, String(i), 42, '#fff8e7')
       id.dataset.numbered = String(i)
@@ -107,6 +117,24 @@ export function whaleMap({
         p.oval(71, -37, 25, 25, '#87422e', '#ab302b', 2),
         p.label(71, -25, String(tour.distance.get(i)), 37, '#fff8d8'),
       )
+    }
+  }
+  if (whale != null) {
+    const [x, y] = places[whale]
+    const cutout = p.mark('g', {
+      transform: `translate(${x} ${y - 18})`,
+      'data-paper-whale': whale,
+      'pointer-events': 'none',
+    })
+    cutout.append(
+      p.path('M-28 4Q-46 1 -48 -19Q-43 -21 -34 -13Q-30 -25 -18 -26Q-16 -18 -25 -9Q-17 -5 -8 -15C9 -36 47 -23 48 -1C48 20 -4 34 -28 4Z', '#7e332b', 3.7, '#ce503c'),
+      p.path('M-13 13Q15 23 46 -2Q44 13 20 19Q3 23 -13 13Z', '#7e332b', 1.3, '#fff5d7'),
+      p.oval(24, -5, 3.7, 4.5, ink, ink),
+      p.path('M0 5Q-9 8 -13 16Q4 16 9 5', '#89332a', 3, '#e56649'),
+      p.path('M-5 -11l9 -5m4 -1 4 -1', '#ffd197', 3),
+    )
+    if (whale === 5) {
+      cutout.append(p.path('M-42 16Q-26 25 -11 19T20 19T49 16M-31 24Q-9 33 6 26T35 26', '#2b7791', 4))
     }
   }
   if (bottom) {

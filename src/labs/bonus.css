@@ -5,10 +5,7 @@
 }
 .bonus-lab .bonus-board { margin: 0; min-width: 0; width: 100%; }
 .bonus-lab .bonus-board:disabled button { cursor: default; }
-.bonus-letters, .bonus-stream, .bonus-drawer { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
-.bonus-lab .bonus-cell { font-size: 21px; padding: 6px 15px; }
-.bonus-lab .bonus-cell[data-right=true] { color: var(--fl-sky); }
-.bonus-lab .bonus-cell:last-child { border-color: var(--fl-moon); }
+.bonus-stream, .bonus-drawer { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
 .bonus-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: center; }
 .bonus-side { display: grid; gap: 12px; }
 .bonus-tree, .bonus-heap, .bonus-dag { position: relative; width: 100%; }
@@ -80,7 +77,6 @@
   .bonus-pair { grid-template-columns: 1fr; gap: 8px; }
   .bonus-tree { max-width: 350px; margin-inline: auto; }
   .bonus-side { gap: 5px; }
-  .bonus-lab .bonus-cell { font-size: 16px; padding: 4px 8px; }
   .bonus-lab .bonus-dag button { width: min(74px, 20cqw); padding: 4px 1px; }
   .bonus-dag button small { font-size: clamp(9px, 4cqw, 12px); }
   .bonus-lab .bonus-drawer button { font-size: 13px; padding-inline: 6px; }
