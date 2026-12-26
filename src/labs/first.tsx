@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { CodeSheet } from '../CodeSheet'
-import { LabPage, LabReply, readFromTop } from './LabPage'
+import { LabPage, LabReply, readFromTop, hintKey, confirmKey } from './LabPage'
 import type { Coach } from '../Learning'
 import { createSignal, Show } from 'solid-js'
 import * as foundations from './firstFoundations'
@@ -95,6 +95,7 @@ function Exercise(props: Props) {
                 class="fl-quiet"
                 type="button"
                 aria-expanded={hint() ? 'true' : 'false'}
+                {...hintKey}
                 onClick={() => {
                   if (!hint()) props.coach?.help('hint')
                   setHint((h) => !h)
@@ -106,7 +107,7 @@ function Exercise(props: Props) {
               <button type="button" disabled={busy()} onClick={demo}>
                 请她示范
               </button>
-              <button class="fl-confirm" type="button" disabled={busy()} onClick={check}>
+              <button class="fl-confirm" type="button" {...confirmKey} disabled={busy()} onClick={check}>
                 检查结果
               </button>
             </div>
@@ -136,7 +137,7 @@ function Exercise(props: Props) {
           >
             再试一试
           </button>
-          <button type="button" class="fl-confirm" onClick={write}>
+          <button type="button" class="fl-confirm" {...confirmKey} onClick={write}>
             收进手账
           </button>
         </div>

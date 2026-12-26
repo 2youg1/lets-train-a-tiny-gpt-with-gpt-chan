@@ -79,6 +79,7 @@ type Props = {
   sheet?: Worksheet
   studyDraft?: string
   resumeStudy: () => void
+  confirm: () => void
   journal: Journal
   lab: LabState
   open: (p: Pane) => void
@@ -126,6 +127,7 @@ function Tabs(p: { select: (n: number) => void; active: number; items: string[] 
   )
 }
 const shortcuts = [
+  ['标题页续读', 'R'],
   ['继续阅读', '空格 / Enter / → / Page Down'],
   ['选择答复', '1 / 2 / 3'],
   ['回到前一句', '←'],
@@ -140,6 +142,8 @@ const shortcuts = [
   ['术语 / 放大纸面', 'D / Z'],
   ['静音 / 全屏', 'M / F'],
   ['设置 / 菜单或返回', 'C / Esc'],
+  ['实验提示', 'H'],
+  ['实验检查或确认', 'Ctrl + Enter / ⌘ + Enter'],
 ]
 
 function Settings(p: Props) {
@@ -714,13 +718,27 @@ export function Dialog(p: Props) {
     else p.close()
   }
   function keys(e: KeyboardEvent) {
-    if (p.page !== 'lab' || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return
-    const shortcut =
-      e.key.toLowerCase() === 'd' && !(e.target instanceof HTMLInputElement && e.target.type !== 'range')
-    if (shortcut || (peek() && e.key === 'Escape')) {
+    if (p.page !== 'lab' || e.defaultPrevented || e.isComposing || e.altKey || e.shiftKey) return
+    const editing = e.target instanceof HTMLElement && (e.target.isContentEditable ||
+      e.target.matches('input:not([type=range]),textarea,select'))
+    const modified = e.ctrlKey || e.metaKey
+    if (!modified && ((!editing && e.key.toLowerCase() === 'd') || (peek() && e.key === 'Escape'))) {
       e.stopPropagation()
       e.preventDefault()
       if (!e.repeat) toggle()
+      return
+    }
+    if (peek() || editing) return
+    const key = modified && e.key === 'Enter' ? 'Control+Enter'
+      : !modified && e.key.toLowerCase() === 'h' ? 'H' : ''
+    if (!key) return
+    const command = body.querySelector<HTMLButtonElement>('button[aria-keyshortcuts~="' + key + '"]')
+    if (!command) return
+    e.stopPropagation()
+    e.preventDefault()
+    if (!e.repeat && !command.disabled) {
+      p.confirm()
+      command.click()
     }
   }
   const title = () => (peek() ? '实验中查词' : p.page === 'lab' ? titles[p.lab.id] : names[p.page])

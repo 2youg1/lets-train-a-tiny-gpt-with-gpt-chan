@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { CodeSheet } from '../CodeSheet'
-import { LabPage, LabReply, readFromTop } from './LabPage'
+import { LabPage, LabReply, readFromTop, hintKey, confirmKey } from './LabPage'
 import type { Coach } from '../Learning'
 import { createMemo, createSignal, For, Show } from 'solid-js'
 import { type Lab, Meter, Slider, py, seq, swapAt } from './firstKit'
@@ -341,6 +341,7 @@ function TodayScene(props: Props) {
                 type="button"
                 class="fl-quiet"
                 aria-expanded={pressed(showHint())}
+                {...hintKey}
                 onClick={() => {
                   if (!showHint()) props.coach?.help('hint')
                   setHint((v) => !v)
@@ -360,7 +361,7 @@ function TodayScene(props: Props) {
               >
                 请她示范
               </button>
-              <button type="button" class="fl-confirm" onClick={check}>
+              <button type="button" class="fl-confirm" {...confirmKey} onClick={check}>
                 检查结果
               </button>
             </div>
@@ -397,6 +398,7 @@ function TodayScene(props: Props) {
           <button
             type="button"
             class="fl-confirm"
+            {...confirmKey}
             onClick={() => props.complete(`# ${todayTitles[props.id]}\n# ${task.note}\n${task.code()}`)}
           >
             收进手账

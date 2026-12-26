@@ -1306,6 +1306,7 @@ function App() {
             sheet={sheet()}
             studyDraft={studySheet()?.lab.id}
             resumeStudy={() => { if (studySheet()) resumeLab(studySheet()!) }}
+            confirm={ui.confirm}
             answer={answer}
             home={home}
             jump={jump}
