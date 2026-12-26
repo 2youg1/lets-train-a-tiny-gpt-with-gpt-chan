@@ -12,7 +12,7 @@
 
 ## 开始游戏
 
-**直接玩**　在[最新发行页](https://github.com/2youg1/lets-train-a-tiny-gpt-with-gpt-chan/releases/latest)的 **Assets** 中下载 `Raintrain-portable.zip`，或[直接下载 v0.2.1 便携版](https://github.com/2youg1/lets-train-a-tiny-gpt-with-gpt-chan/archive/refs/tags/portable-v0.2.1.zip)。完整解压后把 `Raintrain.html` 和 `media` 留在一起，用桌面浏览器打开网页。游戏支持竖屏阅读，实验可离线完成，无需账号、API Key 或外部编辑器。
+**直接玩**　在[最新发行页](https://github.com/2youg1/lets-train-a-tiny-gpt-with-gpt-chan/releases/latest)的 **Assets** 中下载 `Raintrain-portable.zip`，或[直接下载最新版便携包](https://github.com/2youg1/lets-train-a-tiny-gpt-with-gpt-chan/releases/latest/download/Raintrain-portable.zip)。完整解压后把 `Raintrain.html` 和 `media` 留在一起，用桌面浏览器打开网页。游戏支持竖屏阅读，实验可离线完成，无需账号、API Key 或外部编辑器。
 
 **剧情操作**　标题页按 R 从自动档续读。按 B 回看，H 隐藏会话栏。触屏上滑回看，下滑隐藏。用 1、2、3 选答复，想改选就去回看里点「只看选择」。按 A 自动播放，按住 Ctrl 快进，轻点画面停在当前句。Q 快存，连按两次 W 确认快读。按 C 可试读、调整底色和音效，也能在「操作」里查看快捷键。
 

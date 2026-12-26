@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: MPL-2.0
+import pkg from '../package.json' with { type: 'json' }
 import { chromium } from 'playwright-core'
 import { createServer } from 'node:http'
 import { readFile, mkdir } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 
-const html = await readFile('release/v0.2.1/Raintrain-matinee.html')
+const html = await readFile(`release/v${pkg.version}/Raintrain-matinee.html`)
 const server = createServer((req, res) => {
   if (req.url !== '/') return res.writeHead(404).end()
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })

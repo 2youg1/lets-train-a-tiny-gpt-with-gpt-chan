@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: MPL-2.0
+import pkg from '../package.json' with { type: 'json' }
 import { readdir, readFile, mkdir } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { writePage } from './pageWriter'
 import { films } from '../src/cinema'
 const dist = resolve(import.meta.dir, '../dist')
-const output = resolve(import.meta.dir, '../release/v0.2.1')
+const output = resolve(import.meta.dir, `../release/v${pkg.version}`)
 await mkdir(output, { recursive: true })
 const files = (await readdir(dist, { recursive: true, withFileTypes: true }))
   .filter((f) => f.isFile())

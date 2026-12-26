@@ -7,7 +7,8 @@ import json
 import zipfile
 
 root = Path(__file__).resolve().parents[1]
-out = root / "release/v0.2.1"
+version = json.loads((root / "package.json").read_text(encoding="utf-8"))["version"]
+out = root / "release" / f"v{version}"
 html = out / "Raintrain.html"
 portable = out / "_portable"
 folder_entry = portable / "Raintrain.html"

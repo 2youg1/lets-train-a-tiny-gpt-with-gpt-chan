@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 已有 Release 的源码标签（如 v0.2.1）
+        description: 已有 Release 的源码标签（如 v0.3.0）
         required: true
         type: string
 

@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: MPL-2.0
+import pkg from '../package.json' with { type: 'json' }
 import { join, resolve } from 'node:path'
 import { mkdir } from 'node:fs/promises'
 import { writePage } from './pageWriter'
 import { files } from '../src/matinee/score'
 const root = resolve(import.meta.dir, '..')
-const out = join(root, 'release/v0.2.1')
+const out = join(root, `release/v${pkg.version}`)
 await mkdir(out, { recursive: true })
 const build = await Bun.build({
   entrypoints: [join(root, 'scripts/matinee-player.ts')],

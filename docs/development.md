@@ -15,7 +15,7 @@ bun run start
 ```
 
 - `bun run build` 只生成 `dist/`，部署时以该目录为网站根目录。Bun 静态服务器支持音乐和短片的范围请求。
-- `bun run offline` 先做正式构建，再写出 `release/v0.2.1/Raintrain.html` 和 `_portable` 目录下的入口与媒体清单。脚本会检查单一 JS、CSS 与字体文件的打包约定，音频、短片和插画按需解码。主脚本包含完整剧本与实验，构建时会超过 Vite 默认的 500 kB 提醒阈值。
+- `bun run offline` 按 `package.json` 中的版本号构建，写出 `release/v0.3.0/Raintrain.html` 和 `_portable` 目录下的入口与媒体清单。脚本会检查单一 JS、CSS 与字体文件的打包约定，音频、短片和插画按需解码。主脚本包含完整剧本与实验，构建时会超过 Vite 默认的 500 kB 提醒阈值。
 - 雨丝与星屑优先使用 WebGPU，不可用时回退到 Canvas 2D。可关闭动态演出。音效用 Web Audio，配乐由浏览器音频元素播放，输出跟随浏览器和操作系统。网页版没有直接调用 Windows WASAPI。
 - 剧本和术语在 `src/content/`，实验在 `src/labs/`，章节、周目和存档格式见 `src/book.ts`。素材已放在 `public/`。开发和构建都无需图像生成服务。标题字稿可用装有 fontTools 的 Python 运行 `scripts/logo.py` 重新生成。游戏界面与代码使用 `src/fonts/` 中的更纱等宽 SC，来源及许可见 [NOTICE.md](../NOTICE.md)。
 
@@ -29,23 +29,23 @@ bun run start
 
 从含有 [Release portable game 工作流](../.github/workflows/release-portable.yml) 的源码提交发布 GitHub Release 或预发布版后，Actions 会构建该提交、校验压缩包，并将 `Raintrain-portable.zip` 上传到该版本的 **Assets**。无需单独创建 `portable-*` 标签。仅推送标签或保存草稿不会触发上传。
 
-给已有版本补包时，在 Actions → Release portable game → Run workflow 中填入该 Release 的源码标签（例如 `v0.2.1`）。工作流保留已有的同名附件。仓库需允许 Actions 写入 Release，且该版本允许添加附件。
+给已有版本补包时，在 Actions → Release portable game → Run workflow 中填入该 Release 的源码标签（例如 `v0.3.0`）。工作流保留已有的同名附件。仓库需允许 Actions 写入 Release，且该版本允许添加附件。
 
 ## 制作离线包
 
-先提交要发行的源码，再在干净的 Git 工作区执行下列命令。两个游戏版本、独立放映文件、源码包和原声包放在同一目录，文件名沿用 Raintrain。压缩脚本会校验各归档并输出 `release/v0.2.1/SHA256SUMS`。
+先提交要发行的源码，再在干净的 Git 工作区执行下列命令。两个游戏版本、独立放映文件、源码包和原声包放在同一目录，文件名沿用 Raintrain。压缩脚本会校验各归档并输出 `release/v0.3.0/SHA256SUMS`。
 
 ```sh
 bun run offline
 bun scripts/evening.ts
 bun scripts/matinee.ts
-git archive --format=zip --prefix=lets-train-a-tiny-gpt-with-gpt-chan/ -o release/v0.2.1/Raintrain-source.zip HEAD
+git archive --format=zip --prefix=lets-train-a-tiny-gpt-with-gpt-chan/ -o release/v0.3.0/Raintrain-source.zip HEAD
 python3 scripts/release.py
 ```
 
 ## 制作 npm 包
 
-在已推送到 GitHub 的干净提交上运行 `bun run pack:npm`。根目录的 `package.json` 保留 `private`，打包脚本会在 `release/v0.2.1/` 生成独立的 `.tgz`，不会自动发布。
+在已推送到 GitHub 的干净提交上运行 `bun run pack:npm`。根目录的 `package.json` 保留 `private`，打包脚本会在 `release/v0.3.0/` 生成独立的 `.tgz`，不会自动发布。
 
 npm 包包含启动器、编译后的网页、资源校验清单和许可。安装时，npm 按打包时的完整提交号从 GitHub 下载 `raintrain` 依赖。启动器只向本机提供清单内的游戏文件。安装完成后，运行 `npx --offline lets-train-a-tiny-gpt-with-gpt-chan --check` 可在断网时逐项校验。用 `--port 0` 可临时挑一个空闲端口。
 
@@ -79,6 +79,7 @@ node tests/found.mjs
 node tests/chimes.mjs
 node tests/offline.mjs
 python3 scripts/release.py --portable-only
+node tests/releaseChecks.mjs
 node tests/offline.mjs --folder
 node tests/first.mjs
 node tests/second.mjs
@@ -90,6 +91,8 @@ node scripts/music/check-player.mjs
 `journey` 在正式构建上加速走完两个周目。独立实验测试还会操作控件解题。`portability` 在两个隔离浏览器会话间迁移存档，并检查损坏文件和存储写入失败。`keepsake` 比较训练页、练习本与独立 Python 的续写。`offline` 仅在本机提供一次 HTML，随后关闭浏览器网络，检查插画、音乐与 Python。当前受管 Chromium 限制直接打开 `file://`，尚未在该环境验证双击启动。
 
 `resumeTitle` 覆盖续读、插曲标题和多窗口存档。`readingFlow` 检查试读、暂停、快进和触屏手势。`navigation` 用真实存储重开页面，检查分支重选与回退。`choiceLayout` 遍历两种结局的全部选项，在最大字号下检查点击区域。`practiceResume` 覆盖两份实验暂存、查词和键盘确认，`labView` 检查 60 个实验的布局和交互。
+
+`releaseChecks` 检查回看里的发件人、隐藏教学画面后保留的滑杆状态，以及在三种实验里查看结果与修改答案的区别。`offline --folder` 从解压目录启动一个不支持 HTTP 分段读取的本地服务，检查内嵌字体、Python、短片和音乐的播放与跳转。
 
 额外的 PyTorch 和数字音频检查分别见[练习本手册](python.md)与[原声手册](music.md)。
 
