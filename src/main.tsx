@@ -85,6 +85,8 @@ import {
 } from './book'
 import { stopwatch, timeKey, type Focus } from './readingTime'
 import { Dialog, prepareWorksheet, titles, extraLab, type Pane, type LabState, type Worksheet } from './panels'
+import { Screening, StoryFilm } from './Screening'
+import { cutAt, screeningSeconds, type Film } from './cinema'
 import './base.css'
 import './novel.css'
 import './feedback.css'
@@ -117,6 +119,7 @@ function App() {
   const [part, setPart] = createSignal(0)
   const [album, setAlbum] = createSignal(0)
   const [image, setImage] = createSignal('')
+  const [replay, setReplay] = createSignal<Film>()
   const [auto, setAuto] = createSignal(false)
   const [fast, setFast] = createSignal(false)
   const [hidden, setHidden] = createSignal(false)
@@ -135,7 +138,7 @@ function App() {
   const [afterDemo, setAfterDemo] = createSignal(false)
   createEffect(
     (): Focus | undefined => {
-      if (inactive() || hidden() || fast()) return
+      if (inactive() || hidden() || fast() || replay()) return
       const page = pane()
       const m = position()
       const chapterKey = m.lap + '.' + m.c
@@ -149,6 +152,15 @@ function App() {
     (attention) => clock.enter(attention),
   )
   const prefs = createMemo(() => journal().prefs)
+  const stills = window.matchMedia('(prefers-reduced-motion: reduce)')
+  const [reduced, setReduced] = createSignal(stills.matches)
+  const reduce = () => setReduced(stills.matches)
+  stills.addEventListener('change', reduce)
+  onCleanup(() => stills.removeEventListener('change', reduce))
+  const dataSaver = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+  const motion = () => prefs().fx && !reduced() && !dataSaver
+  const film = createMemo(() => story() && !complete() && !fast() ? cutAt(position()) : undefined)
+  const showing = createMemo(() => motion() && prefs().movies ? film() : undefined)
   const shot = createMemo(() => (story() ? cue(position()) : { art: 'title', music: 0 }))
   const reciting = () => position().c === 14 && position().i >= 48 && position().i <= 58 && !position().echo
   const moment = createMemo(() => handAt(position()))
@@ -156,7 +168,7 @@ function App() {
   const transcript = createMemo(() => position().c===12 ? undefined : correspondence(position()))
   const line = createMemo(() => say(position()))
   const ready = createMemo(() => typed() >= line().text.length)
-  createEffect(() => !!pane() || hidden() || inactive(), writer.pause)
+  createEffect(() => !!pane() || hidden() || inactive() || !!replay(), writer.pause)
   const log: Mark[] = []
   // Keep the whole reading session when undoing a jump. Only the regular
   // bounded slot goes to localStorage, including after a backup or reload.
@@ -325,6 +337,7 @@ function App() {
     discardSheet(from)
     const worksheet = prepareWorksheet({
       lab: { id, from, term },
+      get motion() { return motion() && prefs().movies },
       get journal() { return journal() },
       demonstrated: () => setAfterDemo(true),
       pass,
@@ -602,7 +615,7 @@ function App() {
       open(key)
     }
   }
-  const reading = () => story() && !pane() && !complete() && !inactive()
+  const reading = () => story() && !pane() && !complete() && !inactive() && !replay()
   // Allow a Control chord (copy, zoom, etc.) to finish before treating the
   // modifier alone as a request to skip. Releasing it must not cancel K mode.
   let holdTimer = 0
@@ -690,6 +703,7 @@ function App() {
     else turn()
   }
   function keydown(e: KeyboardEvent) {
+    if (replay()) return
     if (e.key !== 'Control') releaseControl()
     if (e.defaultPrevented || e.altKey || e.metaKey || e.isComposing) return
     const key = e.key.toLowerCase()
@@ -781,14 +795,14 @@ function App() {
     if (key === 'w') return current.quick ? open('quickLoad') : notify('还没有快速存档。按 Q 保存当前进度。')
   }
   createEffect(
-    () => [position(), auto(), fast(), ready(), pane(), complete(), hidden() || inactive()] as const,
-    ([m, playing, skip, done, dialog, finished, hideUI]) => {
+    () => [position(), auto(), fast(), ready(), pane(), complete(), hidden() || inactive() || !!replay(), showing()] as const,
+    ([m, playing, skip, done, dialog, finished, hideUI, cut]) => {
       clearTimeout(nextLine)
       setCountdown(undefined)
       const ln = say(m)
       if (dialog || finished || hideUI || !done || ln.choices?.length || (!playing && !skip)) return
       if (ln.lab) return
-      const wait = automaticDelay(m, prefs().autoDelay, ln.text.length)
+      const wait = Math.max(automaticDelay(m, prefs().autoDelay, ln.text.length), cut ? screeningSeconds * 1000 + 350 : 0)
       if (playing && !skip) setCountdown({ ms: wait })
       nextLine = window.setTimeout(() => {
         if (reading() && !hidden() && (auto() || fast()) && m === position()) advance()
@@ -850,7 +864,6 @@ function App() {
     return art && stagePrint(art)
   })
   createEffect(upcoming, (file) => {
-    const dataSaver = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
     if (!file || dataSaver) {
       screenArt.forget()
       return
@@ -998,6 +1011,9 @@ function App() {
       class={(story() ? 'playing' : 'home') + (prefs().fx ? '' : ' static')}
     >
       <div id="backdrop" ref={back} />
+      <Show when={showing()} keyed>
+        {(clip) => <StoryFilm film={clip} paused={!!pane() || inactive() || !!replay()} />}
+      </Show>
       <div class="veil" />
       <div class="fx" aria-hidden="true" ref={particles} />
       <div class="game-content" inert={!!pane()} onContextMenu={contextMenu}>
@@ -1261,6 +1277,12 @@ function App() {
         </Show>
         <Show when={!hidden() && !complete()}>
           <div class="tools">
+            <Show when={film()} keyed>
+              {(clip) => (
+                <button class="paper-open film-open" type="button" aria-label="重映特殊 CG" title="重映特殊 CG"
+                  onClick={() => setReplay(clip)}><Icon name="play" /><span>特殊 CG</span></button>
+              )}
+            </Show>
             <Show when={paperCopy()}>
               <button class="paper-open" aria-label="放大纸面" title="放大纸面 (Z)" onClick={()=>open('paper')}>
                 <Icon name="search" />放大
@@ -1326,6 +1348,7 @@ function App() {
             favorite={favorite}
             image={image()}
             setImage={setImage}
+            watch={setReplay}
             album={album()}
             setAlbum={setAlbum}
             backup={backup}
@@ -1337,6 +1360,9 @@ function App() {
             song={song()}
           />
         )}
+      </Show>
+      <Show when={replay()} keyed>
+        {(clip) => <Screening film={clip} play={motion()} hidden={inactive()} close={() => setReplay(undefined)} />}
       </Show>
       <Show when={toast()}>
         <div class="toast" role="status">

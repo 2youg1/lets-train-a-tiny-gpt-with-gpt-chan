@@ -14,10 +14,16 @@ bun run build
 bun run start
 ```
 
-- `bun run build` 只生成 `dist/`，部署时以该目录为网站根目录。Bun 静态服务器支持音频范围请求。
-- `bun run offline` 先做正式构建，再写出 `release/v0.2.1/Raintrain.html` 和 `_portable` 目录下的入口与媒体清单。脚本会检查单一 JS、CSS 与字体文件的打包约定，音频和插画按需解码。主脚本包含完整剧本与实验，构建时会超过 Vite 默认的 500 kB 提醒阈值。
+- `bun run build` 只生成 `dist/`，部署时以该目录为网站根目录。Bun 静态服务器支持音乐和短片的范围请求。
+- `bun run offline` 先做正式构建，再写出 `release/v0.2.1/Raintrain.html` 和 `_portable` 目录下的入口与媒体清单。脚本会检查单一 JS、CSS 与字体文件的打包约定，音频、短片和插画按需解码。主脚本包含完整剧本与实验，构建时会超过 Vite 默认的 500 kB 提醒阈值。
 - 雨丝与星屑优先使用 WebGPU，不可用时回退到 Canvas 2D。可关闭动态演出。音效用 Web Audio，配乐由浏览器音频元素播放，输出跟随浏览器和操作系统。网页版没有直接调用 Windows WASAPI。
-- 剧本和术语在 `src/content/`，实验在 `src/labs/`，章节、周目和存档格式见 `src/book.ts`。素材已放在 `public/`。开发和构建都无需图像生成服务。标题字稿可用装有 fontTools 的 Python 运行 `scripts/logo.py` 重新生成。两个 `@fontsource` 开发依赖仅用于生成这份 SVG。游戏界面与代码使用 `src/fonts/` 中的更纱等宽 SC，来源及许可见 [NOTICE.md](../NOTICE.md)。
+- 剧本和术语在 `src/content/`，实验在 `src/labs/`，章节、周目和存档格式见 `src/book.ts`。素材已放在 `public/`。开发和构建都无需图像生成服务。标题字稿可用装有 fontTools 的 Python 运行 `scripts/logo.py` 重新生成。游戏界面与代码使用 `src/fonts/` 中的更纱等宽 SC，来源及许可见 [NOTICE.md](../NOTICE.md)。
+
+## 特殊 CG 与收信纸
+
+四个正篇镜头和首次收信的短片已经离线渲染进 `public/cg/`。重做特定镜头的依赖、场景表和命令见[离线放映室](../scripts/cg/README.md)。一般开发、打包和发版只需要保留成片及静帧。
+
+收信页用模型真实字表截取的手写字体。改动 `src/labs/firstModel.ts` 的字表后，安装项目开发依赖，用装有 fontTools 和 Brotli 的 Python 在根目录运行 `python3 scripts/letterfont.py`，也可以执行 `uv run --no-project --with fonttools --with brotli python scripts/letterfont.py`。如有字形缺失，脚本会在写入前报错。
 
 ## 自动发布便携版
 
@@ -55,6 +61,7 @@ node tests/title.mjs
 node tests/resumeTitle.mjs
 node tests/feedback.mjs
 node tests/interfaceFeedback.mjs
+node tests/cinema.mjs
 node tests/shortcuts.mjs
 node tests/readingFlow.mjs
 node tests/navigation.mjs

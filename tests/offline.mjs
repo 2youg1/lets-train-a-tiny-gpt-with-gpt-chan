@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import { chromium } from 'playwright-core'
 import { createServer } from 'node:http'
-import { createReadStream, existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { createReadStream, existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
@@ -17,6 +17,9 @@ const entry = folder ? prefix + 'Raintrain.html' : '/'
 if (folder) {
   const pkg = new URL('Raintrain-portable.zip', file)
   execFileSync('python3', ['-m', 'zipfile', '-e', fileURLToPath(pkg), join(temp, prefix)])
+  const clips = ['observatory', 'moon', 'crossing', 'tide', 'letter']
+  assert.deepEqual(readdirSync(join(temp, prefix, 'media', 'cg')).sort(),
+    clips.flatMap((id) => [id + '.webp', id + '.mp4']).sort())
 }
 const server = createServer((req, res) => {
   if (req.url === '/favicon.ico') {
@@ -29,7 +32,7 @@ const server = createServer((req, res) => {
     const name = url.slice(prefix.length)
     if (
       (name === 'Raintrain.html' ||
-        /^media\/(art|thumb|memory|portrait|audio)\/[a-zA-Z0-9_.-]+\.(mp3|webp)$/.test(name)) &&
+        /^media\/(art|thumb|memory|portrait|audio|cg)\/[a-zA-Z0-9_.-]+\.(mp3|mp4|webp)$/.test(name)) &&
       existsSync(join(temp, url))
     ) {
       res.writeHead(200, {
@@ -37,7 +40,7 @@ const server = createServer((req, res) => {
           ? 'audio/mpeg'
           : name.endsWith('webp')
             ? 'image/webp'
-            : 'text/html',
+            : name.endsWith('.mp4') ? 'video/mp4' : 'text/html',
       })
       createReadStream(join(temp, url)).pipe(res)
       return
@@ -54,6 +57,9 @@ await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || '/usr/bin/chromium' })
 try {
   const page = await browser.newPage()
+  await page.addInitScript(() => {
+    localStorage.setItem('raintrain-v1', JSON.stringify({ read: ['0.128.-.0'], prefs: { fx: true } }))
+  })
   const errors = []
   page.on('requestfailed', (req) => {
     const failure = req.failure()?.errorText
@@ -104,6 +110,9 @@ try {
     return faces.map((face) => face.status)
   })
   assert.deepEqual(fonts, ['loaded'], 'Embedded Sarasa Mono SC must load offline')
+  const ink = await page.evaluate(async () =>
+    (await document.fonts.load('22px "Rain Letter"', '雨停了就回家。')).map((face) => face.status))
+  assert.deepEqual(ink, ['loaded'])
   await hit('自由研究')
   await hit('Python 练习本')
   await hit('▶ 运行')
@@ -115,6 +124,16 @@ try {
   assert.match(result, /雨天 50%/)
   await page.keyboard.press('Escape')
   await hit('特别鉴赏')
+  await hit('特殊 CG')
+  const unlocked = page.locator('.film-tile:enabled')
+  await unlocked.click()
+  await page.waitForFunction(() => {
+    const film = document.querySelector('.projection video')
+    return film && film.muted && film.videoWidth === 1920 && film.currentTime > .1
+  })
+  await page.keyboard.press('Escape')
+  await page.locator('.projection').waitFor({ state: 'detached' })
+  await hit('音乐鉴赏')
   await hit('雨落在第一个字上')
   await page.waitForFunction(
     () => {
@@ -142,11 +161,12 @@ try {
   if (direct) assert.deepEqual(requests, [])
   else if (folder) {
     assert.equal(requests[0], entry)
-    for (const path of ['art/title.webp', 'art/rainy.webp', 'audio/00.mp3', 'audio/07.mp3'])
+    for (const path of ['art/title.webp', 'art/rainy.webp', 'audio/00.mp3', 'audio/07.mp3',
+      'cg/observatory.mp4', 'cg/observatory.webp'])
       assert(requests.includes(prefix + 'media/' + path), path)
     assert(requests.slice(1).every((path) => path.startsWith(prefix + 'media/')))
   } else assert.deepEqual(requests, ['/'])
-  console.log('Offline package: title, scene, in-page Python and music OK.', { folder, direct })
+  console.log('Offline package: title, scene, fonts, Python, silent CG and music OK.', { folder, direct })
 } finally {
   await browser.close()
   server.close()

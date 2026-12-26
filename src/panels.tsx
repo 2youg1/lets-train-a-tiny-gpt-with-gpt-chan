@@ -18,6 +18,8 @@ import { Postcard, Transfer, type Transfers } from './Transfer'
 import { PaperReader } from './PaperReader'
 import type { Copy } from './content/largePrint'
 import { Gallery } from './Gallery'
+import { FilmGallery } from './Screening'
+import type { Film } from './cinema'
 import { MusicRoom } from './MusicRoom'
 import { Icon } from './icons'
 import { History, ReturnPoint } from './History'
@@ -107,6 +109,7 @@ type Props = {
   favorite: (key: string) => void
   image: string
   setImage: (key: string) => void
+  watch: (film: Film) => void
   album: number
   setAlbum: (n: number) => void
   pref: (next: Partial<Journal['prefs']>) => void
@@ -218,6 +221,7 @@ function Settings(p: Props) {
             {toggle('pauses', '标点停顿')}
             {toggle('resumeAuto', '作答后续播')}
             {toggle('fx', '动态演出')}
+            {toggle('movies', '剧情短片')}
           </section>
           <p>长句会多停一会儿。关闭「作答后续播」，选完答复或完成实验后会停在下一句。</p>
           <p>插画亮度只影响阅读，按 H 看原图。进度保存在当前浏览器。　·　{config().fx ? p.engine : '静态插画'}</p>
@@ -368,7 +372,7 @@ function Extras(p: Props) {
   return (
     <>
       <div inert={!!p.image}>
-        <Tabs items={['音乐鉴赏', '回忆画廊', '制作与许可']} active={p.album} select={p.setAlbum} />
+        <Tabs items={['音乐鉴赏', '回忆画廊', '特殊 CG', '制作与许可']} active={p.album} select={p.setAlbum} />
       </div>
       <Show when={p.album === 0}>
         <MusicRoom {...p} />
@@ -377,6 +381,9 @@ function Extras(p: Props) {
         <Gallery {...p} />
       </Show>
       <Show when={p.album === 2}>
+        <FilmGallery journal={p.journal} watch={p.watch} />
+      </Show>
+      <Show when={p.album === 3}>
         <Credits />
       </Show>
     </>
@@ -626,6 +633,7 @@ function GuidePortrait(p: { id: string }) {
   )
 }
 type LabProps = Pick<Props, 'lab' | 'journal' | 'answer'> & {
+  motion: boolean
   demonstrated: () => void
   pass: (code: string, method: Help) => void
 }
@@ -640,7 +648,11 @@ export function prepareWorksheet(p: LabProps) {
     let page!: HTMLDivElement
     let offsets: [HTMLElement, number][] = []
     let focus: HTMLElement | undefined
+    function stopTransport() {
+      for (const el of page.querySelectorAll('[data-transport]')) el.dispatchEvent(new Event('worksheetpause'))
+    }
     function pause() {
+      stopTransport()
       offsets = [...page.querySelectorAll<HTMLElement>('.lab-viewport,.lab-reply')].map(
         (el) => [el, el.scrollTop],
       )
@@ -658,7 +670,7 @@ export function prepareWorksheet(p: LabProps) {
         <LabRoom {...p} demonstrated={() => { demonstrated = true; p.demonstrated() }} />
       </div>
     )
-    return { lab: p.lab, node, dispose, pause, resume, changed: () => changed, demonstrated: () => demonstrated }
+    return { lab: p.lab, node, dispose, pause, resume, stopTransport, changed: () => changed, demonstrated: () => demonstrated }
   })
 }
 export type Worksheet = ReturnType<typeof prepareWorksheet>
@@ -679,7 +691,7 @@ function LabRoom(p: LabProps) {
   return (
     <Switch>
       <Match when={!!firstTitles[p.lab.id]}>
-        <FirstLab id={p.lab.id} complete={complete} coach={coach} />
+        <FirstLab id={p.lab.id} complete={complete} coach={coach} motion={p.motion && !p.journal.codes[p.lab.id]} />
       </Match>
       <Match when={!!todayTitles[p.lab.id]}>
         <TodayLab id={p.lab.id} complete={complete} coach={coach} />
@@ -701,6 +713,7 @@ export function Dialog(p: Props) {
   function toggle() {
     const show = !peek()
     if (show) {
+      p.sheet?.stopTransport()
       last = document.activeElement instanceof HTMLElement ? document.activeElement : null
       const topic = body.querySelector('.st-task,.fl-task,.st-conclusion')
       describe(topic?.textContent || '')

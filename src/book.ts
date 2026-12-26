@@ -226,6 +226,7 @@ export interface Journal {
     autoDelay: number
     resumeAuto: boolean
     fx: boolean
+    movies: boolean
     sounds: boolean
     hoverSounds: boolean
     uiVolume: number
@@ -307,6 +308,7 @@ export function normalize(state: Partial<Journal>): Journal {
     autoDelay: 2.5,
     resumeAuto: true,
     fx: typeof matchMedia === 'undefined' || !matchMedia('(prefers-reduced-motion: reduce)').matches,
+    movies: true,
     sounds: true,
     hoverSounds: true,
     uiVolume: 65,
@@ -363,6 +365,7 @@ export function normalize(state: Partial<Journal>): Journal {
       autoDelay: num('autoDelay', 1, 8),
       resumeAuto: bool('resumeAuto'),
       fx: bool('fx'),
+      movies: bool('movies'),
       sounds: bool('sounds'),
       hoverSounds: bool('hoverSounds'),
       uiVolume: num('uiVolume', 0, 100),
