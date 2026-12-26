@@ -138,6 +138,10 @@ function App() {
   const line = createMemo(() => say(position()))
   const ready = () => typed() >= line().text.length
   const log: Mark[] = []
+  // Keep the whole reading session when undoing a jump. Only the regular
+  // bounded slot goes to localStorage, including after a backup or reload.
+  let previousLog: Mark[] | undefined
+  let rewinding = false
   const read = new Set(current.read)
   let back!: HTMLDivElement, particles!: HTMLDivElement
   let tick = 0,
@@ -200,6 +204,8 @@ function App() {
       read.clear()
       for (const key of next.read) read.add(key)
       log.length = 0
+      previousLog = undefined
+      rewinding = false
       change(next)
       home()
       notify('进度已导入。选择「继续故事」即可阅读。')
@@ -329,6 +335,7 @@ function App() {
   }
   function visit(m: Mark, archive = true) {
     cancelBeat()
+    if (archive) rewinding = false
     clearInterval(tick)
     setComplete(false)
     if (m.c < 6 || (m.c === 6 && m.i <= 215)) modelOnPage = undefined
@@ -370,21 +377,35 @@ function App() {
       }, 22)
     }
   }
+  function rememberPlace() {
+    if (!current.auto) return
+    previousLog = log.length && log[log.length - 1] === current.auto.mark ? log.slice() : undefined
+    change({ previous: current.auto })
+  }
   function restore(s: Slot) {
     stop()
+    const history = s === current.previous && previousLog ? previousLog : s.history
+    // Reopening the auto slot after a refresh must not erase the return point.
+    if (s !== current.auto) rememberPlace()
+    rewinding = false
     modelOnPage = s.model
-    log.splice(0, log.length, ...s.history)
+    log.splice(0, log.length, ...history)
     visit(s.mark, false)
   }
   function jump(c: number, lap?: 1 | 2, carry = false, i = 0) {
     stop()
+    rememberPlace()
     log.length = 0
     modelOnPage = carry ? current.auto?.model : undefined
     const trail = carry ? earlierChoices(current.auto?.mark, c, i) : undefined
     visit({ c, i, lap: lap ?? (current.endings.includes(1) ? 2 : 1), trail })
   }
   function rewind(i: number) {
+    if (i === log.length - 1) return close()
+    if (!log[i]) return
     stop()
+    if (!rewinding) rememberPlace()
+    rewinding = true
     log.length = i + 1
     visit(log[i], false)
   }
@@ -420,6 +441,13 @@ function App() {
   function choose(index: number) {
     read.add(tag(position()))
     visit({ ...position(), choice: index })
+  }
+  function chosen(index: number) {
+    const m = position()
+    // Immediately rewinding a reply mustn't mark unread text as skippable.
+    return read.has(tag({ ...m, choice: index })) || !!journal().previous?.history.some(
+      (old) => old.c === m.c && old.i === m.i && old.choice === index,
+    )
   }
   function reveal() {
     clearInterval(tick)
@@ -605,6 +633,20 @@ function App() {
     if (!reading()) return
     if (key === 'h' || (hidden() && key === 'escape')) return hide()
     if (key === 'escape') return open('menu')
+    if (!hidden() && ready() && !e.shiftKey && (line().choices || line().lab)) {
+      const options = [...document.querySelectorAll<HTMLButtonElement>('.decision button:enabled')]
+      const n = options.indexOf(document.activeElement as HTMLButtonElement)
+      if (options.length && (key === 'arrowdown' || (key === 'arrowup' && n >= 0))) {
+        e.preventDefault()
+        options[(n + (key === 'arrowdown' ? 1 : -1) + options.length) % options.length].focus()
+        return
+      }
+      if (/^[1-3]$/.test(key) && line().choices?.[Number(key) - 1]) {
+        e.preventDefault()
+        ui.confirm()
+        return choose(Number(key) - 1)
+      }
+    }
     if (key === 'b' || key === 'arrowup' || key === 'pageup') {
       e.preventDefault()
       return open('log')
@@ -618,6 +660,10 @@ function App() {
       return advance()
     }
     if (hidden()) return
+    if (key === 'end' && rewinding && current.previous) {
+      e.preventDefault()
+      return restore(current.previous)
+    }
     if (key === 'arrowleft' && log.length > 1) return rewind(log.length - 2)
     if (key === 'z' && paperCopy()) return open('paper')
     if (key === 'd') return lookup()
@@ -744,8 +790,8 @@ function App() {
     },
   )
   const events = new AbortController()
-  const mixFeedback = feedback(prefs, events.signal)
-  createEffect(prefs, mixFeedback)
+  const ui = feedback(prefs, events.signal)
+  createEffect(prefs, ui.mix)
   const setup = () => {
     const { signal } = events
     for (const event of ['pointerdown', 'keydown', 'input', 'wheel', 'touchmove'])
@@ -1052,11 +1098,14 @@ function App() {
                 <div class="decision" data-kind={line().lab ? 'lab' : 'choice'}>
                   <For each={line().choices}>
                     {(answer, i) => (
-                      <button onClick={() => choose(i())}>
-                        <Show
-                          when={position().c === 4 && position().i === 69}
-                          fallback={<Icon name="star" />}
-                        >
+                      <button
+                        onClick={() => choose(i())}
+                        aria-keyshortcuts={String(i() + 1)}
+                        title={(chosen(i()) ? '选过 · ' : '') + '按 ' + (i() + 1) + ' 选择'}
+                        data-chosen={chosen(i()) || undefined}
+                      >
+                        <span aria-hidden="true" class="choice-key" data-number={i() + 1} />
+                        <Show when={position().c === 4 && position().i === 69}>
                           <img class="snap" src={asset('/thumb/' + festivalPhotos[i()] + '.webp')} alt="" />
                         </Show>
                         {answer.text}

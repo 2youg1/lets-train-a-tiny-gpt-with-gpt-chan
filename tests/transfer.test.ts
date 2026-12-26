@@ -93,3 +93,18 @@ test('added early decisions keep their positions after all old answers', () => {
   expect(earlierChoices({ ...reader, trail: passed }, 3)).toBe('1002')
   expect(earlierChoices({ c: 3, i: 55, lap: 1, trail: passed }, 6)).toBe('1002')
 })
+test('a return point travels only in full backups and cannot replace a manual slot', () => {
+  const current = normalize({ previous: slot })
+  const data = JSON.parse(allSaves(current))
+  const copy = parseTransfer(JSON.stringify(data))
+  if (copy.kind !== 'journal') throw Error()
+  expect(copy.journal.previous).toEqual(slot)
+  expect(copy.journal.quick).toBeNull()
+  expect(copy.journal.saves).toEqual(Array(6).fill(null))
+  data.progress.previous.mark.i = -1
+  expect(() => parseTransfer(JSON.stringify(data))).toThrow()
+  delete data.progress.previous
+  const old = parseTransfer(JSON.stringify(data))
+  if (old.kind !== 'journal') throw Error()
+  expect(old.journal.previous).toBeNull()
+})

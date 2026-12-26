@@ -686,3 +686,51 @@
 @media (min-aspect-ratio:11/10) and (max-height:520px), (min-aspect-ratio:19/10) {
   #stage[data-shot='confess'] .words { min-height: 3lh }
 }
+
+/* Keep the answer's accessible name unchanged. The key cap also marks
+   visited options without giving away any part of her reply. */
+.choice-key {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  color: var(--gold);
+  border: 1px solid #f2d69c8c;
+  border-radius: 5px;
+  width: 1.54em;
+  height: 1.54em;
+  font: 500 .78em/1 var(--mono);
+  letter-spacing: 0;
+  transition: background-color 150ms, color 150ms;
+}
+.choice-key::before { content: attr(data-number) }
+.decision button[data-chosen] .choice-key {
+  color: var(--cyan);
+  border-color: currentColor;
+}
+.decision button[data-chosen] .choice-key::after {
+  content: '';
+  position: absolute;
+  bottom: -.14em;
+  right: -.33em;
+  width: .54em;
+  height: .3em;
+  border: solid var(--cyan);
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg);
+  box-shadow: 0 2px 0 #112447, -2px 0 0 #112447;
+  background-color: #112447;
+}
+.decision button:is(:hover, :focus-visible) .choice-key {
+  background: var(--gold);
+  color: #112447;
+}
+#stage[data-line='4.69'] .decision button { position: relative }
+#stage[data-line='4.69'] .choice-key {
+  position: absolute;
+  left: .4em;
+  top: .3em;
+  z-index: 1;
+  background: #0c2141;
+  color: var(--gold);
+}

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 import { asset } from './media'
-import { createSignal, createMemo, For, Show, Switch, Match, createEffect } from 'solid-js'
+import { createSignal, For, Show, Switch, Match, createEffect } from 'solid-js'
 import { Atlas, Recap, type Coach } from './Learning'
 import { openedLedger } from './content/replays'
 import { foundTitles } from './content/lost/cards'
@@ -20,6 +20,7 @@ import type { Copy } from './content/largePrint'
 import { Gallery } from './Gallery'
 import { MusicRoom } from './MusicRoom'
 import { Icon } from './icons'
+import { History, ReturnPoint } from './History'
 import { Studio } from './Studio'
 import {
   chapter,
@@ -32,8 +33,6 @@ import {
   route,
   cue,
   say,
-  speaker,
-  source,
   plates,
   type Mark,
   type Slot,
@@ -127,7 +126,9 @@ function Tabs(p: { select: (n: number) => void; active: number; items: string[] 
 }
 const shortcuts = [
   ['继续阅读', '空格 / Enter / → / Page Down'],
+  ['选择答复', '1 / 2 / 3'],
   ['回到前一句', '←'],
+  ['撤销连续回退', 'End'],
   ['对话回看', 'B / ↑ / Page Up'],
   ['隐藏或恢复会话栏', 'H'],
   ['自动播放', 'A'],
@@ -263,7 +264,8 @@ function Settings(p: Props) {
               <div><dt>{action}</dt><dd>{keys.split(' / ').map((key) => <kbd>{key}</kbd>)}</dd></div>
             )}</For>
           </dl>
-          <p>回看时可用 Page Up 和 Page Down 翻页。Q 会覆盖独立快速档，W 需再次确认。纸面出现放大图标时可按 Z。</p>
+          <p>按 ↓ 选中第一项，再用 ↑ ↓ 移动，回车确认。带勾的是选过的答复。回看时可用 Page Up 和 Page Down 翻页。</p>
+          <p>回退后按 End 可返回原处。Q 会覆盖独立快速档，W 需再次确认。纸面出现放大图标时可按 Z。</p>
         </Match>
         <Match when={page() === 4}>
           <Transfer {...p} settings />
@@ -416,6 +418,9 @@ function Picker(p: Props) {
           开始故事
         </button>
       </Show>
+      <Show when={p.page === 'load'}>
+        <ReturnPoint previous={p.journal.previous} restore={p.restore} />
+      </Show>
       <div class="slots">
         {p.page === 'load' && p.journal.auto ? row(p.journal.auto, 'auto') : null}
         {p.page === 'load' && p.journal.quick ? row(p.journal.quick, 'quick') : null}
@@ -551,54 +556,6 @@ function ChapterList(p: Props) {
           </div>
         </Show>
       </Show>
-    </>
-  )
-}
-function Log(p: Props) {
-  const [query, setQuery] = createSignal('')
-  const rows = p.log.map((m, index) => {
-    const { text, handset } = say(m)
-    const who = speaker(m)
-    const answer = m.choice != null && !m.echo ? source(m).choices?.[m.choice]?.text : undefined
-    const search = [who, text, handset, answer].join(' ').toLowerCase()
-    return { index, text, handset, who, answer, search }
-  })
-  const results = createMemo(() => {
-    const term = query().trim().toLowerCase()
-    return term ? rows.filter((r) => r.search.includes(term)) : rows
-  })
-  let search!: HTMLInputElement
-  function latest() {
-    setQuery('')
-    requestAnimationFrame(() => {
-      const panel = search.closest('.panel-body')
-      if (panel) panel.scrollTop = panel.scrollHeight
-    })
-  }
-  return (
-    <>
-      <div class="log-tools">
-        <input type="search" ref={search} placeholder="搜索角色或对白" aria-label="搜索回看"
-          value={query()} onInput={(e) => setQuery(e.currentTarget.value)} />
-        <output aria-live="polite">{results().length} 句</output>
-        <button onClick={latest}>回到最新</button>
-      </div>
-      <div class="history">
-        <p>点对白会回到该句、更新自动档，并舍弃后面的回看。读档时最多保留最近 512 句。</p>
-        <Show when={!results().length}><p>没有找到这句话。试试角色名或更短的词。</p></Show>
-        <For each={results()}>
-          {({ index, text, who, handset, answer }) => (
-            <>
-              <Show when={answer}><div><span>我</span>{answer}</div></Show>
-              <button aria-current={index === rows.length - 1 ? 'true' : undefined}
-                onClick={() => p.rewind(index)}>
-                <span>{who}</span>
-                <div><Show when={handset}><small>等车小程序　{handset}</small></Show>{text}</div>
-              </button>
-            </>
-          )}
-        </For>
-      </div>
     </>
   )
 }
@@ -847,7 +804,7 @@ export function Dialog(p: Props) {
               <ChapterList {...p} />
             </Match>
             <Match when={p.page === 'log'}>
-              <Log {...p} />
+              <History log={p.log} rewind={p.rewind} previous={p.journal.previous} restore={p.restore} />
             </Match>
             <Match when={p.page === 'quickLoad' && p.journal.quick}>
               {(slot) => (

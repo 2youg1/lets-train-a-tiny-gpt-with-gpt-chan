@@ -321,27 +321,6 @@
 .trial-grid button {
   font-size: 14px;
 }
-.history button,
-.history > div {
-  display: flex;
-  width: 100%;
-  align-items: baseline;
-  line-height: 1.88;
-  text-align: left;
-  padding: 16px;
-  border-bottom: 1px solid var(--rule);
-  font-family: var(--reading);
-  letter-spacing: 0.05em;
-}
-.history button:hover {
-  background: #69adc411;
-}
-.history span {
-  width: 6em;
-  color: var(--gold);
-  flex-shrink: 0;
-  text-align: center;
-}
 .settings {
   padding-inline: 8px;
 }
@@ -462,15 +441,6 @@
   .tabs button {
     font-size: 14px;
     letter-spacing: 0;
-  }
-  .history button,
-  .history > div {
-    flex-direction: column;
-    padding: 12px 2px;
-  }
-  .history span {
-    text-align: left;
-    font-size: 14px;
   }
   .chapter-list img {
     width: 21%;
@@ -813,37 +783,6 @@
   border-bottom-width: 2px;
   background: #173150;
 }
-.panel[data-page='log'] .panel-body { scroll-padding-top: 65px }
-.log-tools {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 14px;
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  padding: 6px 0 12px;
-  background: linear-gradient(#0d2342 80%, transparent);
-}
-.log-tools input {
-  min-width: 0;
-  flex: 1;
-  border: 1px solid var(--rule);
-  background: #081a34;
-  border-radius: 6px;
-  padding: 0 10px;
-  height: 38px;
-}
-.log-tools input::placeholder, .log-tools output { color: var(--mist) }
-.log-tools button { height: 38px; color: var(--cyan); padding-inline: 4px }
-.history button { border-radius: 5px; overflow-wrap: anywhere }
-.history button small { display: block; color: var(--cyan) }
-.history button[aria-current=true] {
-  background: #b5ddff12;
-  box-shadow: inset 3px 0 var(--gold);
-  padding-left: 14px;
-}
-.history button:is(:hover, :focus-visible) { background: #8adfff26 }
 @media (max-width: 540px) {
   .settings .tabs { flex-wrap: wrap; gap: 0 0.45em }
   .settings .tabs button { font-size: clamp(12px, 3.6vw, 15px); padding: 8px 1px }
@@ -852,7 +791,6 @@
   .settings [role='switch'] { font-size: 14px }
   .opacity-sample { padding: 12px }
   .opacity-sample blockquote { padding: 8px 12px; font-size: 14px }
-  .log-tools { font-size: 13px; gap: 6px }
 }
 @media (max-width: 380px) {
   .settings > label { grid-template-columns: 1fr auto; gap: 1px; padding-block: 4px }

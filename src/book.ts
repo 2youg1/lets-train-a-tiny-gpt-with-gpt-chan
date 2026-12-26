@@ -192,6 +192,8 @@ export const historyLimit = 512
 export type Slot = { mark: Mark; time: number; history: Mark[]; model?: string }
 export interface Journal {
   auto: Slot | null
+  /** Last place left by a rewind, load or chapter jump. Never a manual save. */
+  previous: Slot | null
   quick: Slot | null
   saves: (Slot | null)[]
   firstModel?: string
@@ -360,6 +362,7 @@ export function normalize(state: Partial<Journal>): Journal {
       ligatures: bool('ligatures'),
     },
     auto,
+    previous: cleanSlot(state.previous, true),
     quick: cleanSlot(state.quick, true),
     exposures: restoreScreens(state, read, auto),
     firstModel: [state.firstModel, codes.train].find((v) => typeof v === 'string' && isTrainingNote(v)),
@@ -392,6 +395,7 @@ export function unpackJournal(parsed: { format?: string; progress?: Partial<Jour
   const result = normalize(parsed.progress)
   if (parsed.progress.auto != null && !result.auto) throw Error('invalid mark')
   if (parsed.progress.quick != null && !result.quick) throw Error('invalid quick save')
+  if (parsed.progress.previous != null && !result.previous) throw Error('invalid return point')
   const slots: unknown[] = parsed.progress.saves
   if (slots.length !== result.saves.length || slots.some((slot, i) => slot != null && !result.saves[i]))
     throw Error('invalid save slot')

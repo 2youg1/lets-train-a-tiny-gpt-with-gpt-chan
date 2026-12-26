@@ -99,5 +99,5 @@ export function feedback(prefs: () => Journal['prefs'], signal: AbortSignal) {
   }, options)
   document.addEventListener('visibilitychange', mix, { signal })
   signal.addEventListener('abort', () => bus?.disconnect(), { once: true })
-  return mix
+  return { mix, confirm: () => play('up') }
 }
