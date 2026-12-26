@@ -219,7 +219,7 @@ try {
   await check(/还差 2 项/)
   await advance();await advance()
   await check(/挑出所有/)
-  for (const [name,reason] of [[/加班车/,/没有加班车/],[/活该/,/伤人/],[/很抱歉/,/下一步/]]) {
+  for (const [name,reason] of [[/加班车/,/没有加班车/],[/怎么不早一点来/,/怪人家来迟了.*伤人/],[/很抱歉/,/下一步/]]) {
     await hit(name)
     await check(reason)
     await hit(name)

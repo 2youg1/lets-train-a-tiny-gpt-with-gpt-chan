@@ -49,7 +49,7 @@ export function heap(say: Feedback): SideStory {
     }
   }
   return {
-    opening: '如果是「雨」的下一个字，你想留住哪一个？……只能留下分数最高的三个。没收你的橡皮。',
+    opening: '「雨」后头只能留三个候选字。先说好，就算是我喜欢的，也得按分数来。',
     purpose: '用最小堆维护 Top-3。上方的根要小于等于两个孩子。新分数更高时点根替换，否则跳过。若根太大，再点较小的孩子与它交换。',
     board: () => <>
       <div class="bonus-stream" aria-label="所有候选字与分数">
@@ -86,7 +86,7 @@ export function heap(say: Feedback): SideStory {
     solved: () => cursor() === scores.length,
     answer: '留下「声」9 分、「滴」8 分和「夜」7 分。根上的 7 是入围门槛。',
     lesson: '堆只约束父子之间的顺序，左右两边不必排好。处理很长的候选流时，可以只保存 k 项。每次更换堆顶最多沿树高调整，代价随 log k 增长。选出 Top-k 以后，还可以在入围词之间重新归一化概率并采样。这里手演一种方法，实际加速库也可用别的算法。',
-    ending: '雨夜、雨滴、雨声。倒过来念一遍，正好够我写一首小诗。',
+    ending: '雨夜、雨滴、雨声。……「伞」没选上？那你等我一下。我去拿。',
     code: `from heapq import heappush, heapreplace
 
 cards = zip("衣夜点中线声滴伞", [2, 7, 5, 4, 1, 9, 8, 3])
@@ -182,7 +182,7 @@ export function dag(say: Feedback): SideStory {
     },
     solved, answer: 'w 的总梯度是 8 + 12 = 20。两条路都算进来了。',
     lesson: '一次前向运算可以画成有向无环图。反向自动微分按依赖关系倒过来处理。这里的梯度描述 w 轻微变化时损失的变化率。沿一条路径，把各段变化率连乘。多条路径汇到同一参数时，贡献要相加。下面还用两侧很近的点验证了斜率。',
-    ending: '两封都拆开了？……内容一样也得读两次。我可是认真写了两次的。',
+    ending: '两封都拆开了？一封叫你明天来，一封叫你带伞。……你倒说说，哪封能省？',
     code: `def loss(w):
     a = 2 * w
     b = 3 * w
