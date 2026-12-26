@@ -58,6 +58,8 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || 
 try {
   const page = await browser.newPage()
   await page.addInitScript(() => {
+    // The embedded Python editor has its own opaque origin.
+    if (window !== window.top) return
     localStorage.setItem('raintrain-v1', JSON.stringify({ read: ['0.128.-.0'], prefs: { fx: true } }))
   })
   const errors = []

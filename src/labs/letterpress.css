@@ -1,5 +1,4 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-@import './letterfont.css';
 .fl-lab[data-id=train] .fl-board {
   padding: 0;
   overflow: clip;

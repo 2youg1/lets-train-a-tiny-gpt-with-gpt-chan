@@ -7,6 +7,7 @@ import * as foundations from './firstFoundations'
 import * as learning from './firstLearning'
 import * as decoder from './firstDecoder'
 import type { Lab } from './firstKit'
+import './letterfont.css'
 import './first.css'
 
 const lessons: Record<string, () => Lab> = { ...foundations, ...learning, ...decoder }
