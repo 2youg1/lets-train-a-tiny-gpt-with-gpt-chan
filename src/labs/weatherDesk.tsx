@@ -23,6 +23,7 @@ export function branch(): Lab {
   const stamps: HTMLButtonElement[] = []
   function decide(i: number, action: number) {
     select(i)
+    if (plans()[i] === action) return
     mark(-1)
     update((items) => swapAt(items, i, action))
   }
@@ -41,6 +42,7 @@ export function branch(): Lab {
     }
   }
   return {
+    answer: () => plans().join(','),
     task: '一小时雨量大于零就带伞。点一张票，再点伞或太阳。也可以把票拖过去。',
     hint: '「大于」不包括等于。哪怕只有 0.1 毫米，我也会把伞递给你。',
     view: () => (

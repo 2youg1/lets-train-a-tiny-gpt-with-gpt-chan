@@ -400,13 +400,6 @@ export function normalize(state: Partial<Journal>): Journal {
   }
 }
 export const journalKey = 'raintrain-v1'
-export function readJournal(): Journal {
-  try {
-    return normalize(JSON.parse(localStorage.getItem(journalKey) || '{}'))
-  } catch {
-    return normalize({})
-  }
-}
 export function parseBackup(data: string) {
   return unpackJournal(JSON.parse(data))
 }
@@ -426,4 +419,3 @@ export function unpackJournal(parsed: { format?: string; progress?: Partial<Jour
     throw Error('invalid save slot')
   return result
 }
-export const persist = (s: Journal) => localStorage.setItem(journalKey, JSON.stringify(s))

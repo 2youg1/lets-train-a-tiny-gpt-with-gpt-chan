@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MPL-2.0
+import { journalStorage, samePage } from './journalStorage'
 import { allSaves, downloadSave, importSave, type ImportPlan } from './savefiles'
 import { fontStyle } from './fonts'
 import { asset } from './media'
@@ -72,9 +73,7 @@ import {
   following,
   volume,
   pageInfo,
-  persist,
   journalKey,
-  readJournal,
   rememberScreen,
   historyLimit,
   source,
@@ -93,7 +92,8 @@ import './feedback.css'
 import './labs/landscape.css'
 
 function App() {
-  let current = readJournal()
+  const disk = journalStorage()
+  let current = disk.load()
   const [journal, setJournal] = createSignal(current)
   const [story, setStory] = createSignal(false)
   const [position, setPosition] = createSignal<Mark>(firstPage)
@@ -194,14 +194,35 @@ function App() {
     setToast(text)
     messageTimer = window.setTimeout(() => setToast(''), 2250)
   }
+  const [damaged, setDamaged] = createSignal(disk.damaged())
+  function warnStorage() {
+    if (disk.unavailable()) notify('浏览器不允许本地存档。请在系统设置中导出进度。')
+    else if (disk.damaged() != null) notify('原存档无法读取。已保留原文，可在系统设置中导出或恢复备份。')
+  }
   let dirty = false
-  function save() {
+  function save(): boolean | 'conflict' {
     clearTimeout(savedTimer)
     // An idle window closing must not overwrite a newer save in another tab.
     if (!dirty) return true
     try {
-      persist({ ...current, read: [...read] })
+      const local = { ...current, read: [...read] }
+      const written = disk.write(local)
+      if (!written) {
+        notify('另一页已恢复或清除了整本存档。请先导出本页进度，再刷新。')
+        return 'conflict'
+      }
       dirty = false
+      if (written.journal !== local) {
+        current = written.journal
+        for (const key of current.read) read.add(key)
+        setJournal(current)
+        if (!story()) modelOnPage = current.auto?.model
+        player.volume(scoreLevel())
+      }
+      if (written.conflict) {
+        notify('另一页已写入这个档位。已保留该存档，如需覆盖请重新确认。')
+        return 'conflict'
+      }
       return true
     } catch {
       notify('本次进度仅保留在内存中。请在系统设置中导出存档。')
@@ -251,7 +272,7 @@ function App() {
     // unavailable or full. A single slot can still be played in this tab.
     if ('journal' in plan) {
       try {
-        persist(next)
+        if (!disk.write(next, true)) return 'conflict'
       } catch {
         return false
       }
@@ -392,6 +413,7 @@ function App() {
       change({ saves: slots })
     }
     const written = save()
+    if (written === 'conflict') return
     if (pane()) close()
     if (written) notify(i === 'quick' ? '已快速存档，按 W 读取。' : '已写入存档 ' + String(i + 1).padStart(2, '0'))
   }
@@ -437,23 +459,28 @@ function App() {
     change({ auto: slot(m), plates: seen.includes(s.art) ? seen : [...seen, s.art] })
     writer.start(say(m).text, fast() ? 100 : prefs().speed, prefs().pauses, m.i === 0)
   }
+  // The on-screen story can differ from the auto slot after another tab saved.
+  function activePage() {
+    const last = story() && log.at(-1)
+    return last && last !== current.auto?.mark ? slot(last) : current.auto
+  }
   function rememberPlace() {
-    if (!current.auto) return
-    previousLog = log.length && log[log.length - 1] === current.auto.mark ? log.slice() : undefined
-    change({ previous: current.auto })
+    const here = activePage()
+    if (!here) return
+    previousLog = log.at(-1) === here.mark ? log.slice() : undefined
+    change({ previous: here })
   }
   function restore(s: Slot) {
     stop()
-    const sameSession = s === current.auto && log.at(-1) === s.mark
+    const here = activePage()
+    const same = samePage(s, here)
+    const sameSession = same && log.at(-1) === here?.mark
     const history = s === current.previous && previousLog ? previousLog : s.history
-    // Reopening the auto slot after a refresh must not erase the return point.
-    if (s !== current.auto) rememberPlace()
+    if (!same) rememberPlace()
     rewinding = false
     modelOnPage = s.model
-    if (!sameSession) {
-      log.splice(0, log.length, ...history)
-      log[log.length - 1] = s.mark
-    }
+    if (!sameSession) log.splice(0, log.length, ...history)
+    log[log.length - 1] = s.mark
     visit(s.mark, false)
   }
   function jump(c: number, lap?: 1 | 2, carry = false, i = 0) {
@@ -708,7 +735,11 @@ function App() {
     if (e.key !== 'Control') releaseControl()
     if (e.defaultPrevented || e.altKey || e.metaKey || e.isComposing) return
     const key = e.key.toLowerCase()
-    const editing = e.target instanceof HTMLElement &&
+    // A range owns its navigation keys. Letters and Esc are available on a
+    // story illustration, but never steal input from an editor or a dialog.
+    const fromSlider = !pane() && story() && e.target instanceof HTMLInputElement &&
+      e.target.type === 'range' && /^(?:[a-z]|escape)$/.test(key)
+    const editing = !fromSlider && e.target instanceof HTMLElement &&
       (e.target.isContentEditable || e.target.matches('input, textarea, select'))
     if (e.key === 'Control' && !e.repeat && !e.shiftKey && !editing) holdControl()
     if (e.ctrlKey) return
@@ -743,8 +774,8 @@ function App() {
     }
     if (e.repeat || editing) return
     if (key === 'f') return void screen()
-    if (complete()) return
     if (key === 'm') return mute()
+    if (complete()) return
     if (key === 'c') return open('prefs')
     if (key === 'r' && !story() && current.auto) {
       e.preventDefault()
@@ -921,10 +952,13 @@ function App() {
     for (const event of ['pointerdown', 'keydown', 'input', 'wheel', 'touchmove'])
       window.addEventListener(event, clock.active, { passive: true, capture: true, signal })
     window.addEventListener('pagehide', clock.flush, { signal })
+    warnStorage()
     window.addEventListener('storage', (e) => {
       if (e.key === timeKey || e.key == null) clock.sync()
       if (e.key === journalKey && e.newValue && !dirty && !story() && !pane() && !studySheet() && !storySheet()) {
-        replaceJournal(readJournal())
+        replaceJournal(disk.load())
+        if (disk.damaged() != null) setDamaged(disk.damaged())
+        warnStorage()
       }
     }, { signal })
     const checkpoint = window.setInterval(clock.flush, 15000)
@@ -1045,7 +1079,8 @@ function App() {
           <Show when={position().c===13 && !position().echo && hasExam(position().i)}>
             <ExamPage i={position().i} quiet={stop}/>
           </Show>
-          <Show when={!hidden()}>
+          {/* H temporarily hides the lesson. Keep the selected diagram, dial and answer mounted. */}
+          <div class="story-lesson" style={{ display: hidden() ? 'none' : 'contents' }} inert={hidden()}>
             <Inserts mark={position()} quiet={stop} model={journal().auto?.model} />
             <Show when={position().c === 2 && position().i >= 57 && position().i <= 72 && !position().echo}>
               <SeaWindow i={position().i} typed={typed()} quiet={stop} motion={prefs().fx && !fast()} />
@@ -1099,6 +1134,8 @@ function App() {
             <Show when={position().c===12 && !position().echo && replyLessonAt(position().i)}>
               <ReplyLesson i={position().i} quiet={stop}/>
             </Show>
+          </div>
+          <Show when={!hidden()}>
             <Show when={reciting() || (position().c === 14 && position().i === 59)}>
               <div class="eyelids" data-opening={String(!reciting())} aria-hidden="true" />
             </Show>
@@ -1353,6 +1390,7 @@ function App() {
             album={album()}
             setAlbum={setAlbum}
             backup={backup}
+            damaged={damaged()}
             recover={recover}
             nextVolume={nextVolume}
             pref={pref}

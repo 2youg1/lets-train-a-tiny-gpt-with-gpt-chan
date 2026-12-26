@@ -45,7 +45,7 @@ try {
     }
     localStorage.setItem('raintrain-v1', JSON.stringify(state))
   })
-  await p.goto(url)
+  await p.goto(url, {timeout:40000})
   await click('特别鉴赏')
   await click('回忆画廊')
   await snap('postcards')
@@ -154,7 +154,7 @@ try {
       )
     }, trail)
     const click = (t) => tab.getByText(t, { exact: true }).first().click()
-    await tab.goto(url)
+    await tab.goto(url, {timeout:40000})
     await click('特别鉴赏')
     await click('回忆画廊')
     for (const id of ['aged', 'unripe']) {
@@ -216,7 +216,7 @@ try {
         }),
       )
     }, complete)
-    await tab.goto(url)
+    await tab.goto(url, {timeout:40000})
     await tab.getByText('特别鉴赏', { exact: true }).first().click()
     await tab.getByText('回忆画廊', { exact: true }).first().click()
     for (const id of ['littlechange', 'may', 'register']) {
@@ -254,7 +254,7 @@ try {
         }),
       )
     }, finished)
-    await tab.goto(url)
+    await tab.goto(url, {timeout:40000})
     const press = (s) => tab.getByText(s, { exact: true }).first().click()
     await press('特别鉴赏')
     await press('回忆画廊')

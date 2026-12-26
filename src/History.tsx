@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 import { createEffect, createMemo, createSignal, For, Show } from 'solid-js'
 import { pageInfo, say, source, speaker, type Mark, type Slot } from './book'
+import { visibleSender } from './content/messages'
 import { Icon } from './icons'
 import './history.css'
 
@@ -33,14 +34,14 @@ export function History(p: ReturnProps & { log: Mark[]; size: number; rewind: (i
   const [limit, setLimit] = createSignal(batchSize)
   const rows = p.log.map((m, index) => {
     const { text, handset } = say(m)
-    const who = speaker(m)
+    const who = visibleSender(m)
     const answer = m.choice != null && !m.echo ? source(m).choices?.[m.choice]?.text : undefined
     // The very first entry of a truncated/imported save may be the reply.
     // Never invent a missing question or jump to an unrelated preceding line.
     const prev = p.log[index - 1]
     const question = answer && prev?.c === m.c && prev.i === m.i && !prev.echo && prev.choice == null
       ? say(prev).text : undefined
-    const search = [who, text, handset, answer].join(' ').toLowerCase()
+    const search = [who, speaker(m), text, handset, answer].join(' ').toLowerCase()
     return { index, text, handset, who, answer, question, search }
   })
   const term = createMemo(() => query().trim().toLowerCase())

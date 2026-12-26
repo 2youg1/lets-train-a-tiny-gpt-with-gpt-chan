@@ -100,6 +100,7 @@ type Props = {
   log: Mark[]
   rewind: (i: number) => void
   backup: () => void
+  damaged?: string | null
   recover: Transfers['recover']
   nextVolume: () => void
   part: number
@@ -402,7 +403,10 @@ function Picker(p: Props) {
           if (p.page === 'load' && slot) p.restore(slot)
           else if (i === 'auto') return
           else if (slot && confirm() !== i) setConfirm(i)
-          else p.record(i)
+          else {
+            setConfirm(undefined)
+            p.record(i)
+          }
         }}
       >
         <span>{i === 'auto' ? '自动' : i === 'quick' ? '快速' : pad(i + 1)}</span>
@@ -759,11 +763,30 @@ export function Dialog(p: Props) {
   let dialog!: HTMLDivElement, body!: HTMLDivElement
   let pressedOutside = false
   createEffect(
-    () => true,
-    () => {
+    () => ({ log: p.page === 'log', sheet: p.page === 'lab' ? p.sheet : undefined }),
+    ({ log, sheet }) => {
       dialog.focus({ preventScroll: true })
-      if (p.page === 'log') body.scrollTop = body.scrollHeight
-      if (p.page === 'lab') p.sheet?.resume()
+      if (log) body.scrollTop = body.scrollHeight
+      if (!sheet) return
+      sheet.resume()
+      // Browsers blur a disabled or removed button to BODY. Keep keyboard
+      // navigation in this sheet without moving the scroll position, and
+      // never move focus away from an editor, the glossary or a new dialog.
+      const restoreFocus = () => {
+        if (!dialog.isConnected || dialog.dataset.peek === 'true' || document.activeElement !== document.body) return
+        const page = body.querySelector<HTMLElement>('.lab-viewport')
+        const target = page?.getClientRects().length ? page : dialog
+        target.focus({ preventScroll: true })
+      }
+      const watch = new MutationObserver(restoreFocus)
+      watch.observe(body, { subtree: true, childList: true, attributes: true, attributeFilter: ['disabled'] })
+      // Some engines emit blur after the mutation observer has run.
+      const onBlur = (event: FocusEvent) => { if (!event.relatedTarget) queueMicrotask(restoreFocus) }
+      dialog.addEventListener('focusout', onBlur)
+      return () => {
+        watch.disconnect()
+        dialog.removeEventListener('focusout', onBlur)
+      }
     },
   )
   return (

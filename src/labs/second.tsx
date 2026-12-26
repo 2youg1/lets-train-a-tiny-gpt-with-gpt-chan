@@ -181,7 +181,8 @@ ${trial.python()}`
             class="st-console"
             onClick={(e) => {
               // Inspecting a diagram or listening to a part doesn't edit an answer.
-              if ((e.target as Element).closest('button:not([data-audition],[data-inspect])')) tryAgain()
+              const button = (e.target as Element).closest('button')
+              if (button && !button.matches('[data-audition],[data-inspect],.st-select [aria-pressed=true]')) tryAgain()
             }}
             onInput={e=>{if (!(e.target as Element).closest('[data-inspect]')) tryAgain()}}
           >

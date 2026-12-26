@@ -93,3 +93,15 @@ test('all ledger and chapter selections keep the original ordinal and local capt
   expect(selected.matches('第四觉').rows.map((r) => r.id)).toContain(cue(m).art)
   expect(selected.matches(say(m).text).rows.map((r) => r.id)).toContain(cue(m).art)
 })
+
+test('search includes the sender shown over a witnessed program listing and its terminal alias', () => {
+  const m: Mark = { c:0, i:54, lap:1 }
+  const print = cue(m).art
+  const hidden = catalogue(normalize({ plates:[print] }), 0, '')
+  expect(hidden.matches('候车室.py').focus.has(print)).toBe(false)
+  const seen = catalogue(normalize({ plates:[print], read:[tag(m)] }), 0, '')
+  for (const q of ['候车室.py', '终端']) {
+    const hit = seen.matches(q)
+    expect(seen.seen(print)[hit.focus.get(print)!]?.i).toBe(54)
+  }
+})

@@ -234,12 +234,22 @@ def main():
         parser.error("温度请用 0 或 0.01 到 10 之间的数值。")
     if args.device == "cuda" and not torch.cuda.is_available():
         parser.error("找不到可用的 CUDA 设备。省略 --device cuda 即可使用 CPU。")
-    if args.save and args.save.exists():
-        parser.error("保存位置已有文件，请换一个文件名。")
+    if args.save:
+        if args.save.exists():
+            parser.error("保存位置已有文件，请换一个文件名。")
+        if not args.save.parent.is_dir():
+            parser.error(f"保存目录不存在，请先创建文件夹：{args.save.parent}")
+    if not -(2**63) <= args.seed < 2**64:
+        parser.error("随机种子超出范围。可省略 --seed 使用默认值。")
 
     torch.manual_seed(args.seed)
     torch.set_num_threads(1)  # 这种规模的小运算，用太多线程反而容易变慢。
-    text = args.text.read_text(encoding="utf-8-sig") if args.text else STORY
+    try:
+        text = args.text.read_text(encoding="utf-8-sig") if args.text else STORY
+    except UnicodeDecodeError:
+        parser.error(f"语料不是 UTF-8 文本，请用编辑器另存为 UTF-8 后重试：{args.text}")
+    except OSError:
+        parser.error(f"无法读取语料，请检查文件路径和读取权限：{args.text}")
     try:
         vocab, encode, train, valid = prepare(text)
     except ValueError as error:
@@ -257,12 +267,18 @@ def main():
     print(write(model, prompt_ids, vocab, args.device, args.length, args.temperature))
 
     if args.save:
-        with args.save.open("xb") as file:
-            torch.save({
-                "model": model.cpu().state_dict(),
-                "vocab": vocab,
-                "config": {"context": CONTEXT, "width": WIDTH, "heads": HEADS, "depth": DEPTH},
-            }, file)
+        try:
+            # The destination might have appeared while training.
+            with args.save.open("xb") as file:
+                torch.save({
+                    "model": model.cpu().state_dict(),
+                    "vocab": vocab,
+                    "config": {"context": CONTEXT, "width": WIDTH, "heads": HEADS, "depth": DEPTH},
+                }, file)
+        except FileExistsError:
+            parser.error("保存位置已有文件，请换一个文件名。")
+        except (OSError, RuntimeError):
+            parser.error(f"写入参数失败，请检查保存目录、写入权限和剩余空间：{args.save}")
         print(f"参数已保存到 {args.save}")
 
 

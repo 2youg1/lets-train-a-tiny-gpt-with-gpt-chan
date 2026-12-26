@@ -13,6 +13,8 @@ export type Lab = {
   result: () => string
   imprint?: (motion: boolean) => JSX.Element
   busy?: () => boolean
+  // Only answer changes clear a correction while inspecting a paper or dragging it.
+  answer?: () => string
 }
 
 export const seq = (n: number) => Array.from({ length: n }, (_, i) => i)

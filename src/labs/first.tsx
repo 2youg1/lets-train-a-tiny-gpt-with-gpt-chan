@@ -2,7 +2,7 @@
 import { CodeSheet } from '../CodeSheet'
 import { LabPage, LabReply, readFromTop, hintKey, confirmKey } from './LabPage'
 import type { Coach } from '../Learning'
-import { createSignal, Show } from 'solid-js'
+import { createEffect, createSignal, Show } from 'solid-js'
 import * as foundations from './firstFoundations'
 import * as learning from './firstLearning'
 import * as decoder from './firstDecoder'
@@ -42,6 +42,7 @@ function Exercise(props: Props) {
   const [done, setDone] = createSignal(false)
   const [hint, setHint] = createSignal(false)
   const [feedback, setFeedback] = createSignal('')
+  if (lab.answer) createEffect(lab.answer, () => { setFeedback('') })
   const busy = () => !!lab.busy?.()
   let root!: HTMLDivElement
   function focusTop() {
@@ -74,7 +75,10 @@ function Exercise(props: Props) {
           <>
             <LabPage>
               <p class="fl-task">{lab.task}</p>
-              <div class="fl-board" onClick={(e) => { if ((e.target as Element).closest('button')) setFeedback('') }} onInput={() => setFeedback('')}>
+              <div class="fl-board" onClick={(e) => {
+                const button = (e.target as Element).closest('button')
+                if (!lab.answer && button && !button.matches('.fl-options [aria-pressed=true]')) setFeedback('')
+              }} onInput={() => setFeedback('')}>
                 {lab.view()}
               </div>
             </LabPage>
