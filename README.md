@@ -2,31 +2,69 @@
 
 *Let’s Train a Tiny GPT with GPT-chan!*
 
-梅雨季，末班车停运了。你沿着一块刚写好的「茶 ↑」路牌，走进一座永久闭馆的海边天文台。白龙让你把伞放在左边，鞋放在右边。还有，把脚从她尾巴上挪开。
+一部能在浏览器里亲手训练 GPT 的**中文视觉小说**。会写 Python 的 `if` 和 `for` 就能开始。从猜下一个字到训练一个小型 Transformer，最后把它装进一个 `.py` 文件带回家。
 
-会写 Python 的 `if` 和 `for` 就能开始。你负责猜下一个字、调参数、找出评测里的漏洞，GPT 酱会把你们做过的实验写进手账。最后，你可以把亲手训练的小模型带回家。
+**[下载离线便携版](https://github.com/2youg1/lets-train-a-tiny-gpt-with-gpt-chan/releases/latest/download/Raintrain-portable.zip)** · [最新发行版](https://github.com/2youg1/lets-train-a-tiny-gpt-with-gpt-chan/releases/latest) · [游玩指南](docs/playing.md) · [模型手册](docs/python.md) · [开发指南](docs/development.md)
 
 ![星见天文台雨夜的标题画面](docs/title.webp)
 
-中文视觉小说 · 双篇 15 章 · 两个结局 · 1,075 幅主图 · 60 个交互实验 · 4 段特殊 CG · 191 条术语 · 24 首器乐曲，共约 81 分 39 秒
+> 梅雨季，末班车停运了。你沿着一块刚写好的「茶 ↑」路牌，走进一座永久闭馆的海边天文台。白龙让你把伞放在左边，鞋放在右边。还有，把脚从她尾巴上挪开。
 
-## 开始游戏
+**双篇 15 章 · 60 个交互实验 · 两个结局 · 首轮预计约 8 小时**
 
-**直接玩**　在[最新发行页](https://github.com/2youg1/lets-train-a-tiny-gpt-with-gpt-chan/releases/latest)的 **Assets** 中下载 `Raintrain-portable.zip`，或[直接下载最新版便携包](https://github.com/2youg1/lets-train-a-tiny-gpt-with-gpt-chan/releases/latest/download/Raintrain-portable.zip)。完整解压后把 `Raintrain.html` 和 `media` 留在一起，用桌面浏览器打开网页。游戏支持竖屏阅读，实验可离线完成，无需账号、API Key 或外部编辑器。
+## 第一次来天文台
 
-**剧情操作**　标题页按 R 从自动档续读。按 B 回看，H 隐藏会话栏。触屏上滑回看，下滑隐藏。用 1、2、3 选答复，想改选就去回看里点「只看选择」。按 A 自动播放，按住 Ctrl 快进，轻点画面停在当前句。Q 快存，连按两次 W 确认快读。按 C 可试读、调整底色和音效，也能在「操作」里查看快捷键。
+完整解压 `Raintrain-portable.zip`，用桌面浏览器打开 `Raintrain.html`。请把它和 `media` 文件夹放在同一目录。剧情和实验都能离线完成，无需账号、API Key 或独立显卡。
 
-**字体与排版**　游戏内置更纱等宽 SC。在「系统设置 → 字体与排版」可分别更换界面、正文和代码字体，调整对白大小、代码字号、行高与编程连字。支持浏览器字体、本机字体和自定义字体栈。
+- **想读故事**　选「开始故事」，点击或按空格继续。按 D 查术语，B 回看，Esc 打开菜单。
+- **想先训练模型**　直接选「自由研究 → 上篇 → 第一次训练 · 让它接着写」，不用先通关。
 
-**用 npm 启动**　已安装 Node.js 22 或更新版的电脑可运行下列命令。
+## 「雨停」后面会是什么字？
+
+点「训练 120 步」，用「雨停」开头，按「采样」。保持温度 0.8、随机种子 118，训练前后会看到这样的变化。
+
+| 训练步数 | 模型写下的句子 | 损失 |
+| ---: | --- | ---: |
+| 0 | 雨停会和带天安在雨起夜雨 | 4.057 |
+| 120 | 雨停了就回家。 | 0.730 |
+
+浏览器用 24 句短句训练一个单层、单头的 Transformer，实际执行反向传播和 Adam 更新。「雨停了就回家。」就在训练集中。试试换成「晚安」，看看它还能不能接上一句通顺的话。
+
+点「检查结果 → 收进手账」，再到「自由研究 → Python 练习本 → 我的 nanoGPT」下载 **`raintrain.py`**。字表和全部 2,280 个参数都在里面，只用 Python 3 标准库就能复现这次采样。想用自己的语料重新训练，可以下载同页的 PyTorch 教学版 `nanoGPT.py`，按[模型手册](docs/python.md)操作。
+
+## 和 GPT 酱一起做实验
+
+| 海边茶屋 | 在手账里比较两种训练安排的耗时 |
+| --- | --- |
+| ![白龙坐在茶屋窗边，窗外是晴天的海](docs/teashop.webp) | ![对比数据搬运与计算重叠前后的耗时](docs/overlap.webp) |
+
+**上篇 · 从 Python 到自己的 nano-GPT**
+
+给每个字编号，算出下一个字的概率，再用梯度修正预测。你会亲手挡住未来的字，拼出带残差连接的 Transformer，训练它续写短句。
+
+**下篇 · 原来我也能 nanoGPT Speedrun！**
+
+如果只允许改四处，怎样让训练更快？从混合精度、FlashAttention 到 Muon，沿着[公开纪录](docs/speedrun-reading.md)做取舍，再去《满分的末班车》里查出哪些考题混进了训练集。下篇的硬件、计时和成绩均为教学模拟。
+
+**自由研究与番外**
+
+主线 51 个实验都能重做。另有 5 个数据结构故事和 4 个[现代语言模型实验](docs/modern.md)，可以试试监督微调、偏好优化、检索增强与采样验证。想歇一会儿，就翻开[《灯下失物簿》](docs/ledger.md)，看看那只回来三次的红手套。
+
+## 其他启动方式
+
+<details>
+<summary>用 npx 启动（Node.js 22 或更新版本）</summary>
 
 ```sh
 npx lets-train-a-tiny-gpt-with-gpt-chan
 ```
 
-首次安装需从 npm 和 GitHub 下载约 750 MiB。打开终端显示的[本机地址](http://127.0.0.1:3000/)，按 Ctrl+C 退出。端口被占用时可加 `--port 3001`。存档跟随浏览器和端口，换地址前请先备份。安装完成后可用 `npx --offline lets-train-a-tiny-gpt-with-gpt-chan` 离线启动。
+首次运行需从 npm 和 GitHub 下载游戏资源。打开终端显示的本机地址，按 Ctrl+C 退出。安装完成后可用 `npx --offline lets-train-a-tiny-gpt-with-gpt-chan` 离线启动。端口占用时可加 `--port 3001`。存档跟随浏览器和端口，切换前请先[备份进度](docs/playing.md)。npm 版可能晚于 GitHub 发行版。
 
-**从源码启动**　使用 Bun 1.5.0、Node.js 24 和 SolidJS 2.0.5。插画、配乐和 Python 运行时已经随仓库提供。
+</details>
+
+<details>
+<summary>从源码启动（Bun 1.5.0、Node.js 24）</summary>
 
 ```sh
 git clone https://github.com/2youg1/lets-train-a-tiny-gpt-with-gpt-chan.git
@@ -35,47 +73,12 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-打开终端显示的本机地址，选「开始故事」。点击或按空格继续，按 D 查术语，按 Esc 打开菜单。想把进度发给朋友，可以在「存档」或「读档」里导出一格 JSON，对方从「继续故事」导入。换浏览器前请先在「系统设置」里备份全部进度。
+打开终端显示的本机地址。项目使用 SolidJS、TypeScript 和 Vite，仓库已包含插画、配乐和 Python 运行时。详见[构建、打包与测试](docs/development.md)。
 
-[发行页](https://github.com/2youg1/lets-train-a-tiny-gpt-with-gpt-chan/releases/latest) · [下载原声带](https://github.com/2youg1/lets-train-a-tiny-gpt-with-gpt-chan/archive/refs/tags/ost-v0.2.1.zip) · [游玩指南与存档互传](docs/playing.md) · [构建、打包与测试](docs/development.md) · [制作与许可](NOTICE.md)
+</details>
 
-| 海边茶屋 | 把数据搬运和计算叠在一起 |
-| --- | --- |
-| ![白龙坐在茶屋窗边，窗外是晴天的海](docs/teashop.webp) | ![在手账上对比两种训练安排的耗时](docs/overlap.webp) |
+## 原声与许可
 
-## 两篇故事
-
-| 篇章 | 在天文台做的事 |
-| --- | --- |
-| 上篇《从 Python 到自己的 nano-GPT》 | 从 if 与循环开始，给字编号、查字典、排队、搭张量、算概率、分训练集和验证集。用梯度修正错误，挡住未来的字，拼出有残差连接的 Transformer。最后训练一只会续写的模型。 |
-| 下篇《原来我也能 nanoGPT Speedrun！》 | 沿公开纪录的演变认识基线、耗时、批量、混合精度、FlashAttention、Muon、通信重叠、稀疏专家，再处理推理中的 KV 缓存、GQA 和推测采样。用四项改动的预算跑完模拟赛。 |
-| 下篇第六章《满分的末班车》 | 专门留给 Eval 与 Benchmark。四个实验、十三步操作，涵盖数据泄漏、指标取舍、重复试验和预先锁定评测协议。设计时间约半小时。 |
-| 灯下失物簿 | 失物招领处有一只回来三次的红手套。全册十四页，穿插在正文中，也能经「章节选择 → 失物簿」单独翻阅。[阅读与实验提示](docs/ledger.md) |
-| 自由研究 | 主线 51 个实验可单独重做。另有栈、前缀树、最小堆、计算图、哈希表五个故事，以及监督微调、偏好优化、检索增强和采样验证四个实验。 |
-
-**首轮按约 8 小时规划。** 两个结局合计 5,421 个剧情节点。首轮有 5,130 段普通对白和旁白、45 次选择、51 个实验。按默认打字和自动停留时间计算，只看普通对白约 6 小时。假设每次选择花 15 秒，平均每个实验用时不同，首轮预计如下。
-
-| 每个实验平均用时 | 首轮合计 |
-| --- | --- |
-| 30 秒，多数看示范 | 约 6 小时 36 分钟 |
-| 2 分 30 秒 | 约 8 小时 18 分钟 |
-| 3 分钟 | 约 8 小时 44 分钟 |
-| 4 分钟 | 约 9 小时 35 分钟 |
-
-这些时间没有计入回看、复习、选修和重逢之夜。可用 `bun scripts/pace.ts` 复核基础统计。尚未做真人全程计时。
-
-## 把第一只小模型带回家
-
-不想提前读到剧情时，可以从「自由研究 → 上篇 → 第一次训练 · 让它接着写」直接试用。
-
-1. 点「训练 120 步」，看损失曲线，再选一个开头按「采样」。浏览器用 24 句语料对单层、单头的微型 Transformer 做实际反向传播和 Adam 更新。
-2. 「检查结果 → 收进手账」会保留此次采样、字表和 2,280 个参数。在「Python 练习本 → 实验笔记」可直接运行这份推理程序，换一个开头或温度。
-3. 从「Python 练习本 → 我的 nanoGPT」下载 `raintrain.py`，这份模型只依赖 Python 标准库。另一个 `nanoGPT.py` 是两层四头的 PyTorch 教学版，适合换用自己的语料重新训练。两份模型的结构和用途不同。
-
-下篇的硬件、用时与成绩均为教学模拟。游戏不会向真实榜单提交结果。评测实验和现代语言模型番外也使用本地小数据。
-
-[练习本和模型手册](docs/python.md) · [Speedrun 史料索引](docs/speedrun-reading.md) · [现代语言模型实验](docs/modern.md) · [原声曲目与配器](docs/music.md)
-
-## 制作与许可
+[下载原声带](https://github.com/2youg1/lets-train-a-tiny-gpt-with-gpt-chan/archive/refs/tags/ost-v0.2.1.zip) · [24 首器乐曲的曲目与配器](docs/music.md)
 
 本项目采用 [MPL 2.0](LICENSE)。**白龙角色形象来自 ZipZipPipe，保留原许可。** 参考图未附原许可正文。项目授权范围和所含第三方软件、字体、音源详见 [NOTICE.md](NOTICE.md)。
